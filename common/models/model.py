@@ -93,8 +93,11 @@ class DefSegModel(nn.Module):
         self.intermediate_layers = tuple(intermediate_layers)
 
         # 1) DINOv2 backbone (frozen)
+        # 브랜치를 적어 준다 (":main") — 적지 않으면 torch.hub 가 기본 브랜치를 알아내려고 매번 github.com 에 접속하고,
+        # 저장소가 hub 캐시에 있어도 GitHub 가 5xx 를 내면 그대로 죽는다 (2026-11-28 의 504). 적어 주면 캐시가 있을 때 네트워크를 쓰지 않는다.
+        # 캐시 폴더 이름 (facebookresearch_dinov2_main) 과 캐시가 없을 때 받는 것은 전과 같다.
         self.backbone = torch.hub.load(
-            "facebookresearch/dinov2", backbone_name,
+            "facebookresearch/dinov2:main", backbone_name,
             trust_repo=True, verbose=False,
         )
         self.embed_dim = self.backbone.embed_dim
