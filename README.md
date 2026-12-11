@@ -77,11 +77,11 @@ DefSeg_AM/
 │   ├── training/dist_utils.py               # DDP init / rank / all-reduce helper
 │   └── utils/log.py
 │
-├── v1/        # 12-class (ORNL Peregrine 표준) — 원본 모델
+├── experiments/segmentation/v1_12cls/  # 12-class (ORNL Peregrine 표준) — 원본 모델
 │   ├── config.py  data/  training/  inference/  scripts/
 │   └── README.md / PLAN.md / DEBUG_HISTORY.md
 │
-├── v2/        # 8-class (Recoater 통합 + 3종 제거) + 8-fold CV + DSCNN aug
+├── experiments/segmentation/v2_8cls/   # 8-class (Recoater 통합 + 3종 제거) + 8-fold CV + DSCNN aug
 │   ├── config_v2.py  data/  training/  inference/  scripts/  docker/
 │   └── README.md / PLAN_v2.md
 │
@@ -94,7 +94,7 @@ DefSeg_AM/
 
 ### 의존 방향
 - **v1 → common**, **v2 → common**. v1 과 v2 는 서로를 임포트하지 않는다.
-- `v2/config_v2.py` 는 `common/config.py` 의 공유 상수(경로·`MATERIAL_TO_ORNL`·`DSCNN_TRAIN_SOURCES` 등)를
+- `experiments/segmentation/v2_8cls/config_v2.py` 는 `common/config.py` 의 공유 상수(경로·`MATERIAL_TO_ORNL`·`DSCNN_TRAIN_SOURCES` 등)를
   재사용하면서 8-class 재매핑·CV·aug 설정을 덧붙인다.
 - 공유 모델/손실/샘플러/로깅/이미지 유틸/DDP helper 는 전부 `common/` 에 있다.
 
@@ -110,14 +110,14 @@ DefSeg_AM/
 ---
 
 ## 4. 실행
-- v1: [v1/README.md](v1/README.md) — `python -m DefSeg_AM.v1.<module>`, `bash DefSeg_AM/v1/scripts/run_*.sh`
-- v2: [v2/README.md](v2/README.md) — `python -m DefSeg_AM.v2.<module>`, `v2/docker/` compose
+- v1: [experiments/segmentation/v1_12cls/README.md](experiments/segmentation/v1_12cls/README.md) — `python -m DefSeg_AM.experiments.segmentation.v1_12cls.<module>`, `bash DefSeg_AM/experiments/segmentation/v1_12cls/scripts/run_*.sh`
+- v2: [experiments/segmentation/v2_8cls/README.md](experiments/segmentation/v2_8cls/README.md) — `python -m DefSeg_AM.experiments.segmentation.v2_8cls.<module>`, `experiments/segmentation/v2_8cls/docker/` compose
 
-> 직접 모듈 호출 시 작업 디렉터리는 항상 저장소 루트(`3DP_VPPM/`) — `common/config.py` 의 상대 경로 기준.
+> 직접 모듈 호출 시 작업 디렉터리는 항상 이 저장소의 부모 폴더 (`DefSeg_AM/` 가 놓인 자리 — 2026-12-10 전에는 `3DP_VPPM/` 였다) — 패키지 이름이 `DefSeg_AM` 이라 그 부모가 import 루트다.
 
 ## 5. 설치
 ```bash
-# 저장소 루트(3DP_VPPM) 기준
+# 이 저장소의 부모 폴더 (DefSeg_AM/ 가 놓인 자리) 기준
 python -m venv DefSeg_AM/venv
 ./DefSeg_AM/venv/bin/pip install -r DefSeg_AM/requirements.txt
 ```
