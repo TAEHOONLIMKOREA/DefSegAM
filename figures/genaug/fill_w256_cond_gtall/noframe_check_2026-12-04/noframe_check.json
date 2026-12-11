@@ -1,0 +1,1474 @@
+{
+ "run": "fill_w256_cond_gtall",
+ "step": 100000,
+ "seeds": [
+  2000,
+  3000
+ ],
+ "layers": [
+  {
+   "name": "hbnu_mc2  PR-2-1352/0001510",
+   "kind": "gt_hbnu",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    37.0,
+    37.0
+   ],
+   "powder_px": 794623,
+   "printed_px": 4538,
+   "real": {
+    "v0": {
+     "median": 37.0,
+     "powder": 36.0,
+     "printed": 38.0,
+     "grain": 1.4229658842086792,
+     "blocks": 9.0
+    },
+    "v1": {
+     "median": 37.0,
+     "powder": 36.0,
+     "printed": 38.0,
+     "grain": 1.4229576587677002,
+     "blocks": 9.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 48.0,
+      "powder": 48.0,
+      "printed": 103.0,
+      "grain": 0.7095563411712646,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 47.0,
+      "powder": 48.0,
+      "printed": 49.0,
+      "grain": 0.7065180540084839,
+      "blocks": 7.0
+     }
+    },
+    {
+     "v0": {
+      "median": 46.0,
+      "powder": 48.0,
+      "printed": 112.0,
+      "grain": 0.7000814080238342,
+      "blocks": 7.0
+     },
+     "v1": {
+      "median": 46.0,
+      "powder": 47.0,
+      "printed": 48.0,
+      "grain": 0.7031383514404297,
+      "blocks": 8.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hbnu_mc2  PR-2-994/0000081",
+   "kind": "gt_hbnu",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    56.0,
+    56.0
+   ],
+   "powder_px": 607177,
+   "printed_px": 37098,
+   "real": {
+    "v0": {
+     "median": 56.0,
+     "powder": 57.0,
+     "printed": 53.0,
+     "grain": 1.37380051612854,
+     "blocks": 7.0
+    },
+    "v1": {
+     "median": 56.0,
+     "powder": 57.0,
+     "printed": 57.0,
+     "grain": 1.3384486436843872,
+     "blocks": 7.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 71.0,
+      "powder": 70.0,
+      "printed": 143.0,
+      "grain": 0.6725056767463684,
+      "blocks": 14.0
+     },
+     "v1": {
+      "median": 71.0,
+      "powder": 70.0,
+      "printed": 72.0,
+      "grain": 0.6616175770759583,
+      "blocks": 13.0
+     }
+    },
+    {
+     "v0": {
+      "median": 73.0,
+      "powder": 72.0,
+      "printed": 120.0,
+      "grain": 0.6397665143013,
+      "blocks": 4.0
+     },
+     "v1": {
+      "median": 72.0,
+      "powder": 72.0,
+      "printed": 73.0,
+      "grain": 0.6322212815284729,
+      "blocks": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hbnu_mc2  PR-2-1273/0002092",
+   "kind": "gt_hbnu",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    90.0,
+    90.0
+   ],
+   "powder_px": 650217,
+   "printed_px": 467,
+   "real": {
+    "v0": {
+     "median": 90.0,
+     "powder": 90.0,
+     "printed": null,
+     "grain": 1.1115329265594482,
+     "blocks": 10.0
+    },
+    "v1": {
+     "median": 90.0,
+     "powder": 90.0,
+     "printed": null,
+     "grain": 1.111399531364441,
+     "blocks": 11.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 99.0,
+      "powder": 97.0,
+      "printed": null,
+      "grain": 0.5950696468353271,
+      "blocks": 14.0
+     },
+     "v1": {
+      "median": 99.0,
+      "powder": 97.0,
+      "printed": null,
+      "grain": 0.6038709282875061,
+      "blocks": 16.0
+     }
+    },
+    {
+     "v0": {
+      "median": 100.0,
+      "powder": 96.0,
+      "printed": null,
+      "grain": 0.6236357688903809,
+      "blocks": 22.0
+     },
+     "v1": {
+      "median": 99.0,
+      "powder": 96.0,
+      "printed": null,
+      "grain": 0.6334947943687439,
+      "blocks": 21.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hbnu_mc2  PR-2-570/0000259",
+   "kind": "gt_hbnu",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    95.0,
+    94.0
+   ],
+   "powder_px": 833374,
+   "printed_px": 108934,
+   "real": {
+    "v0": {
+     "median": 95.0,
+     "powder": 94.0,
+     "printed": 146.0,
+     "grain": 1.363342523574829,
+     "blocks": 14.0
+    },
+    "v1": {
+     "median": 94.0,
+     "powder": 94.0,
+     "printed": 94.0,
+     "grain": 1.3500128984451294,
+     "blocks": 13.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 101.0,
+      "powder": 100.0,
+      "printed": 210.0,
+      "grain": 0.8788896203041077,
+      "blocks": 8.0
+     },
+     "v1": {
+      "median": 100.0,
+      "powder": 100.0,
+      "printed": 99.0,
+      "grain": 0.863648533821106,
+      "blocks": 7.0
+     }
+    },
+    {
+     "v0": {
+      "median": 103.0,
+      "powder": 103.0,
+      "printed": 209.0,
+      "grain": 0.9182671308517456,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 102.0,
+      "powder": 103.0,
+      "printed": 101.0,
+      "grain": 0.8903734087944031,
+      "blocks": 6.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hbnu_mc2  PR-2-1363/0000115",
+   "kind": "gt_hbnu",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    39.0,
+    39.0
+   ],
+   "powder_px": 895281,
+   "printed_px": 75110,
+   "real": {
+    "v0": {
+     "median": 39.0,
+     "powder": 38.0,
+     "printed": 63.0,
+     "grain": 1.4464846849441528,
+     "blocks": 11.0
+    },
+    "v1": {
+     "median": 39.0,
+     "powder": 39.0,
+     "printed": 39.0,
+     "grain": 1.432557463645935,
+     "blocks": 10.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 55.0,
+      "powder": 54.0,
+      "printed": 140.0,
+      "grain": 0.9615985155105591,
+      "blocks": 5.0
+     },
+     "v1": {
+      "median": 54.0,
+      "powder": 54.0,
+      "printed": 53.0,
+      "grain": 0.9332127571105957,
+      "blocks": 5.0
+     }
+    },
+    {
+     "v0": {
+      "median": 51.0,
+      "powder": 51.0,
+      "printed": 131.0,
+      "grain": 0.9525508284568787,
+      "blocks": 7.0
+     },
+     "v1": {
+      "median": 50.0,
+      "powder": 50.0,
+      "printed": 49.0,
+      "grain": 0.9276546239852905,
+      "blocks": 7.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hbnu_mc2  PR-2-1363/0000130",
+   "kind": "gt_hbnu",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    39.0,
+    39.0
+   ],
+   "powder_px": 877866,
+   "printed_px": 26557,
+   "real": {
+    "v0": {
+     "median": 39.0,
+     "powder": 39.0,
+     "printed": 68.0,
+     "grain": 1.4458638429641724,
+     "blocks": 11.0
+    },
+    "v1": {
+     "median": 39.0,
+     "powder": 39.0,
+     "printed": 39.0,
+     "grain": 1.436550259590149,
+     "blocks": 10.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 50.0,
+      "powder": 50.0,
+      "printed": 122.0,
+      "grain": 0.9436658024787903,
+      "blocks": 3.0
+     },
+     "v1": {
+      "median": 50.0,
+      "powder": 50.0,
+      "printed": 49.0,
+      "grain": 0.9200849533081055,
+      "blocks": 3.0
+     }
+    },
+    {
+     "v0": {
+      "median": 50.0,
+      "powder": 50.0,
+      "printed": 119.0,
+      "grain": 0.9393208026885986,
+      "blocks": 5.0
+     },
+     "v1": {
+      "median": 50.0,
+      "powder": 50.0,
+      "printed": 49.0,
+      "grain": 0.9140563011169434,
+      "blocks": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hbnu_mc2  PR-2-1363/0000159",
+   "kind": "gt_hbnu",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    38.0,
+    38.0
+   ],
+   "powder_px": 770312,
+   "printed_px": 28026,
+   "real": {
+    "v0": {
+     "median": 38.0,
+     "powder": 39.0,
+     "printed": 58.5,
+     "grain": 1.4600882530212402,
+     "blocks": 11.0
+    },
+    "v1": {
+     "median": 38.0,
+     "powder": 39.0,
+     "printed": 38.0,
+     "grain": 1.446517825126648,
+     "blocks": 11.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 51.0,
+      "powder": 51.0,
+      "printed": 107.0,
+      "grain": 0.9057859182357788,
+      "blocks": 12.0
+     },
+     "v1": {
+      "median": 51.0,
+      "powder": 51.0,
+      "printed": 49.0,
+      "grain": 0.8916493058204651,
+      "blocks": 13.0
+     }
+    },
+    {
+     "v0": {
+      "median": 53.0,
+      "powder": 53.0,
+      "printed": 122.0,
+      "grain": 0.9372774362564087,
+      "blocks": 4.0
+     },
+     "v1": {
+      "median": 52.0,
+      "powder": 52.0,
+      "printed": 51.0,
+      "grain": 0.919219970703125,
+      "blocks": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hbnu_mc41  PR-41-133/0000071",
+   "kind": "gt_hbnu",
+   "source": "hbnu_mc41",
+   "bright_in": [
+    100.0,
+    101.0
+   ],
+   "powder_px": 988841,
+   "printed_px": 32237,
+   "real": {
+    "v0": {
+     "median": 100.0,
+     "powder": 100.0,
+     "printed": 147.0,
+     "grain": 1.2285652160644531,
+     "blocks": 19.0
+    },
+    "v1": {
+     "median": 101.0,
+     "powder": 100.0,
+     "printed": 103.0,
+     "grain": 1.1903791427612305,
+     "blocks": 19.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 100.0,
+      "powder": 100.0,
+      "printed": 185.0,
+      "grain": 0.5786855220794678,
+      "blocks": 4.0
+     },
+     "v1": {
+      "median": 100.0,
+      "powder": 100.0,
+      "printed": 98.0,
+      "grain": 0.5961753726005554,
+      "blocks": 4.0
+     }
+    },
+    {
+     "v0": {
+      "median": 103.0,
+      "powder": 103.0,
+      "printed": 183.0,
+      "grain": 0.5885567665100098,
+      "blocks": 4.0
+     },
+     "v1": {
+      "median": 103.0,
+      "powder": 103.0,
+      "printed": 102.0,
+      "grain": 0.60611492395401,
+      "blocks": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "v2021_BJ  v2021_BJ/0000019",
+   "kind": "gt_legacy",
+   "source": "v2021_BJ",
+   "bright_in": [
+    112.0,
+    113.0
+   ],
+   "powder_px": 438350,
+   "printed_px": 14150,
+   "real": {
+    "v0": {
+     "median": 112.0,
+     "powder": 113.0,
+     "printed": 80.0,
+     "grain": 5.271055698394775,
+     "blocks": 4.0
+    },
+    "v1": {
+     "median": 113.0,
+     "powder": 114.0,
+     "printed": 114.0,
+     "grain": 5.3530731201171875,
+     "blocks": 4.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 124.0,
+      "powder": 124.0,
+      "printed": 75.0,
+      "grain": 4.3239545822143555,
+      "blocks": 8.0
+     },
+     "v1": {
+      "median": 123.0,
+      "powder": 123.0,
+      "printed": 122.0,
+      "grain": 4.515599250793457,
+      "blocks": 9.0
+     }
+    },
+    {
+     "v0": {
+      "median": 125.0,
+      "powder": 124.0,
+      "printed": 82.0,
+      "grain": 1.7328306436538696,
+      "blocks": 19.0
+     },
+     "v1": {
+      "median": 124.0,
+      "powder": 122.0,
+      "printed": 120.0,
+      "grain": 1.8925375938415527,
+      "blocks": 16.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "v2021_LPBF  v2021_LPBF/0000013",
+   "kind": "gt_legacy",
+   "source": "v2021_LPBF",
+   "bright_in": [
+    101.0,
+    101.0
+   ],
+   "powder_px": 324184,
+   "printed_px": 202949,
+   "real": {
+    "v0": {
+     "median": 101.0,
+     "powder": 100.0,
+     "printed": 145.0,
+     "grain": 1.8778929710388184,
+     "blocks": 12.0
+    },
+    "v1": {
+     "median": 101.0,
+     "powder": 103.0,
+     "printed": 101.0,
+     "grain": 1.5862754583358765,
+     "blocks": 6.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 101.0,
+      "powder": 100.0,
+      "printed": 201.0,
+      "grain": 1.444490909576416,
+      "blocks": 10.0
+     },
+     "v1": {
+      "median": 101.0,
+      "powder": 102.0,
+      "printed": 102.0,
+      "grain": 1.2599478960037231,
+      "blocks": 8.0
+     }
+    },
+    {
+     "v0": {
+      "median": 101.0,
+      "powder": 100.0,
+      "printed": 199.0,
+      "grain": 1.4462833404541016,
+      "blocks": 8.0
+     },
+     "v1": {
+      "median": 101.0,
+      "powder": 102.0,
+      "printed": 101.0,
+      "grain": 1.2751655578613281,
+      "blocks": 6.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "v2022_17-4PH  v2022_17-4PH/0000012",
+   "kind": "gt_legacy",
+   "source": "v2022_17-4PH",
+   "bright_in": [
+    158.0,
+    161.0
+   ],
+   "powder_px": 758039,
+   "printed_px": 92443,
+   "real": {
+    "v0": {
+     "median": 158.0,
+     "powder": 159.0,
+     "printed": 232.0,
+     "grain": 2.3182435035705566,
+     "blocks": 24.0
+    },
+    "v1": {
+     "median": 161.0,
+     "powder": 162.0,
+     "printed": 159.0,
+     "grain": 1.790928840637207,
+     "blocks": 14.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 144.0,
+      "powder": 144.0,
+      "printed": 241.0,
+      "grain": 1.5356895923614502,
+      "blocks": 13.0
+     },
+     "v1": {
+      "median": 145.0,
+      "powder": 146.0,
+      "printed": 144.0,
+      "grain": 1.261147379875183,
+      "blocks": 7.0
+     }
+    },
+    {
+     "v0": {
+      "median": 144.0,
+      "powder": 145.0,
+      "printed": 240.0,
+      "grain": 1.5307950973510742,
+      "blocks": 16.0
+     },
+     "v1": {
+      "median": 147.0,
+      "powder": 147.0,
+      "printed": 146.0,
+      "grain": 1.2576541900634766,
+      "blocks": 6.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "v2022_BJ_H13  v2022_BJ_H13/0000005",
+   "kind": "gt_legacy",
+   "source": "v2022_BJ_H13",
+   "bright_in": [
+    100.0,
+    102.0
+   ],
+   "powder_px": 957089,
+   "printed_px": 46187,
+   "real": {
+    "v0": {
+     "median": 100.0,
+     "powder": 100.0,
+     "printed": 92.0,
+     "grain": 1.0285307168960571,
+     "blocks": 2.0
+    },
+    "v1": {
+     "median": 102.0,
+     "powder": 102.0,
+     "printed": 101.0,
+     "grain": 1.0298813581466675,
+     "blocks": 16.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 111.0,
+      "powder": 111.0,
+      "printed": 201.0,
+      "grain": 0.6522244215011597,
+      "blocks": 12.0
+     },
+     "v1": {
+      "median": 111.0,
+      "powder": 111.0,
+      "printed": 109.0,
+      "grain": 0.7035601735115051,
+      "blocks": 11.0
+     }
+    },
+    {
+     "v0": {
+      "median": 114.0,
+      "powder": 114.0,
+      "printed": 214.0,
+      "grain": 0.6728979349136353,
+      "blocks": 7.0
+     },
+     "v1": {
+      "median": 113.0,
+      "powder": 113.0,
+      "printed": 114.0,
+      "grain": 0.7287620902061462,
+      "blocks": 7.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "v2022_GammaPrint  v2022_GammaPrint/0000003",
+   "kind": "gt_legacy",
+   "source": "v2022_GammaPrint",
+   "bright_in": [
+    130.0,
+    127.0
+   ],
+   "powder_px": 972635,
+   "printed_px": 6383,
+   "real": {
+    "v0": {
+     "median": 130.0,
+     "powder": 129.0,
+     "printed": 235.0,
+     "grain": 1.2771859169006348,
+     "blocks": 32.0
+    },
+    "v1": {
+     "median": 127.0,
+     "powder": 128.0,
+     "printed": 120.0,
+     "grain": 1.2448476552963257,
+     "blocks": 33.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 129.0,
+      "powder": 129.0,
+      "printed": 248.0,
+      "grain": 0.8357992172241211,
+      "blocks": 8.0
+     },
+     "v1": {
+      "median": 128.0,
+      "powder": 129.0,
+      "printed": 125.0,
+      "grain": 0.826339602470398,
+      "blocks": 8.0
+     }
+    },
+    {
+     "v0": {
+      "median": 125.0,
+      "powder": 124.0,
+      "printed": 244.0,
+      "grain": 0.8344781994819641,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 124.0,
+      "powder": 124.0,
+      "printed": 123.0,
+      "grain": 0.8234692215919495,
+      "blocks": 6.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "v2022_Inc718_1  v2022_Inc718_1/0000004",
+   "kind": "gt_legacy",
+   "source": "v2022_Inc718_1",
+   "bright_in": [
+    142.0,
+    139.0
+   ],
+   "powder_px": 518553,
+   "printed_px": 7171,
+   "real": {
+    "v0": {
+     "median": 142.0,
+     "powder": 139.0,
+     "printed": 248.0,
+     "grain": 2.447500705718994,
+     "blocks": 15.0
+    },
+    "v1": {
+     "median": 139.0,
+     "powder": 138.0,
+     "printed": 137.0,
+     "grain": 1.3840770721435547,
+     "blocks": 7.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 138.0,
+      "powder": 136.0,
+      "printed": 251.0,
+      "grain": 1.9375990629196167,
+      "blocks": 4.0
+     },
+     "v1": {
+      "median": 136.0,
+      "powder": 136.0,
+      "printed": 136.0,
+      "grain": 1.1225227117538452,
+      "blocks": 5.0
+     }
+    },
+    {
+     "v0": {
+      "median": 140.0,
+      "powder": 136.0,
+      "printed": 252.0,
+      "grain": 1.944456934928894,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 137.0,
+      "powder": 136.0,
+      "printed": 137.0,
+      "grain": 1.1097580194473267,
+      "blocks": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "v2022_Inc718_2  v2022_Inc718_2/0000011",
+   "kind": "gt_legacy",
+   "source": "v2022_Inc718_2",
+   "bright_in": [
+    141.0,
+    140.0
+   ],
+   "powder_px": 995132,
+   "printed_px": 4911,
+   "real": {
+    "v0": {
+     "median": 141.0,
+     "powder": 141.0,
+     "printed": 239.0,
+     "grain": 1.63919997215271,
+     "blocks": 21.0
+    },
+    "v1": {
+     "median": 140.0,
+     "powder": 140.0,
+     "printed": 141.0,
+     "grain": 1.430890679359436,
+     "blocks": 22.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 136.0,
+      "powder": 136.0,
+      "printed": 246.0,
+      "grain": 0.9960598945617676,
+      "blocks": 14.0
+     },
+     "v1": {
+      "median": 135.0,
+      "powder": 135.0,
+      "printed": 136.0,
+      "grain": 0.9646839499473572,
+      "blocks": 11.0
+     }
+    },
+    {
+     "v0": {
+      "median": 138.0,
+      "powder": 138.0,
+      "printed": 249.0,
+      "grain": 1.019565463066101,
+      "blocks": 8.0
+     },
+     "v1": {
+      "median": 137.0,
+      "powder": 137.0,
+      "printed": 134.0,
+      "grain": 0.9777624607086182,
+      "blocks": 9.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "v2022_Maraging  v2022_Maraging/0000011",
+   "kind": "gt_legacy",
+   "source": "v2022_Maraging",
+   "bright_in": [
+    53.0,
+    54.0
+   ],
+   "powder_px": 643483,
+   "printed_px": 8713,
+   "real": {
+    "v0": {
+     "median": 53.0,
+     "powder": 54.0,
+     "printed": 15.0,
+     "grain": 1.2054429054260254,
+     "blocks": 5.0
+    },
+    "v1": {
+     "median": 54.0,
+     "powder": 55.0,
+     "printed": 63.0,
+     "grain": 1.1829917430877686,
+     "blocks": 3.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 68.0,
+      "powder": 69.0,
+      "printed": 38.0,
+      "grain": 0.8468306660652161,
+      "blocks": 14.0
+     },
+     "v1": {
+      "median": 68.0,
+      "powder": 69.0,
+      "printed": 73.0,
+      "grain": 0.8910723328590393,
+      "blocks": 15.0
+     }
+    },
+    {
+     "v0": {
+      "median": 67.0,
+      "powder": 69.0,
+      "printed": 48.0,
+      "grain": 0.8340369462966919,
+      "blocks": 19.0
+     },
+     "v1": {
+      "median": 67.0,
+      "powder": 69.0,
+      "printed": 74.0,
+      "grain": 0.8800108432769775,
+      "blocks": 20.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "ornl_B3  L1664 (CAD layout)",
+   "kind": "ornl",
+   "source": "ornl_B3",
+   "bright_in": [
+    102.0,
+    102.0
+   ],
+   "powder_px": 1000100,
+   "printed_px": 0,
+   "real": {
+    "v0": {
+     "median": 102.0,
+     "powder": 102.0,
+     "printed": null,
+     "grain": 1.5935513973236084,
+     "blocks": 5.0
+    },
+    "v1": {
+     "median": 102.0,
+     "powder": 102.0,
+     "printed": null,
+     "grain": 1.5241557359695435,
+     "blocks": 4.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 101.0,
+      "powder": 101.0,
+      "printed": null,
+      "grain": 0.9409806728363037,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 101.0,
+      "powder": 101.0,
+      "printed": null,
+      "grain": 0.8533930778503418,
+      "blocks": 4.0
+     }
+    },
+    {
+     "v0": {
+      "median": 101.0,
+      "powder": 101.0,
+      "printed": null,
+      "grain": 0.9029300212860107,
+      "blocks": 4.0
+     },
+     "v1": {
+      "median": 101.0,
+      "powder": 101.0,
+      "printed": null,
+      "grain": 0.8188396096229553,
+      "blocks": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "ornl_B4  L1678 (CAD layout)",
+   "kind": "ornl",
+   "source": "ornl_B4",
+   "bright_in": [
+    92.0,
+    95.0
+   ],
+   "powder_px": 933448,
+   "printed_px": 83,
+   "real": {
+    "v0": {
+     "median": 92.0,
+     "powder": 92.0,
+     "printed": null,
+     "grain": 2.6044697761535645,
+     "blocks": 15.0
+    },
+    "v1": {
+     "median": 95.0,
+     "powder": 95.0,
+     "printed": null,
+     "grain": 2.0075559616088867,
+     "blocks": 11.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 100.0,
+      "powder": 100.0,
+      "printed": null,
+      "grain": 1.223097562789917,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 102.0,
+      "powder": 102.0,
+      "printed": null,
+      "grain": 0.9844752550125122,
+      "blocks": 5.0
+     }
+    },
+    {
+     "v0": {
+      "median": 101.0,
+      "powder": 101.0,
+      "printed": null,
+      "grain": 1.2924162149429321,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 103.0,
+      "powder": 103.0,
+      "printed": null,
+      "grain": 1.0398387908935547,
+      "blocks": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "ornl_B5  L1678 (CAD layout)",
+   "kind": "ornl",
+   "source": "ornl_B5",
+   "bright_in": [
+    95.0,
+    95.0
+   ],
+   "powder_px": 986411,
+   "printed_px": 0,
+   "real": {
+    "v0": {
+     "median": 95.0,
+     "powder": 95.0,
+     "printed": null,
+     "grain": 2.015968084335327,
+     "blocks": 7.0
+    },
+    "v1": {
+     "median": 95.0,
+     "powder": 95.0,
+     "printed": null,
+     "grain": 1.9952689409255981,
+     "blocks": 8.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 100.0,
+      "powder": 100.0,
+      "printed": null,
+      "grain": 1.1653982400894165,
+      "blocks": 5.0
+     },
+     "v1": {
+      "median": 99.0,
+      "powder": 99.0,
+      "printed": null,
+      "grain": 1.1723765134811401,
+      "blocks": 5.0
+     }
+    },
+    {
+     "v0": {
+      "median": 102.0,
+      "powder": 102.0,
+      "printed": null,
+      "grain": 1.1291338205337524,
+      "blocks": 5.0
+     },
+     "v1": {
+      "median": 102.0,
+      "powder": 102.0,
+      "printed": null,
+      "grain": 1.1108603477478027,
+      "blocks": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "slicing layer 60 (generated RS · SE map)  bright from PR-2-1363/0000115",
+   "kind": "slicing",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    39.0,
+    39.0
+   ],
+   "powder_px": 916672,
+   "printed_px": 74149,
+   "real": {
+    "v0": {
+     "median": 39.0,
+     "powder": 38.0,
+     "printed": 62.0,
+     "grain": 1.8397283554077148,
+     "blocks": 10.0
+    },
+    "v1": {
+     "median": 39.0,
+     "powder": 39.0,
+     "printed": 39.0,
+     "grain": 1.700630784034729,
+     "blocks": 10.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 52.0,
+      "powder": 52.0,
+      "printed": 129.0,
+      "grain": 0.8740566372871399,
+      "blocks": 3.0
+     },
+     "v1": {
+      "median": 52.0,
+      "powder": 52.0,
+      "printed": 51.0,
+      "grain": 0.8526567816734314,
+      "blocks": 4.0
+     }
+    },
+    {
+     "v0": {
+      "median": 53.0,
+      "powder": 53.0,
+      "printed": 129.0,
+      "grain": 0.9207470417022705,
+      "blocks": 7.0
+     },
+     "v1": {
+      "median": 52.0,
+      "powder": 53.0,
+      "printed": 52.0,
+      "grain": 0.893613874912262,
+      "blocks": 6.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "slicing layer 115 (generated RS · SE map)  bright from PR-2-1363/0000115",
+   "kind": "slicing",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    39.0,
+    39.0
+   ],
+   "powder_px": 896770,
+   "printed_px": 85607,
+   "real": {
+    "v0": {
+     "median": 39.0,
+     "powder": 38.0,
+     "printed": 62.0,
+     "grain": 1.4490277767181396,
+     "blocks": 10.0
+    },
+    "v1": {
+     "median": 39.0,
+     "powder": 39.0,
+     "printed": 39.0,
+     "grain": 1.4318987131118774,
+     "blocks": 10.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 49.0,
+      "powder": 49.0,
+      "printed": 116.0,
+      "grain": 0.8129037022590637,
+      "blocks": 7.0
+     },
+     "v1": {
+      "median": 48.0,
+      "powder": 48.0,
+      "printed": 48.0,
+      "grain": 0.7959790229797363,
+      "blocks": 7.0
+     }
+    },
+    {
+     "v0": {
+      "median": 51.0,
+      "powder": 51.0,
+      "printed": 131.0,
+      "grain": 0.8473731279373169,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 50.0,
+      "powder": 50.0,
+      "printed": 50.0,
+      "grain": 0.8253679275512695,
+      "blocks": 6.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "slicing layer 130 (generated RS · SE map)  bright from PR-2-1363/0000130",
+   "kind": "slicing",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    39.0,
+    39.0
+   ],
+   "powder_px": 982222,
+   "printed_px": 32405,
+   "real": {
+    "v0": {
+     "median": 39.0,
+     "powder": 39.0,
+     "printed": 68.0,
+     "grain": 1.4516900777816772,
+     "blocks": 11.0
+    },
+    "v1": {
+     "median": 39.0,
+     "powder": 39.0,
+     "printed": 39.0,
+     "grain": 1.4410154819488525,
+     "blocks": 10.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 50.0,
+      "powder": 50.0,
+      "printed": 127.0,
+      "grain": 0.9598187208175659,
+      "blocks": 8.0
+     },
+     "v1": {
+      "median": 50.0,
+      "powder": 50.0,
+      "printed": 49.0,
+      "grain": 0.9352396726608276,
+      "blocks": 9.0
+     }
+    },
+    {
+     "v0": {
+      "median": 49.0,
+      "powder": 49.0,
+      "printed": 118.0,
+      "grain": 0.9425934553146362,
+      "blocks": 5.0
+     },
+     "v1": {
+      "median": 49.0,
+      "powder": 49.0,
+      "printed": 48.0,
+      "grain": 0.9182629585266113,
+      "blocks": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "slicing layer 159 (generated RS · SE map)  bright from PR-2-1363/0000159",
+   "kind": "slicing",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    38.0,
+    38.0
+   ],
+   "powder_px": 940182,
+   "printed_px": 35152,
+   "real": {
+    "v0": {
+     "median": 38.0,
+     "powder": 38.0,
+     "printed": 56.0,
+     "grain": 1.5051933526992798,
+     "blocks": 11.0
+    },
+    "v1": {
+     "median": 38.0,
+     "powder": 38.0,
+     "printed": 38.0,
+     "grain": 1.4910334348678589,
+     "blocks": 10.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 46.0,
+      "powder": 46.0,
+      "printed": 107.0,
+      "grain": 0.8446298241615295,
+      "blocks": 8.0
+     },
+     "v1": {
+      "median": 46.0,
+      "powder": 46.0,
+      "printed": 45.0,
+      "grain": 0.8246471881866455,
+      "blocks": 7.0
+     }
+    },
+    {
+     "v0": {
+      "median": 54.0,
+      "powder": 54.0,
+      "printed": 130.0,
+      "grain": 0.8529019951820374,
+      "blocks": 4.0
+     },
+     "v1": {
+      "median": 53.0,
+      "powder": 53.0,
+      "printed": 52.0,
+      "grain": 0.8311098217964172,
+      "blocks": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "name": "slicing layer 250 (generated RS · SE map)  bright from PR-2-1363/0000159",
+   "kind": "slicing",
+   "source": "hbnu_mc2",
+   "bright_in": [
+    38.0,
+    38.0
+   ],
+   "powder_px": 975427,
+   "printed_px": 38249,
+   "real": {
+    "v0": {
+     "median": 38.0,
+     "powder": 38.0,
+     "printed": 37.0,
+     "grain": 2.5758848190307617,
+     "blocks": 11.0
+    },
+    "v1": {
+     "median": 38.0,
+     "powder": 38.0,
+     "printed": 37.0,
+     "grain": 1.509583830833435,
+     "blocks": 11.0
+    }
+   },
+   "gen": [
+    {
+     "v0": {
+      "median": 47.0,
+      "powder": 47.0,
+      "printed": 115.0,
+      "grain": 0.818595826625824,
+      "blocks": 4.0
+     },
+     "v1": {
+      "median": 47.0,
+      "powder": 47.0,
+      "printed": 47.0,
+      "grain": 0.7960167527198792,
+      "blocks": 4.0
+     }
+    },
+    {
+     "v0": {
+      "median": 52.0,
+      "powder": 51.0,
+      "printed": 129.0,
+      "grain": 0.821190595626831,
+      "blocks": 6.0
+     },
+     "v1": {
+      "median": 51.0,
+      "powder": 51.0,
+      "printed": 51.0,
+      "grain": 0.7937249541282654,
+      "blocks": 6.0
+     }
+    }
+   ]
+  }
+ ]
+}
