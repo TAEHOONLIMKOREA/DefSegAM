@@ -1,0 +1,408 @@
+# DefSeg-AM v9 — 단계를 이어 학습한다 (PLAN_v9.md): S1 생성 세트 → S2 기존 사람 GT → S3 HBNU 사람 GT.
+# 학습은 v7 의 스크립트, 채점은 v6 의 모듈을 그대로 부른다 — 단계마다 달라지는 것은 데이터와 출발 가중치뿐이다.
+# phase 둘이 학습한다: `train` = 전부 학습 (검증 몫을 떼지 않는다 — 배포할 모델), `cv` = 교차검증 (구성 J · S · GS 를 fold 마다 — 기준선 실험).
+#
+# 사용 예 (.env 또는 인라인 환경변수):
+#
+#   cd DefSeg_AM/experiments/segmentation/v9_staged/docker
+#   echo "UID_GID=$(id -u):$(id -g)" > .env        # 최초 1회
+#
+#   # 0) 그려 넣기 세트를 먼저 만든다 — gen_photo 의 compose (GPU 2 · 3 으로 약 2시간 40분. 학습이 아니다)
+#   #    cd ../../../experiments/generators/gen_photo/docker && GENAUG_PHASE=insert docker compose up -d --build
+#
+#   # 1) 세 단계를 이어서 학습 (GPU 4대, 단계마다 약 2시간 — 합쳐 약 6시간). 끝난 단계는 건너뛴다
+#   #    S1 은 생성 데이터 (진짜 ORNL 사진 + 그려 넣은 결함 + DSCNN 라벨) 를, S2 · S3 은 사람 GT 를 학습한다
+#   DEFSEG_V9_PHASE=train docker compose up -d --build
+#   docker compose logs -f
+#
+#   # 단계를 골라서 (앞 단계의 last.pt 가 있어야 한다)
+#   DEFSEG_V9_PHASE=train DEFSEG_V9_STAGES="S3" docker compose up -d --build
+#
+#   # 2) 다 학습한 모델이 학습에 쓴 레이어를 얼마나 맞히는가 (GPU 1대, 몇 분 — 성능이 아니라 멀쩡한지 보는 값)
+#   DEFSEG_V9_PHASE=fit NVIDIA_VISIBLE_DEVICES=3 docker compose up --build
+#
+#   # 3) 교차검증 — 기준선 실험 (PLAN_v9 §6). fold 0 에서 세 구성 J · S · GS (GPU 4대, 약 8시간 — 모두 사람 GT 를 학습한다. GS 의 S1 은 이미 있는 것을 쓴다)
+#   DEFSEG_V9_PHASE=cv docker compose up -d --build
+#   #    나머지 fold (fold 마다 약 10시간):  DEFSEG_V9_PHASE=cv DEFSEG_V9_FOLDS="1 2 3 4" docker compose up -d --build
+#   #    구성을 골라서:                       DEFSEG_V9_PHASE=cv DEFSEG_V9_CONFIGS="J S" docker compose up -d --build
+#   #    표만 다시 (GPU 불필요):              DEFSEG_V9_PHASE=compare NVIDIA_VISIBLE_DEVICES=none docker compose up --build
+#
+#   # 스모크 (1 GPU, 224², 6 step. 세트는 ins_v1_quick — gen_photo 의 insert phase 에 --quick)
+#   DEFSEG_V9_PHASE=train NPROC=1 NVIDIA_VISIBLE_DEVICES=3 DEFSEG_V9_SET=ins_v1_quick DEFSEG_V9_VARIANT=smoke DEFSEG_V9_EXTRA=--quick docker compose up --build
+#
+# 프로젝트 이름을 따로 준다 — v5 · v6 의 compose 는 폴더 이름이 같아 (docker) 한 프로젝트로 묶이고 서로를 orphan 으로 본다.
+name: defseg-v9
+services:
+  defseg-am-v9:
+    build:
+      context: .              # 이 폴더 — Dockerfile 은 아무것도 COPY 하지 않는다 (venv · 데이터 · 소스는 전부 bind mount)
+      dockerfile: Dockerfile
+    image: defseg-am-v9:gpu
+    runtime: nvidia
+    user: "${UID_GID:-1000:1000}"
+    restart: "no"
+    # 프로젝트 전용 네트워크를 만들지 않고 docker 기본 bridge 를 쓴다 (v5 – v8 과 같은 까닭 — 호스트의 주소 풀이 찼다).
+    network_mode: bridge
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-0,1,2,3}
+      - PYTHONPATH=/workspace
+      - HOME=/tmp
+      - MPLCONFIGDIR=/tmp/mplconfig
+      - HDF5_USE_FILE_LOCKING=FALSE
+      - OMP_NUM_THREADS=${OMP_NUM_THREADS:-8}
+      # 실행 제어
+      - DEFSEG_V9_PHASE=${DEFSEG_V9_PHASE:-}             # s1data|check|train|fit|folds|cv|cv_eval|compare
+      - DEFSEG_V9_STAGES=${DEFSEG_V9_STAGES:-S1 S2 S3}   # train phase 가 차례로 도는 단계 (공백으로 띄운다)
+      - DEFSEG_V9_VARIANT=${DEFSEG_V9_VARIANT:-GS}       # 꼬리표 — run 이름에 붙는다. GS = 생성 → 기존 GT → HBNU
+      - DEFSEG_V9_SEED=${DEFSEG_V9_SEED:-42}
+      - DEFSEG_V9_SET=${DEFSEG_V9_SET:-ins_v1}           # S1 의 그려 넣기 세트 (cache/genaug/sets/ 아래)
+      - DEFSEG_V9_REST=${DEFSEG_V9_REST:-dscnn}          # S1 의 나머지 화소의 라벨: dscnn = DSCNN 예측, none = 미레이블
+      - DEFSEG_V9_FORCE=${DEFSEG_V9_FORCE:-0}            # 1 = 이미 끝난 단계도 다시 돈다
+      - DEFSEG_V9_FOLDS=${DEFSEG_V9_FOLDS:-0}            # cv phase 가 도는 fold (0 – 4, 공백으로 띄운다). 기본은 fold 0 하나
+      - DEFSEG_V9_CONFIGS=${DEFSEG_V9_CONFIGS:-J S GS}   # cv phase 가 도는 구성. J = 섞어 한 번에, S = 기존 GT → HBNU, GS = 생성 → 기존 GT → HBNU
+                                                         #   JGU · JGD = J 에 생성 데이터를 더 섞는다 (JGU: 넣은 자리만 라벨, JGD: 나머지는 DSCNN 라벨) — 기본에는 없다
+      - DEFSEG_V9_REUSE_V6=${DEFSEG_V9_REUSE_V6:-1}      # 1 = 구성 S 의 fold 0 의 S2 로 v6 의 inlayer 모델을 쓴다 (같은 학습이라 다시 돌지 않는다)
+      - DEFSEG_V9_EXTRA=${DEFSEG_V9_EXTRA:-}
+      - NPROC=${NPROC:-4}
+    volumes:
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
+      # host venv (DefSeg_AM/venv) - read-only
+      - ../../../../venv:/workspace/DefSeg_AM/venv:ro
+      # repo 안의 Data/ORNL (기존 사람 GT) - read-only. rw 인 repo 마운트 위에 덮는다
+      - ../../../../Data/ORNL:/workspace/DefSeg_AM/Data/ORNL:ro
+      # repo 안의 Data/HBNU (HBNU 사람 GT) - read-only
+      - ../../../../Data/HBNU:/workspace/DefSeg_AM/Data/HBNU:ro
+      # 형제 프로젝트 3DP_VPPM 의 ORNL_Data (Co-Registered 원본 HDF5 — ORNL 빌드의 사진 · DSCNN 예측) - 언제나 read-only
+      - ../../../../../3DP_VPPM/ORNL_Data:/workspace/3DP_VPPM/ORNL_Data:ro
+      # DefSeg_AM 소스 + 산출물 (그려 넣기 세트 · S1 의 데이터셋은 cache/ 아래에 있다) - rw
+      - ../../../..:/workspace/DefSeg_AM:rw
+      # 호스트 torch hub cache (backbone weight) - rw. 컨테이너 안에서는 HOME=/tmp 이므로 /tmp/.cache/torch 에 마운트
+      - ${HOME}/.cache/torch:/tmp/.cache/torch:rw
+    shm_size: "16gb"
+    working_dir: /workspace
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        VENV_PY=/workspace/DefSeg_AM/venv/bin/python
+        if [ ! -x "$$VENV_PY" ]; then
+          echo "[v9] FATAL: $$VENV_PY 없음 — host venv 마운트 확인" >&2
+          exit 1
+        fi
+        OUT=/workspace/DefSeg_AM
+        if ! touch "$$OUT/.v9_write_test" 2>/dev/null; then
+          echo "[v9] FATAL: $$OUT 쓰기 실패 — UID/권한 확인 (docker/.env 의 UID_GID)" >&2; exit 1
+        fi
+        rm -f "$$OUT/.v9_write_test"
+
+        usage() {
+          echo "[v9] DEFSEG_V9_PHASE 를 지정할 것:"
+          echo "       s1data   S1 의 학습용 데이터셋을 만든다 (CPU, 몇 분) — 그려 넣기 세트의 라벨에서 빈 화소를 DSCNN 라벨로 채운다 → cache/v9_s1/"
+          echo "                train 이 없으면 알아서 만든다. 다시 만들려면 DEFSEG_V9_EXTRA=--overwrite"
+          echo "       train    DEFSEG_V9_STAGES (기본 'S1 S2 S3') 의 단계를 차례로 학습 (GPU 4대, 단계마다 약 2시간). 전부 학습 — 검증 몫 없음"
+          echo "                S1 = 생성 세트, S2 = 기존 사람 GT 125 레이어, S3 = HBNU 사람 GT 199 레이어. 끝난 단계는 건너뛴다 (DEFSEG_V9_FORCE=1 로 다시)"
+          echo "       check    그려 넣기 세트의 점검 (GPU 1대, 1 – 2분) — 기준선 모델이 넣은 결함을 그 클래스로 읽는가, 빈 그리기를 결함이라 부르는가"
+          echo "                train 이 S1 앞에서 한 번 알아서 돈다 (경고만 한다) → figures/v9_checks/<세트>/insert_check.md"
+          echo "       fit      마지막 단계 (S3) 의 모델이 HBNU · 기존 GT 의 학습 레이어를 얼마나 맞히는가 (GPU 1대. 성능이 아니다)"
+          echo "       cv       교차검증 — DEFSEG_V9_FOLDS (기본 '0') 의 fold 마다 DEFSEG_V9_CONFIGS (기본 'J S GS') 의 구성을 학습 → 검증 몫 채점 → 비교 표"
+          echo "                GPU 4대. fold 0 은 약 8시간 (J 2 + S 2 + GS 4 — S 의 S2 는 v6 의 inlayer 모델, GS 의 S1 은 전부 학습 때의 것), fold 1 – 4 는 각각 약 10시간"
+          echo "                끝난 단계 · 채점은 건너뛴다. 결과: figures/v9_compare/sz1036/cv_compare.md"
+          echo "                구성 JGU · JGD (J 에 생성 데이터를 더 섞는다 — 각각 약 2시간) 는 DEFSEG_V9_CONFIGS 에 적어야 돈다. JGU = 넣은 자리만 라벨, JGD = 나머지는 DSCNN 라벨"
+          echo "       cv_eval  학습 없이, 있는 모델의 검증 몫 채점과 비교 표만 다시 (GPU 1대)"
+          echo "       compare  비교 표만 다시 (GPU 불필요 — NVIDIA_VISIBLE_DEVICES=none)"
+          echo "       folds    fold 의 검증 목록 (experiments/segmentation/v9_staged/splits/cv5_v1/) 이 데이터셋과 맞는지 확인 (CPU, 20초)"
+        }
+        if [ -z "$${DEFSEG_V9_PHASE}" ]; then
+          usage >&2; exit 1
+        fi
+
+        BACKBONE=dinov2_vitb14_reg
+        LEGACY=/workspace/DefSeg_AM/Data/ORNL/DSCNN_Dataset_pbf-2026.11
+        HBNU=/workspace/DefSeg_AM/Data/HBNU/HBNU_Dataset_pbf-2026.11
+        VARIANT=$${DEFSEG_V9_VARIANT}
+        SEED=$${DEFSEG_V9_SEED}
+        SET=$${DEFSEG_V9_SET}
+        REST=$${DEFSEG_V9_REST}
+        SET_DIR=$$OUT/cache/genaug/sets/$$SET
+        S1_DIR=$$OUT/cache/v9_s1/$${SET}__$${REST}
+
+        # ── --quick 처리 (v6 – v8 의 compose 와 같다) ──
+        QUICK=0
+        case " $${DEFSEG_V9_EXTRA} " in *" --quick "*) QUICK=1 ;; esac
+        EXTRA_NOQ=$$(echo " $${DEFSEG_V9_EXTRA} " | sed 's/ --quick / /')
+        if [ "$$QUICK" = 1 ]; then
+          IMG=224; EVAL_SMOKE="--max-layers 2"
+        else
+          IMG=1036; EVAL_SMOKE=""
+        fi
+        run_name_v() { echo "vitb14_reg_dpt_dual_sz$${IMG}_10cls_v9-$$1-s$${SEED}-$$2"; }      # $$1 = 꼬리표 (구성), $$2 = 단계
+        run_name() { run_name_v "$$VARIANT" "$$1"; }
+        # 그 구성에서 이 단계의 앞 단계 (config_v9.CONFIGS 와 같다): GS = S1 → S2 → S3, S = S2 → S3, J = J. 모르는 꼬리표는 GS 의 순서
+        prev_of_v() {
+          case "$$1:$$2" in
+            J:*|*:J|*:S1|S:S2) echo "" ;;
+            *:S2) echo S1 ;;
+            *:S3) echo S2 ;;
+            *) echo "" ;;
+          esac
+        }
+        prev_of() { prev_of_v "$$VARIANT" "$$1"; }
+
+        for s in $${DEFSEG_V9_STAGES}; do
+          case "$$s" in S1|S2|S3|J) ;; *) echo "[v9] FATAL: DEFSEG_V9_STAGES 의 '$$s' — S1 · S2 · S3 · J 가운데서 고른다" >&2; exit 1 ;; esac
+        done
+        for f in $${DEFSEG_V9_FOLDS}; do
+          case "$$f" in 0|1|2|3|4) ;; *) echo "[v9] FATAL: DEFSEG_V9_FOLDS 의 '$$f' — 0 – 4 가운데서 고른다" >&2; exit 1 ;; esac
+        done
+        for c in $${DEFSEG_V9_CONFIGS}; do
+          case "$$c" in J|S|GS|JGU|JGD) ;; *) echo "[v9] FATAL: DEFSEG_V9_CONFIGS 의 '$$c' — J · S · GS · JGU · JGD 가운데서 고른다" >&2; exit 1 ;; esac
+        done
+
+        # ── 사전조건 ──
+        need_legacy() {
+          if [ ! -f "$$LEGACY/index.csv" ] || [ ! -f "$$LEGACY/classes.json" ]; then
+            echo "[v9] FATAL: $$LEGACY 없음 — 기존 사람 GT (v6 의 convert phase 가 만든다)" >&2; exit 1
+          fi
+        }
+        need_hbnu() {
+          if [ ! -f "$$HBNU/index.csv" ] || [ ! -f "$$HBNU/conversion.json" ]; then
+            echo "[v9] FATAL: $$HBNU 없음 — HBNU 사람 GT. 호스트에서 python -m DefSeg_AM.experiments.segmentation.v9_staged.data.convert_diva 로 만든다 (CPU, 16초)" >&2; exit 1
+          fi
+        }
+        need_set() {
+          if [ ! -f "$$SET_DIR/manifest.json" ]; then
+            echo "[v9] FATAL: 그려 넣기 세트 $$SET_DIR 없음 (또는 만드는 중 — manifest.json 이 없다)." >&2
+            echo "[v9]        gen_photo 의 compose 로 만든다: cd DefSeg_AM/experiments/generators/gen_photo/docker && GENAUG_PHASE=insert docker compose up -d --build (GPU 2 · 3 으로 약 2시간 40분)" >&2
+            exit 1
+          fi
+        }
+        make_s1() {   # S1 의 데이터셋이 없으면 만든다 (CPU). $$@ = dscnn_rest 에 넘길 인자
+          need_set
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v9_staged.data.dscnn_rest --set $$SET --rest $$REST "$$@"
+        }
+        need_s1() {
+          if [ ! -f "$$S1_DIR/s1_labels.json" ]; then
+            echo "[v9] S1 의 데이터셋 $$S1_DIR 이 없다 — 지금 만든다"
+            make_s1
+          fi
+        }
+
+        need_gen() {   # $$1 = 구성 (JGU | JGD) — 섞어 넣을 생성 데이터의 데이터셋. 없으면 만든다 (CPU, 15초)
+          case "$$1" in JGU) grest=none ;; JGD) grest=dscnn ;; *) return 0 ;; esac
+          if [ ! -f "$$OUT/cache/v9_s1/$${SET}__$${grest}/s1_labels.json" ]; then
+            echo "[v9] 생성 데이터의 데이터셋 cache/v9_s1/$${SET}__$${grest} 이 없다 — 지금 만든다"
+            need_set
+            $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v9_staged.data.dscnn_rest --set $$SET --rest $$grest
+          fi
+        }
+
+        if [ "$${DEFSEG_V9_PHASE}" != "s1data" ]; then
+          $$VENV_PY -c "import torch,sys; print(f'[v9] python={sys.version.split()[0]} torch={torch.__version__} cuda={torch.cuda.is_available()} devs={torch.cuda.device_count()}')"
+        fi
+        echo "[v9] phase=$${DEFSEG_V9_PHASE} nproc=$${NPROC} variant=$$VARIANT seed=$$SEED stages='$${DEFSEG_V9_STAGES}' set=$$SET rest=$$REST extra='$${DEFSEG_V9_EXTRA}'"
+
+        # ── Backbone prefetch (DDP race 방지 — v6 와 같다) ──
+        prefetch_backbone() {
+          echo "[v9] prefetching backbone $$BACKBONE …"
+          $$VENV_PY -c "
+        from DefSeg_AM.common.models.model import DefSegModel
+        m = DefSegModel(backbone_name='$$BACKBONE', n_classes=10)
+        print('[v9] backbone prefetch OK')
+        "
+        }
+        ddp() {
+          $$VENV_PY -u -m torch.distributed.run \
+            --nproc_per_node=$${NPROC} --standalone "$$@"
+        }
+
+        run_check() {   # 그려 넣기 세트의 점검 I2 · I3 (GPU 1대, 1 – 2분). 경고만 하고 멈추지 않는다. 이미 했으면 건너뛴다
+          if [ -f "$$OUT/figures/v9_checks/$$SET/insert_check.json" ] && [ "$${DEFSEG_V9_FORCE}" != 1 ]; then
+            echo "[v9] 세트 $$SET 의 점검은 이미 있다: figures/v9_checks/$$SET/insert_check.md"; return 0
+          fi
+          need_set
+          PB=30; if [ "$$QUICK" = 1 ]; then PB=2; fi
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.check_insert_set --set $$SET --per-build $$PB \
+            || echo "[v9] 주의: 세트의 점검이 실패했다 — 학습은 계속한다"
+        }
+
+        run_stage() {   # $$1 = 단계.  학습은 v7 의 것 그대로 — 껍데기가 데이터의 자리와 출발 가중치만 정한다
+          st=$$1
+          RUN=$$(run_name $$st)
+          if [ -f "$$OUT/checkpoints/$$RUN/full/last.pt" ] && [ "$${DEFSEG_V9_FORCE}" != 1 ]; then
+            echo "[v9] === 단계 $$st 건너뜀: $$RUN 의 last.pt 가 이미 있다 (다시 돌리려면 DEFSEG_V9_FORCE=1) ==="
+            return 0
+          fi
+          case "$$st" in
+            S1) need_s1; run_check ;;
+            S2) need_legacy ;;
+            S3) need_hbnu ;;
+            J) need_legacy; need_hbnu; need_gen "$$VARIANT" ;;
+          esac
+          INIT=""
+          pv=$$(prev_of $$st)
+          if [ -n "$$pv" ]; then
+            PRUN=$$(run_name $$pv)
+            if [ ! -f "$$OUT/checkpoints/$$PRUN/full/last.pt" ]; then
+              echo "[v9] FATAL: 단계 $$st 의 출발 가중치가 없다 — $$PRUN 의 full/last.pt. 단계 $$pv 를 먼저 학습한다 (DEFSEG_V9_STAGES 에 $$pv 를 넣는다)" >&2
+              exit 1
+            fi
+            INIT="--init $$OUT/checkpoints/$$PRUN/full/last.pt"
+          fi
+          if [ "$${NPROC}" != 4 ] && [ "$$QUICK" = 0 ]; then
+            echo "[v9] 주의: NPROC=$${NPROC} — effective batch 가 4 × $${NPROC} 이다 (계획값 16 = 4 GPU × 4)."
+          fi
+          echo "[v9] === 단계 $$st 학습: $$RUN ==="
+          ddp -m DefSeg_AM.experiments.segmentation.v9_staged.training.train \
+            --stage $$st --variant $$VARIANT --seed $$SEED --set $$SET --rest $$REST $$INIT \
+            --backbone $$BACKBONE --batch-size 4 --num-workers 4 $${DEFSEG_V9_EXTRA}
+        }
+
+        # ── 교차검증 (PLAN_v9 §6) — 구성 · 단계 · fold 마다 실행 하나. ckpt 는 checkpoints/<run>/cv/f<k>/last.pt (S1 은 full/) ──
+        cv_ckpt() {   # $$1 = 구성, $$2 = 단계, $$3 = fold
+          if [ "$$2" = S1 ]; then echo "$$OUT/checkpoints/$$(run_name_v $$1 S1)/full/last.pt"
+          else echo "$$OUT/checkpoints/$$(run_name_v $$1 $$2)/cv/f$$3/last.pt"; fi
+        }
+        cv_eval() {   # 그 모델을 fold 의 검증 몫 둘 (HBNU · 기존 GT) 에서 채점 (GPU 1대, 1 – 2분). 이미 있으면 건너뛴다
+          SKIP="--skip-existing"; if [ "$${DEFSEG_V9_FORCE}" = 1 ]; then SKIP=""; fi
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v9_staged.inference.evaluate_cv --variant $$1 --stage $$2 --fold $$3 \
+            --seed $$SEED --backbone $$BACKBONE --img-size $$IMG $$SKIP $$EVAL_SMOKE
+        }
+        cv_stage() {   # $$1 = 구성, $$2 = 단계, $$3 = fold — 학습 (끝났으면 건너뛴다) 뒤에 채점
+          v=$$1; st=$$2; f=$$3
+          CK=$$(cv_ckpt $$v $$st $$f)
+          if [ -e "$$CK" ] && [ "$${DEFSEG_V9_FORCE}" != 1 ]; then
+            echo "[v9] === 구성 $$v · 단계 $$st · fold $$f 건너뜀: last.pt 가 이미 있다 (다시 돌리려면 DEFSEG_V9_FORCE=1) ==="
+          else
+            if [ -L "$$CK" ]; then rm -f "$$CK"; fi          # 다른 모델로 가는 링크면 지운다 — 그대로 저장하면 그 모델을 덮어쓴다
+            INIT="--init none"
+            pv=$$(prev_of_v $$v $$st)
+            if [ -n "$$pv" ]; then
+              PCK=$$(cv_ckpt $$v $$pv $$f)
+              if [ ! -e "$$PCK" ]; then
+                echo "[v9] FATAL: 구성 $$v · 단계 $$st · fold $$f 의 출발 가중치가 없다 — $$PCK" >&2; exit 1
+              fi
+              INIT="--init $$PCK"
+            fi
+            if [ "$${NPROC}" != 4 ] && [ "$$QUICK" = 0 ]; then
+              echo "[v9] 주의: NPROC=$${NPROC} — effective batch 가 4 × $${NPROC} 이다 (계획값 16 = 4 GPU × 4)."
+            fi
+            echo "[v9] === 구성 $$v · 단계 $$st · fold $$f 학습: $$(run_name_v $$v $$st) cv/f$$f ==="
+            ddp -m DefSeg_AM.experiments.segmentation.v9_staged.training.train \
+              --stage $$st --variant $$v --fold $$f --seed $$SEED --set $$SET --rest $$REST $$INIT \
+              --backbone $$BACKBONE --batch-size 4 --num-workers 4 $${DEFSEG_V9_EXTRA}
+          fi
+          cv_eval $$v $$st $$f
+        }
+        cv_config() {   # $$1 = 구성, $$2 = fold — 그 구성의 단계를 차례로 (학습 → 채점)
+          c=$$1; f=$$2
+          case "$$c" in
+            J)
+              cv_stage J J $$f
+              ;;
+            JGU|JGD)   # J 에 생성 데이터를 더 섞는다 — 단계는 J 하나 (학습 껍데기가 꼬리표를 보고 생성 데이터를 붙인다)
+              need_gen $$c
+              cv_stage $$c J $$f
+              ;;
+            S)
+              V6CK=$$OUT/checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v6/cv/inlayer/last.pt
+              if [ "$$f" = 0 ] && [ "$${DEFSEG_V9_REUSE_V6}" = 1 ] && [ "$$QUICK" = 0 ] && [ -f "$$V6CK" ]; then
+                # fold 0 의 S2 = 기존 GT 103 레이어 · 무작위 초기값 · seed 42 — v6 의 inlayer 실행과 같은 학습이다. 그 모델에 링크를 건다
+                if [ ! -e "$$(cv_ckpt S S2 0)" ]; then
+                  $$VENV_PY -m DefSeg_AM.experiments.segmentation.v9_staged.training.train --stage S2 --variant S --fold 0 --seed $$SEED --backbone $$BACKBONE --reuse "$$V6CK"
+                fi
+                cv_eval S S2 0
+              else
+                cv_stage S S2 $$f
+              fi
+              cv_stage S S3 $$f
+              ;;
+            GS)
+              if [ ! -e "$$(cv_ckpt GS S1 $$f)" ]; then
+                echo "[v9] 구성 GS 의 S1 이 없다 — 지금 학습한다 (fold 와 무관하게 한 번, 약 2시간. 생성 세트 + DSCNN 라벨)"
+                need_s1; run_check
+                ddp -m DefSeg_AM.experiments.segmentation.v9_staged.training.train \
+                  --stage S1 --variant GS --seed $$SEED --set $$SET --rest $$REST \
+                  --backbone $$BACKBONE --batch-size 4 --num-workers 4 $${DEFSEG_V9_EXTRA}
+              fi
+              cv_eval GS S1 $$f
+              cv_stage GS S2 $$f
+              cv_stage GS S3 $$f
+              ;;
+          esac
+        }
+        cv_compare() {
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.compare_runs --seed $$SEED --backbone $$BACKBONE --img-size $$IMG
+        }
+        cv_eval_only() {   # $$1 = 구성, $$2 = fold — 있는 모델만 채점한다
+          c=$$1; f=$$2
+          case "$$c" in J|JGU|JGD) sts="J" ;; S) sts="S2 S3" ;; GS) sts="S1 S2 S3" ;; esac
+          for st in $$sts; do
+            if [ -e "$$(cv_ckpt $$c $$st $$f)" ]; then cv_eval $$c $$st $$f
+            else echo "[v9] 구성 $$c · 단계 $$st · fold $$f: 모델이 없다 — 건너뛴다"; fi
+          done
+        }
+
+        case "$${DEFSEG_V9_PHASE}" in
+          folds)
+            need_legacy; need_hbnu
+            $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v9_staged.data.fold_lists --check
+            ;;
+          cv)
+            need_legacy; need_hbnu
+            if [ ! -f "$$OUT/experiments/segmentation/v9_staged/splits/cv5_v1/joint_f0.json" ]; then
+              echo "[v9] FATAL: fold 목록 (experiments/segmentation/v9_staged/splits/cv5_v1/) 없음 — 호스트에서 python -m DefSeg_AM.experiments.segmentation.v9_staged.data.fold_lists 로 만든다" >&2; exit 1
+            fi
+            prefetch_backbone
+            echo "[v9] 교차검증: fold '$${DEFSEG_V9_FOLDS}' × 구성 '$${DEFSEG_V9_CONFIGS}'"
+            for f in $${DEFSEG_V9_FOLDS}; do
+              for c in $${DEFSEG_V9_CONFIGS}; do
+                cv_config $$c $$f
+              done
+              cv_compare || echo "[v9] 주의: 비교 표를 만들지 못했다 — 학습은 계속한다"
+            done
+            echo "[v9] 끝 — fold '$${DEFSEG_V9_FOLDS}' × 구성 '$${DEFSEG_V9_CONFIGS}'. 비교 표: $$OUT/figures/v9_compare/sz$${IMG}/cv_compare.md"
+            ;;
+          cv_eval)
+            need_legacy; need_hbnu
+            for f in $${DEFSEG_V9_FOLDS}; do
+              for c in $${DEFSEG_V9_CONFIGS}; do
+                cv_eval_only $$c $$f
+              done
+            done
+            cv_compare
+            ;;
+          compare)
+            cv_compare
+            ;;
+          s1data)
+            make_s1 $${DEFSEG_V9_EXTRA}
+            ;;
+          check)
+            DEFSEG_V9_FORCE=1 run_check
+            ;;
+          train)
+            prefetch_backbone
+            for st in $${DEFSEG_V9_STAGES}; do
+              run_stage $$st
+            done
+            LAST=$$(echo $${DEFSEG_V9_STAGES} | awk '{print $$NF}')
+            echo "[v9] 끝 — 구성 $$VARIANT · 단계 '$${DEFSEG_V9_STAGES}'. 마지막 모델: $$OUT/checkpoints/$$(run_name $$LAST)/full/last.pt"
+            ;;
+          fit)
+            need_hbnu; need_legacy
+            RUN=$$(run_name S3)
+            if [ ! -f "$$OUT/checkpoints/$$RUN/full/last.pt" ]; then
+              echo "[v9] FATAL: $$RUN 의 full/last.pt 없음 — train 을 S3 까지 먼저 돌린다" >&2; exit 1
+            fi
+            for d in hbnu legacy; do
+              $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v9_staged.inference.evaluate --data $$d --run-name $$RUN --img-size $$IMG $$EVAL_SMOKE $$EXTRA_NOQ
+            done
+            ;;
+          *)
+            echo "[v9] FATAL: unknown DEFSEG_V9_PHASE=$${DEFSEG_V9_PHASE}" >&2
+            usage >&2
+            exit 1
+            ;;
+        esac
