@@ -1,0 +1,858 @@
+{
+ "run": "map_c8_s512",
+ "step": 30000,
+ "held_layers": 65,
+ "min_cells": 4,
+ "results": [
+  {
+   "tag": "EMA 30000  g1",
+   "guidance": 1.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.10395303012023968,
+     "median_real": 4262.5,
+     "median_made": 2566.0,
+     "on_hit": 0.875,
+     "off_hit": 0.10526315789473684,
+     "off_cells_mean": 17.29824561403509
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 0.30943194948119845,
+     "median_real": 35606.5,
+     "median_made": 9167.0,
+     "on_hit": 1.0,
+     "off_hit": 0.2830188679245283,
+     "off_cells_mean": 69.26415094339623
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 0.7754682982022377,
+     "median_real": 4383.0,
+     "median_made": 3773.0,
+     "on_hit": 1.0,
+     "off_hit": 0.8928571428571429,
+     "off_cells_mean": 215.28571428571428
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 0.2923826238384828,
+     "median_real": 26247.0,
+     "median_made": 9132.0,
+     "on_hit": 1.0,
+     "off_hit": 0.06666666666666667,
+     "off_cells_mean": 1.0833333333333333
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 0.4284496297958268,
+     "median_real": 496.0,
+     "median_made": 609.0,
+     "on_hit": 1.0,
+     "off_hit": 0.6944444444444444,
+     "off_cells_mean": 55.69444444444444
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 0.47649753470643774,
+     "median_real": 474.0,
+     "median_made": 880.0,
+     "on_hit": 1.0,
+     "off_hit": 0.9333333333333333,
+     "off_cells_mean": 67.5
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.13365679126121485,
+     "median_real": 911.0,
+     "median_made": 119.0,
+     "on_hit": 0.9523809523809523,
+     "off_hit": 0.5681818181818182,
+     "off_cells_mean": 41.52272727272727
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 0.6487567876536153,
+     "median_real": 439.0,
+     "median_made": 464.5,
+     "on_hit": 1.0,
+     "off_hit": 0.6491228070175439,
+     "off_cells_mean": 12.105263157894736
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.8378378378378378
+   },
+   "SE_on_part": 0.9451459050178528,
+   "OM_on_part": 0.9053499102592468,
+   "seconds": 24.767398595809937
+  },
+  {
+   "tag": "EMA 30000  g2",
+   "guidance": 2.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.16639796444356705,
+     "median_real": 4262.5,
+     "median_made": 5829.5,
+     "on_hit": 1.0,
+     "off_hit": 0.03508771929824561,
+     "off_cells_mean": 0.5789473684210527
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 0.46688993627950076,
+     "median_real": 35606.5,
+     "median_made": 18349.5,
+     "on_hit": 1.0,
+     "off_hit": 0.03773584905660377,
+     "off_cells_mean": 26.849056603773583
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 0.9756317311318778,
+     "median_real": 4383.0,
+     "median_made": 4730.0,
+     "on_hit": 1.0,
+     "off_hit": 0.21428571428571427,
+     "off_cells_mean": 21.535714285714285
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 0.7762676353346122,
+     "median_real": 26247.0,
+     "median_made": 22372.0,
+     "on_hit": 1.0,
+     "off_hit": 0.0,
+     "off_cells_mean": 0.15
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 0.5331613192730537,
+     "median_real": 496.0,
+     "median_made": 632.0,
+     "on_hit": 1.0,
+     "off_hit": 0.3055555555555556,
+     "off_cells_mean": 8.38888888888889
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 0.5968388292478232,
+     "median_real": 474.0,
+     "median_made": 952.0,
+     "on_hit": 1.0,
+     "off_hit": 0.13333333333333333,
+     "off_cells_mean": 3.1333333333333333
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.20179979941994416,
+     "median_real": 911.0,
+     "median_made": 159.0,
+     "on_hit": 0.9523809523809523,
+     "off_hit": 0.13636363636363635,
+     "off_cells_mean": 8.113636363636363
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 0.5360102886539011,
+     "median_real": 439.0,
+     "median_made": 225.0,
+     "on_hit": 1.0,
+     "off_hit": 0.12280701754385964,
+     "off_cells_mean": 1.263157894736842
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.8918918918918919
+   },
+   "SE_on_part": 0.9696325063705444,
+   "OM_on_part": 0.8956093192100525,
+   "seconds": 46.09807515144348
+  },
+  {
+   "tag": "EMA 30000  g4",
+   "guidance": 4.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.3757261357695668,
+     "median_real": 4262.5,
+     "median_made": 12614.5,
+     "on_hit": 1.0,
+     "off_hit": 0.017543859649122806,
+     "off_cells_mean": 0.2807017543859649
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 0.7293237275920058,
+     "median_real": 35606.5,
+     "median_made": 36223.5,
+     "on_hit": 1.0,
+     "off_hit": 0.05660377358490566,
+     "off_cells_mean": 12.81132075471698
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 1.3755290617273603,
+     "median_real": 4383.0,
+     "median_made": 7048.0,
+     "on_hit": 1.0,
+     "off_hit": 0.03571428571428571,
+     "off_cells_mean": 5.857142857142857
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 1.3907459559473763,
+     "median_real": 26247.0,
+     "median_made": 41858.0,
+     "on_hit": 1.0,
+     "off_hit": 0.0,
+     "off_cells_mean": 0.1
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 0.8519183307157281,
+     "median_real": 496.0,
+     "median_made": 923.0,
+     "on_hit": 1.0,
+     "off_hit": 0.08333333333333333,
+     "off_cells_mean": 0.6666666666666666
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 1.0052313179704164,
+     "median_real": 474.0,
+     "median_made": 1235.0,
+     "on_hit": 1.0,
+     "off_hit": 0.06666666666666667,
+     "off_cells_mean": 0.5333333333333333
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.2714607107039276,
+     "median_real": 911.0,
+     "median_made": 223.0,
+     "on_hit": 0.9523809523809523,
+     "off_hit": 0.06818181818181818,
+     "off_cells_mean": 6.113636363636363
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 1.0590168619605602,
+     "median_real": 439.0,
+     "median_made": 123.0,
+     "on_hit": 0.875,
+     "off_hit": 0.03508771929824561,
+     "off_cells_mean": 0.24561403508771928
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.9459459459459459
+   },
+   "SE_on_part": 0.9289952516555786,
+   "OM_on_part": 0.88868248462677,
+   "seconds": 67.50115942955017
+  },
+  {
+   "tag": "EMA 30000  g8",
+   "guidance": 8.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.9188336495611197,
+     "median_real": 4262.5,
+     "median_made": 31005.5,
+     "on_hit": 1.0,
+     "off_hit": 0.017543859649122806,
+     "off_cells_mean": 0.40350877192982454
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 1.1543692013773694,
+     "median_real": 35606.5,
+     "median_made": 69967.0,
+     "on_hit": 1.0,
+     "off_hit": 0.05660377358490566,
+     "off_cells_mean": 3.188679245283019
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 1.8581852658928049,
+     "median_real": 4383.0,
+     "median_made": 9578.0,
+     "on_hit": 1.0,
+     "off_hit": 0.03571428571428571,
+     "off_cells_mean": 3.0
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 2.096472252833218,
+     "median_real": 26247.0,
+     "median_made": 72229.0,
+     "on_hit": 1.0,
+     "off_hit": 0.016666666666666666,
+     "off_cells_mean": 0.1
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 1.627574601750056,
+     "median_real": 496.0,
+     "median_made": 1258.0,
+     "on_hit": 1.0,
+     "off_hit": 0.0,
+     "off_cells_mean": 0.0
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 1.8664475294611322,
+     "median_real": 474.0,
+     "median_made": 2639.0,
+     "on_hit": 0.9428571428571428,
+     "off_hit": 0.13333333333333333,
+     "off_cells_mean": 0.7333333333333333
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.42213970129834927,
+     "median_real": 911.0,
+     "median_made": 464.0,
+     "on_hit": 0.9523809523809523,
+     "off_hit": 0.045454545454545456,
+     "off_cells_mean": 0.5
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 2.7362103458130895,
+     "median_real": 439.0,
+     "median_made": 457.5,
+     "on_hit": 0.75,
+     "off_hit": 0.03508771929824561,
+     "off_cells_mean": 0.2807017543859649
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.9459459459459459
+   },
+   "SE_on_part": 0.9179654717445374,
+   "OM_on_part": 0.860778272151947,
+   "seconds": 100.06005811691284
+  },
+  {
+   "tag": "EMA 30000  g12",
+   "guidance": 12.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 1.3371280667697605,
+     "median_real": 4262.5,
+     "median_made": 47339.0,
+     "on_hit": 1.0,
+     "off_hit": 0.05263157894736842,
+     "off_cells_mean": 0.8070175438596491
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 1.422887613970462,
+     "median_real": 35606.5,
+     "median_made": 92291.5,
+     "on_hit": 1.0,
+     "off_hit": 0.05660377358490566,
+     "off_cells_mean": 0.6981132075471698
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 2.130735867242174,
+     "median_real": 4383.0,
+     "median_made": 11014.0,
+     "on_hit": 1.0,
+     "off_hit": 0.07142857142857142,
+     "off_cells_mean": 2.107142857142857
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 2.465171489599064,
+     "median_real": 26247.0,
+     "median_made": 86831.0,
+     "on_hit": 1.0,
+     "off_hit": 0.016666666666666666,
+     "off_cells_mean": 0.25
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 2.337940318599955,
+     "median_real": 496.0,
+     "median_made": 1750.0,
+     "on_hit": 1.0,
+     "off_hit": 0.0,
+     "off_cells_mean": 0.027777777777777776
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 2.6929887750463335,
+     "median_real": 474.0,
+     "median_made": 4925.0,
+     "on_hit": 0.9428571428571428,
+     "off_hit": 0.13333333333333333,
+     "off_cells_mean": 2.1
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.6079202016642724,
+     "median_real": 911.0,
+     "median_made": 685.0,
+     "on_hit": 0.9523809523809523,
+     "off_hit": 0.06818181818181818,
+     "off_cells_mean": 0.9545454545454546
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 4.816519005430123,
+     "median_real": 439.0,
+     "median_made": 1030.5,
+     "on_hit": 0.75,
+     "off_hit": 0.05263157894736842,
+     "off_cells_mean": 0.7192982456140351
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.918918918918919
+   },
+   "SE_on_part": 0.8759887218475342,
+   "OM_on_part": 0.7574414014816284,
+   "seconds": 100.12496638298035
+  },
+  {
+   "tag": "학습용 가중치 30000  g1",
+   "guidance": 1.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.033783363859368205,
+     "median_real": 4262.5,
+     "median_made": 1242.5,
+     "on_hit": 0.875,
+     "off_hit": 0.10526315789473684,
+     "off_cells_mean": 0.9824561403508771
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 0.09804176724285861,
+     "median_real": 35606.5,
+     "median_made": 2685.5,
+     "on_hit": 0.8333333333333334,
+     "off_hit": 0.07547169811320754,
+     "off_cells_mean": 4.962264150943396
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 0.1881940661274777,
+     "median_real": 4383.0,
+     "median_made": 753.0,
+     "on_hit": 1.0,
+     "off_hit": 0.6428571428571429,
+     "off_cells_mean": 33.17857142857143
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 0.17116308177897502,
+     "median_real": 26247.0,
+     "median_made": 6125.0,
+     "on_hit": 1.0,
+     "off_hit": 0.05,
+     "off_cells_mean": 0.9333333333333333
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 0.2120035898586493,
+     "median_real": 496.0,
+     "median_made": 276.0,
+     "on_hit": 1.0,
+     "off_hit": 0.6388888888888888,
+     "off_cells_mean": 35.833333333333336
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 0.8500402140084624,
+     "median_real": 474.0,
+     "median_made": 2327.0,
+     "on_hit": 1.0,
+     "off_hit": 0.8666666666666667,
+     "off_cells_mean": 203.5
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.07402488276908899,
+     "median_real": 911.0,
+     "median_made": 50.0,
+     "on_hit": 0.9523809523809523,
+     "off_hit": 0.5454545454545454,
+     "off_cells_mean": 21.636363636363637
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 0.6537582166333238,
+     "median_real": 439.0,
+     "median_made": 454.5,
+     "on_hit": 1.0,
+     "off_hit": 0.5614035087719298,
+     "off_cells_mean": 8.12280701754386
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.21621621621621623
+   },
+   "SE_on_part": 0.9295371174812317,
+   "OM_on_part": 0.9094774127006531,
+   "seconds": 52.76381492614746
+  },
+  {
+   "tag": "학습용 가중치 30000  g2",
+   "guidance": 2.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.08049733674055064,
+     "median_real": 4262.5,
+     "median_made": 2997.0,
+     "on_hit": 1.0,
+     "off_hit": 0.05263157894736842,
+     "off_cells_mean": 0.47368421052631576
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 0.19147752622607622,
+     "median_real": 35606.5,
+     "median_made": 8725.0,
+     "on_hit": 1.0,
+     "off_hit": 0.0,
+     "off_cells_mean": 0.11320754716981132
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 0.26943385156937516,
+     "median_real": 4383.0,
+     "median_made": 1323.0,
+     "on_hit": 1.0,
+     "off_hit": 0.14285714285714285,
+     "off_cells_mean": 6.392857142857143
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 0.5439573894943064,
+     "median_real": 26247.0,
+     "median_made": 19142.0,
+     "on_hit": 1.0,
+     "off_hit": 0.0,
+     "off_cells_mean": 0.18333333333333332
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 0.23962306484182186,
+     "median_real": 496.0,
+     "median_made": 278.0,
+     "on_hit": 1.0,
+     "off_hit": 0.3055555555555556,
+     "off_cells_mean": 7.333333333333333
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 1.2193516802461797,
+     "median_real": 474.0,
+     "median_made": 3100.0,
+     "on_hit": 1.0,
+     "off_hit": 0.4,
+     "off_cells_mean": 14.266666666666667
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.13739733824844821,
+     "median_real": 911.0,
+     "median_made": 74.0,
+     "on_hit": 0.8571428571428571,
+     "off_hit": 0.18181818181818182,
+     "off_cells_mean": 3.7045454545454546
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 0.6264647042012004,
+     "median_real": 439.0,
+     "median_made": 356.5,
+     "on_hit": 1.0,
+     "off_hit": 0.07017543859649122,
+     "off_cells_mean": 1.3157894736842106
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.3783783783783784
+   },
+   "SE_on_part": 0.9019120931625366,
+   "OM_on_part": 0.9305043816566467,
+   "seconds": 100.16900062561035
+  },
+  {
+   "tag": "학습용 가중치 30000  g4",
+   "guidance": 4.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.18907496974815108,
+     "median_real": 4262.5,
+     "median_made": 6922.5,
+     "on_hit": 1.0,
+     "off_hit": 0.017543859649122806,
+     "off_cells_mean": 0.3157894736842105
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 0.34447965405603287,
+     "median_real": 35606.5,
+     "median_made": 16833.0,
+     "on_hit": 1.0,
+     "off_hit": 0.018867924528301886,
+     "off_cells_mean": 0.22641509433962265
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 0.45042010644093367,
+     "median_real": 4383.0,
+     "median_made": 2253.0,
+     "on_hit": 1.0,
+     "off_hit": 0.03571428571428571,
+     "off_cells_mean": 3.5357142857142856
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 1.206080023944601,
+     "median_real": 26247.0,
+     "median_made": 40549.0,
+     "on_hit": 1.0,
+     "off_hit": 0.0,
+     "off_cells_mean": 0.13333333333333333
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 0.35173883778326226,
+     "median_real": 496.0,
+     "median_made": 289.0,
+     "on_hit": 1.0,
+     "off_hit": 0.05555555555555555,
+     "off_cells_mean": 0.5555555555555556
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 2.057355666678323,
+     "median_real": 474.0,
+     "median_made": 4823.0,
+     "on_hit": 1.0,
+     "off_hit": 0.06666666666666667,
+     "off_cells_mean": 0.9
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.2407773832434337,
+     "median_real": 911.0,
+     "median_made": 177.0,
+     "on_hit": 0.9523809523809523,
+     "off_hit": 0.06818181818181818,
+     "off_cells_mean": 0.5454545454545454
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 1.138896827665047,
+     "median_real": 439.0,
+     "median_made": 364.5,
+     "on_hit": 1.0,
+     "off_hit": 0.017543859649122806,
+     "off_cells_mean": 0.2982456140350877
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.5945945945945946
+   },
+   "SE_on_part": 0.9479786157608032,
+   "OM_on_part": 0.886038601398468,
+   "seconds": 100.16247391700745
+  },
+  {
+   "tag": "EMA 10000  g2",
+   "guidance": 2.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.08639050658594633,
+     "median_real": 4262.5,
+     "median_made": 2648.0,
+     "on_hit": 1.0,
+     "off_hit": 0.24561403508771928,
+     "off_cells_mean": 3.807017543859649
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 0.7270700582293251,
+     "median_real": 35606.5,
+     "median_made": 47344.0,
+     "on_hit": 1.0,
+     "off_hit": 0.3584905660377358,
+     "off_cells_mean": 6.849056603773585
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 0.5521675816117001,
+     "median_real": 4383.0,
+     "median_made": 2608.0,
+     "on_hit": 1.0,
+     "off_hit": 0.39285714285714285,
+     "off_cells_mean": 12.928571428571429
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 0.9639266424499681,
+     "median_real": 26247.0,
+     "median_made": 32466.0,
+     "on_hit": 1.0,
+     "off_hit": 0.2833333333333333,
+     "off_cells_mean": 3.3833333333333333
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 0.42927978460848104,
+     "median_real": 496.0,
+     "median_made": 385.0,
+     "on_hit": 1.0,
+     "off_hit": 0.6388888888888888,
+     "off_cells_mean": 15.166666666666666
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 0.5766548938699864,
+     "median_real": 474.0,
+     "median_made": 1466.0,
+     "on_hit": 1.0,
+     "off_hit": 0.5333333333333333,
+     "off_cells_mean": 15.233333333333333
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.07150407936464911,
+     "median_real": 911.0,
+     "median_made": 25.0,
+     "on_hit": 0.9047619047619048,
+     "off_hit": 0.38636363636363635,
+     "off_cells_mean": 24.568181818181817
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 0.3658188053729637,
+     "median_real": 439.0,
+     "median_made": 120.0,
+     "on_hit": 1.0,
+     "off_hit": 0.38596491228070173,
+     "off_cells_mean": 11.263157894736842
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.1891891891891892
+   },
+   "SE_on_part": 0.7155405282974243,
+   "OM_on_part": 0.6248112916946411,
+   "seconds": 100.07582902908325
+  },
+  {
+   "tag": "EMA 20000  g2",
+   "guidance": 2.0,
+   "classes": {
+    "IS": {
+     "layers_on": 8,
+     "amount": 0.14901823153723262,
+     "median_real": 4262.5,
+     "median_made": 2847.5,
+     "on_hit": 1.0,
+     "off_hit": 0.03508771929824561,
+     "off_cells_mean": 1.3508771929824561
+    },
+    "PS": {
+     "layers_on": 12,
+     "amount": 0.4694810840492833,
+     "median_real": 35606.5,
+     "median_made": 27666.5,
+     "on_hit": 1.0,
+     "off_hit": 0.09433962264150944,
+     "off_cells_mean": 8.075471698113208
+    },
+    "RS": {
+     "layers_on": 37,
+     "amount": 0.8425910405229854,
+     "median_real": 4383.0,
+     "median_made": 4057.0,
+     "on_hit": 1.0,
+     "off_hit": 0.17857142857142858,
+     "off_cells_mean": 8.785714285714286
+    },
+    "RH": {
+     "layers_on": 5,
+     "amount": 0.9426554018203339,
+     "median_real": 26247.0,
+     "median_made": 28268.0,
+     "on_hit": 1.0,
+     "off_hit": 0.1,
+     "off_cells_mean": 0.9833333333333333
+    },
+    "SE": {
+     "layers_on": 29,
+     "amount": 0.5503253309400943,
+     "median_real": 496.0,
+     "median_made": 512.0,
+     "on_hit": 0.9655172413793104,
+     "off_hit": 0.2777777777777778,
+     "off_cells_mean": 6.361111111111111
+    },
+    "SP": {
+     "layers_on": 35,
+     "amount": 0.6571808231632689,
+     "median_real": 474.0,
+     "median_made": 1307.0,
+     "on_hit": 1.0,
+     "off_hit": 0.16666666666666666,
+     "off_cells_mean": 3.6333333333333333
+    },
+    "OM": {
+     "layers_on": 21,
+     "amount": 0.20524218686471687,
+     "median_real": 911.0,
+     "median_made": 59.0,
+     "on_hit": 0.9047619047619048,
+     "off_hit": 0.25,
+     "off_cells_mean": 18.954545454545453
+    },
+    "DB": {
+     "layers_on": 8,
+     "amount": 0.5137182052014861,
+     "median_real": 439.0,
+     "median_made": 189.5,
+     "on_hit": 1.0,
+     "off_hit": 0.21052631578947367,
+     "off_cells_mean": 3.8947368421052633
+    }
+   },
+   "rs_long_line": {
+    "real": 0.8918918918918919,
+    "made": 0.6216216216216216
+   },
+   "SE_on_part": 0.8764971494674683,
+   "OM_on_part": 0.8918687701225281,
+   "seconds": 100.06762886047363
+  }
+ ]
+}
