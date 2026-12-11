@@ -1,0 +1,32 @@
+{
+ "name": "cv5_v1/legacy_f0",
+ "fold": 0,
+ "data": "legacy",
+ "source": "v6 의 fold `inlayer` (config_v6.CV_FOLDS)",
+ "n_val": 22,
+ "note": "v9 교차검증의 검증 목록 — 이 목록의 표본이 검증, 그 데이터의 나머지가 학습이다. 만든 것: experiments/segmentation/v9_staged/data/fold_lists.py",
+ "val": [
+  "v2021_BJ/0000004",
+  "v2021_BJ/0000010",
+  "v2021_BJ/0000017",
+  "v2021_BJ/0000022",
+  "v2021_LPBF/0000010",
+  "v2021_LPBF/0000015",
+  "v2021_LPBF/0000020",
+  "v2021_LPBF/0000216",
+  "v2022_17-4PH/0000004",
+  "v2022_17-4PH/0000009",
+  "v2022_BJ_H13/0000004",
+  "v2022_GammaPrint/0000004",
+  "v2022_Inc718_1/0000004",
+  "v2022_Inc718_2/0000004",
+  "v2022_Inc718_2/0000009",
+  "v2022_Inc718_2/0000014",
+  "v2022_Inc718_2/0000019",
+  "v2022_Maraging/0000004",
+  "v2022_Maraging/0000009",
+  "v2022_Maraging/0000014",
+  "v2022_Maraging/0000019",
+  "v2022_Maraging/0000024"
+ ]
+}
