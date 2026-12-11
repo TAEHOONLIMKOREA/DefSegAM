@@ -236,3 +236,9 @@ paper/**/*.toc
 paper/**/main.pdf
 paper/**/Figs/*.png
 paper/**/_backup/
+
+# 2026-12-10 — 3DP_VPPM/ 에서 분리하며 repo 안으로 옮겨 온 데이터 · GT · 참고 폴더 (크고, 재배포할 수 없는 것도 있다 — 추적하지 않는다)
+# Data/ = Data/ORNL (DSCNN_Dataset 둘 — 옛 ORNL_Data/) + Data/HBNU (옛 HBNU_Data/). 같은 날 한 폴더로 모았다
+/Data/
+# reference/ = Vision_GT · Vision_GT_HDF5_DSCNN · Vision_GT_Stage2 · seung_dscnn (참고 자료 — 같은 날 한 폴더로 모았다. dino_clustering_seung 은 지워졌다)
+/reference/
