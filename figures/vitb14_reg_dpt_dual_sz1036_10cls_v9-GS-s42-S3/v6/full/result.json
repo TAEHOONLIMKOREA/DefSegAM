@@ -1,0 +1,13 @@
+{
+ "run_name": "vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S3",
+ "fold": null,
+ "steps": 10000,
+ "variant": "GS",
+ "seed": 42,
+ "synth_set": null,
+ "wall_minutes": 114.55304789940516,
+ "train_it_per_s": 1.4549300059918537,
+ "best_step": null,
+ "best_defect_miou_ema": null,
+ "final_val_ema": null
+}

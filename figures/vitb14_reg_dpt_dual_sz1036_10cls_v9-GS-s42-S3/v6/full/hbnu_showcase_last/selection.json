@@ -1,0 +1,289 @@
+{
+ "run": "vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S3",
+ "checkpoint": "checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S3/full/last.pt",
+ "stage": "S3",
+ "saw_these_layers": true,
+ "n_layers": 199,
+ "resolution": "native",
+ "rule": {
+  "min_px": 2000,
+  "iou_slack": 0.05,
+  "manual": {
+   "SE": "PR-2-1081/0000159",
+   "SP": "PR-2-1415/0000284"
+  }
+ },
+ "iou_all_layers": {
+  "Pow": 0.9844792385091757,
+  "Prt": 0.9576013379971072,
+  "IS": 0.9710975958376828,
+  "PS": 0.9630044249284581,
+  "RS": 0.6520937893498407,
+  "RH": 0.9253216227882581,
+  "SE": 0.7987462836058449,
+  "SP": 0.49668576211209214,
+  "OM": 0.8156640876979168,
+  "DB": 0.9706775368872581
+ },
+ "overview": {
+  "columns": [
+   "After Scanning",
+   "After Deposition",
+   "Prediction"
+  ],
+  "blocks": 2,
+  "tile": 560
+ },
+ "rows": [
+  {
+   "class": "Pow",
+   "name": "Powder",
+   "key": "PR-41-133/0000071",
+   "id": "0000197",
+   "machine": "mc41",
+   "how": "rule",
+   "iou_layer": 0.9970635517375657,
+   "gt_px": 3641419,
+   "pred_px": 3630836,
+   "tp_px": 3630781,
+   "gt_share": 0.954934932383386,
+   "iou_all_layers": 0.9844792385091757,
+   "n_candidate_layers": 198,
+   "n_good_layers": 197,
+   "zoom_window_yxs": [
+    460,
+    276,
+    1123
+   ],
+   "hw": [
+    2037,
+    1872
+   ]
+  },
+  {
+   "class": "Prt",
+   "name": "Printed",
+   "key": "PR-2-1335/0000118",
+   "id": "0000122",
+   "machine": "mc2",
+   "how": "rule",
+   "iou_layer": 0.9835672141522296,
+   "gt_px": 957936,
+   "pred_px": 972787,
+   "tp_px": 957364,
+   "gt_share": 0.33962882258632926,
+   "iou_all_layers": 0.9576013379971072,
+   "n_candidate_layers": 197,
+   "n_good_layers": 92,
+   "zoom_window_yxs": [
+    41,
+    0,
+    999
+   ],
+   "hw": [
+    1693,
+    1666
+   ]
+  },
+  {
+   "class": "IS",
+   "name": "Incomplete Spreading",
+   "key": "PR-2-1273/0002092",
+   "id": "0000082",
+   "machine": "mc2",
+   "how": "rule",
+   "iou_layer": 0.9849297882045585,
+   "gt_px": 1125008,
+   "pred_px": 1142153,
+   "tp_px": 1124974,
+   "gt_share": 0.3733431563367498,
+   "iou_all_layers": 0.9710975958376828,
+   "n_candidate_layers": 39,
+   "n_good_layers": 16,
+   "zoom_window_yxs": [
+    672,
+    0,
+    1030
+   ],
+   "hw": [
+    1717,
+    1755
+   ]
+  },
+  {
+   "class": "PS",
+   "name": "Powder Slumping",
+   "key": "PR-2-1111/0001992",
+   "id": "0000059",
+   "machine": "mc2",
+   "how": "rule",
+   "iou_layer": 0.9933594290959583,
+   "gt_px": 1621399,
+   "pred_px": 1631640,
+   "tp_px": 1621101,
+   "gt_share": 0.5924399009652092,
+   "iou_all_layers": 0.9630044249284581,
+   "n_candidate_layers": 30,
+   "n_good_layers": 17,
+   "zoom_window_yxs": [
+    0,
+    120,
+    964
+   ],
+   "hw": [
+    1608,
+    1702
+   ]
+  },
+  {
+   "class": "RS",
+   "name": "Recoater Streaking",
+   "key": "PR-2-1365/0000695",
+   "id": "0000134",
+   "machine": "mc2",
+   "how": "rule",
+   "iou_layer": 0.9049698073420877,
+   "gt_px": 190254,
+   "pred_px": 207237,
+   "tp_px": 188831,
+   "gt_share": 0.06618962432915922,
+   "iou_all_layers": 0.6520937893498407,
+   "n_candidate_layers": 148,
+   "n_good_layers": 5,
+   "zoom_window_yxs": [
+    82,
+    0,
+    1006
+   ],
+   "hw": [
+    1677,
+    1714
+   ]
+  },
+  {
+   "class": "RH",
+   "name": "Recoater Hopping",
+   "key": "PR-41-130/0000076",
+   "id": "0000196",
+   "machine": "mc41",
+   "how": "rule",
+   "iou_layer": 0.9714955346012011,
+   "gt_px": 411568,
+   "pred_px": 418682,
+   "tp_px": 409123,
+   "gt_share": 0.14303329223181258,
+   "iou_all_layers": 0.9253216227882581,
+   "n_candidate_layers": 4,
+   "n_good_layers": 1,
+   "zoom_window_yxs": [
+    0,
+    120,
+    973
+   ],
+   "hw": [
+    1774,
+    1622
+   ]
+  },
+  {
+   "class": "SE",
+   "name": "Super Elevation",
+   "key": "PR-2-1081/0000159",
+   "id": "0000044",
+   "machine": "mc2",
+   "how": "manual",
+   "iou_layer": 0.9478186484174508,
+   "gt_px": 159946,
+   "pred_px": 167942,
+   "tp_px": 159552,
+   "gt_share": 0.053854053380651114,
+   "iou_all_layers": 0.7987462836058449,
+   "n_candidate_layers": 92,
+   "n_good_layers": null,
+   "zoom_window_yxs": [
+    378,
+    672,
+    1021
+   ],
+   "hw": [
+    1702,
+    1745
+   ]
+  },
+  {
+   "class": "SP",
+   "name": "Spatter",
+   "key": "PR-2-1415/0000284",
+   "id": "0000193",
+   "machine": "mc2",
+   "how": "manual",
+   "iou_layer": 0.6288186871174277,
+   "gt_px": 45059,
+   "pred_px": 70693,
+   "tp_px": 44687,
+   "gt_share": 0.015244523386619302,
+   "iou_all_layers": 0.49668576211209214,
+   "n_candidate_layers": 71,
+   "n_good_layers": null,
+   "zoom_window_yxs": [
+    676,
+    910,
+    636
+   ],
+   "hw": [
+    1689,
+    1750
+   ]
+  },
+  {
+   "class": "OM",
+   "name": "Over Melting",
+   "key": "PR-2-1078/0000101",
+   "id": "0000041",
+   "machine": "mc2",
+   "how": "rule",
+   "iou_layer": 0.9819707704650241,
+   "gt_px": 406914,
+   "pred_px": 413281,
+   "tp_px": 406367,
+   "gt_share": 0.14138767103011046,
+   "iou_all_layers": 0.8156640876979168,
+   "n_candidate_layers": 53,
+   "n_good_layers": 6,
+   "zoom_window_yxs": [
+    336,
+    84,
+    1011
+   ],
+   "hw": [
+    1686,
+    1707
+   ]
+  },
+  {
+   "class": "DB",
+   "name": "Debris",
+   "key": "PR-2-1364/0000086",
+   "id": "0000133",
+   "machine": "mc2",
+   "how": "rule",
+   "iou_layer": 0.9873234617059665,
+   "gt_px": 63719,
+   "pred_px": 64050,
+   "tp_px": 63477,
+   "gt_share": 0.022618971551901627,
+   "iou_all_layers": 0.9706775368872581,
+   "n_candidate_layers": 7,
+   "n_good_layers": 5,
+   "zoom_window_yxs": [
+    186,
+    620,
+    757
+   ],
+   "hw": [
+    1740,
+    1619
+   ]
+  }
+ ]
+}

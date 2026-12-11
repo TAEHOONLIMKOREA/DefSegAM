@@ -1,0 +1,11 @@
+GT\Pred,0:Powder,1:Printed,2:Incomplete Spreading,3:Powder Slumping,4:Recoater Streaking,5:Recoater Hopping,6:Super Elevation,7:Spatter,8:Over Melting,9:Debris
+0:Powder,94261351,531796,15295,87228,31976,1476695,19968,571186,3314,74325
+1:Printed,46207,13704500,742,871,596,782,38834,25517,1100,8380
+2:Incomplete Spreading,181,250,790900,0,0,0,591,68,0,0
+3:Powder Slumping,5228,744,0,12763195,0,22,0,219,0,1
+4:Recoater Streaking,65,27,0,0,290979,187,8,19,3,21
+5:Recoater Hopping,16952,414,0,3,326,1382162,20,833,10,8
+6:Super Elevation,500,9094,775,0,19,7,338625,298,169,267
+7:Spatter,14752,7232,179,142,157,1804,532,3372818,240,6570
+8:Over Melting,26,360,0,0,4,1,182,141,44285,139
+9:Debris,657,1135,0,4,29,12,86,2557,153,264186

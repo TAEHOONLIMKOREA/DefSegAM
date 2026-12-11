@@ -1,0 +1,108 @@
+{
+ "set": "ins_v1",
+ "set_created": "2026-11-27T15:18:50+09:00",
+ "n_layers_in_set": 2523,
+ "model": "/workspace/DefSeg_AM/checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v6/cv/inlayer/last.pt",
+ "per_build": {
+  "B2": {
+   "layers": 30,
+   "recognized": {
+    "RH": 0.8681940358984352,
+    "SE": 0.8436664235351325,
+    "DB": 0.8627741884023291
+   },
+   "read_as_other_defect": {
+    "RH": 0.004528287880334425,
+    "SE": 0.0863116946267931,
+    "DB": 0.0806253489670575
+   },
+   "inserted_px": {
+    "RH": 323301,
+    "SE": 16452,
+    "DB": 62685
+   },
+   "blank_px": 221969,
+   "blank_called_defect_after": 0.02951313021187643,
+   "blank_called_defect_before": 0.039163126382512875
+  },
+  "B3": {
+   "layers": 30,
+   "recognized": {
+    "RH": 0.868378563687435,
+    "SE": 0.78921705210365,
+    "DB": 0.8703792002159148
+   },
+   "read_as_other_defect": {
+    "RH": 0.005418795479176343,
+    "SE": 0.13200055725828921,
+    "DB": 0.0678511987764833
+   },
+   "inserted_px": {
+    "RH": 316491,
+    "SE": 14356,
+    "DB": 111155
+   },
+   "blank_px": 354203,
+   "blank_called_defect_after": 0.011106625296793082,
+   "blank_called_defect_before": 0.010491159024627121
+  },
+  "B4": {
+   "layers": 30,
+   "recognized": {
+    "RH": 0.7438978168587023,
+    "SE": 0.7851934373101074,
+    "DB": 0.503214777772108
+   },
+   "read_as_other_defect": {
+    "RH": 0.007158694663432383,
+    "SE": 0.08686111673755992,
+    "DB": 0.19633107108230852
+   },
+   "inserted_px": {
+    "RH": 211072,
+    "SE": 29622,
+    "DB": 78388
+   },
+   "blank_px": 239916,
+   "blank_called_defect_after": 0.020636389402957703,
+   "blank_called_defect_before": 0.030939995665149468
+  },
+  "B5": {
+   "layers": 30,
+   "recognized": {
+    "RH": 0.8529414279241153,
+    "SE": 0.8377288381366684,
+    "DB": 0.8329707135039625
+   },
+   "read_as_other_defect": {
+    "RH": 0.006959227816392658,
+    "SE": 0.04005800253761102,
+    "DB": 0.08167517174993737
+   },
+   "inserted_px": {
+    "RH": 233934,
+    "SE": 22068,
+    "DB": 75837
+   },
+   "blank_px": 163441,
+   "blank_called_defect_after": 0.032299117112597205,
+   "blank_called_defect_before": 0.042510753115803254
+  }
+ },
+ "all": {
+  "recognized": {
+   "RH": 0.840774042725005,
+   "SE": 0.8116075541225242,
+   "DB": 0.7725481230853641
+  },
+  "blank_called_defect_after": 0.021147919050890786,
+  "blank_called_defect_before": 0.027339670392607058
+ },
+ "criteria": {
+  "I2_min": 0.6,
+  "I3_max_rise": 0.01
+ },
+ "warnings": [
+  "I2: B4 의 DB 를 그 클래스로 읽는 비율 0.50 < 0.6"
+ ]
+}

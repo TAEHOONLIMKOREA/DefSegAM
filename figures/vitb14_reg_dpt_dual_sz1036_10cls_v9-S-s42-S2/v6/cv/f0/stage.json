@@ -1,0 +1,18 @@
+{
+ "version": "v9",
+ "stage": "S2",
+ "variant": "S",
+ "seed": 42,
+ "fold": 0,
+ "run_name": "vitb14_reg_dpt_dual_sz1036_10cls_v9-S-s42-S2",
+ "reused_from": {
+  "path": "DefSeg_AM/checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v6/cv/inlayer/last.pt",
+  "sha256": "9c3711315a79b970eb3dcdcff9253cf8411dfb38c40b6859a94652c7343a5217",
+  "weights": "ema",
+  "step": 10000,
+  "version": "v6",
+  "seed": 42,
+  "n_val": 22
+ },
+ "note": "이 단계는 학습하지 않았다 — last.pt 는 reused_from 의 모델로 가는 링크다 (같은 데이터 · 같은 fold · 무작위 초기값에서 배운 모델)"
+}

@@ -1,0 +1,31 @@
+{
+ "version": "v9",
+ "stage": "S1",
+ "variant": "GS",
+ "seed": 42,
+ "run_name": "vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S1",
+ "data_root": "/workspace/DefSeg_AM/cache/v9_s1/ins_v1__dscnn",
+ "data": {
+  "kind": "generated-insert + rest labels",
+  "insert_set": "ins_v1",
+  "rest": "dscnn",
+  "n_layers": 2523,
+  "created_at": "2026-11-27T18:37:01+09:00",
+  "px_frac": {
+   "Pow": 0.8495465231003109,
+   "Prt": 0.03861660267466235,
+   "IS": 0.0,
+   "PS": 0.0,
+   "RS": 0.012918528231701096,
+   "RH": 0.005159685305528873,
+   "SE": 0.0004867559502944846,
+   "SP": 0.0450939599745489,
+   "OM": 2.905286391805015e-05,
+   "DB": 0.0016642608843587638
+  }
+ },
+ "init_from": null,
+ "copy_paste": false,
+ "quick": false,
+ "note": "v7 의 학습 코드가 쓰는 ckpt · run.json 의 init_from 은 None 으로 적힌다 — 출발 가중치는 이 파일이 정본이다"
+}

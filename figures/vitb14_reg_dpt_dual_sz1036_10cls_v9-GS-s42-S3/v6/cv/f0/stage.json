@@ -1,0 +1,30 @@
+{
+ "version": "v9",
+ "stage": "S3",
+ "variant": "GS",
+ "seed": 42,
+ "run_name": "vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S3",
+ "fold": 0,
+ "fold_list": "/workspace/DefSeg_AM/v9_staged/splits/cv5_v1/hbnu_f0.json",
+ "data_root": "/workspace/HBNU_Data/HBNU_Dataset_pbf-2026.11",
+ "data": {
+  "kind": "HBNU human GT (DIVA export → pbf-2026.11)",
+  "created_at": "2026-11-27T21:55:36+09:00",
+  "n_layers": 199,
+  "source_exports": [
+   "diva_labels_20261127_180054_9c20df"
+  ]
+ },
+ "init_from": {
+  "path": "/workspace/DefSeg_AM/checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S2/cv/f0/last.pt",
+  "sha256": "f7b69104aa5d22a36fa4c0b88f269dda0508335cfe5afaf8eaea0b9246317bbb",
+  "weights": "ema",
+  "step": 10000,
+  "version": "v7",
+  "variant": "GS",
+  "n_tensors": 58
+ },
+ "copy_paste": true,
+ "quick": false,
+ "note": "v7 의 학습 코드가 쓰는 ckpt · run.json 의 init_from 은 None 으로 적힌다 — 출발 가중치는 이 파일이 정본이다"
+}

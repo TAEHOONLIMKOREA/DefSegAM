@@ -1,0 +1,24 @@
+{
+ "version": "v9",
+ "stage": "S2",
+ "variant": "GS",
+ "seed": 42,
+ "run_name": "vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S2",
+ "data_root": "/workspace/ORNL_Data/DSCNN_Dataset_pbf-2026.11",
+ "data": {
+  "kind": "legacy human GT (Peregrine annotations → pbf-2026.11)",
+  "created_at": "2026-11-17T16:25:44+09:00"
+ },
+ "init_from": {
+  "path": "/workspace/DefSeg_AM/checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S1/full/last.pt",
+  "sha256": "586998725ff69fc538e3ea8679382f2abf79d8e4ad2154593f17b9f6c91d2c41",
+  "weights": "ema",
+  "step": 10000,
+  "version": "v7",
+  "variant": "GS",
+  "n_tensors": 58
+ },
+ "copy_paste": true,
+ "quick": false,
+ "note": "v7 의 학습 코드가 쓰는 ckpt · run.json 의 init_from 은 None 으로 적힌다 — 출발 가중치는 이 파일이 정본이다"
+}
