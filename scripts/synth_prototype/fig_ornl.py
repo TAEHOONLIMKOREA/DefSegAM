@@ -1,5 +1,5 @@
 """ORNL 사전 점검 그림: 전체 프레임 (왼쪽 3칸) + 합성 구역 확대 (오른쪽 4칸).
-실행 (CWD = 3DP_VPPM/, DefSeg_AM/venv):
+실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv):
     python -m DefSeg_AM.scripts.synth_prototype.fig_ornl DefSeg_AM/cache/synth_prototype/ornl_raw \
         DefSeg_AM/figures/synth_prototype/fig_ornl_raw_blob.png blob      # | band
 """

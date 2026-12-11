@@ -10,7 +10,7 @@ figure 1장 레이아웃 (per layer):
     상단:  [ visible/0 (after melt) | visible/1 (after spread) ]
     하단:  [ v1 12-class | v2 8-class | v3 10-class ]  (각 패널 아래 해당 버전 범례)
 
-사용 (repo root = /home/taehoon/3DP_VPPM 에서):
+사용 (DefSeg_AM 의 부모 폴더에서):
     DefSeg_AM/venv/bin/python -m DefSeg_AM.scripts.figure_v1_v2_v3_native
     # 옵션
     ... figure_v1_v2_v3_native --n-figures 10 --img-size 1036 --device cuda:0
@@ -207,7 +207,7 @@ def main():
         print(f"  loaded {vid} ({vlabel})  n_cls={n_cls}  img_size={img_size}  val_acc={val_acc}")
 
     # build 목록 (경로의 '[' 때문에 glob 대신 iterdir)
-    from DefSeg_AM.v3 import config_v3 as cfg
+    from DefSeg_AM.experiments.segmentation.v3_10cls import config_v3 as cfg
     hdf5_root = Path(cfg.ORNL_HDF5_DIR)
     all_builds = sorted(p.stem for p in hdf5_root.iterdir() if p.suffix == ".hdf5")
     builds = args.builds if args.builds else all_builds

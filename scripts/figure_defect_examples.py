@@ -19,7 +19,7 @@ figure 는 클래스별 8장, 각각 2열 × 2행 (패널 폭 = figure 폭의 �
   OM      Over Melting ×3 + 확대 1
   DB      Debris ×3 + 확대 1
 
-사용 (CWD = 3DP_VPPM/):
+사용 (CWD = DefSeg_AM 의 부모 폴더):
     DefSeg_AM/venv/bin/python -m DefSeg_AM.scripts.figure_defect_examples
     DefSeg_AM/venv/bin/python -m DefSeg_AM.scripts.figure_defect_examples --only SE1
     DefSeg_AM/venv/bin/python -m DefSeg_AM.scripts.figure_defect_examples --raw      # 밝기 조정 없이

@@ -9,7 +9,7 @@
   (2) 원본 사진에서 모델이 CAD 부품 자리를 무엇으로 예측하는가 (Printed / SE / Swelling / Powder …)
   (3) CAD 부품 자리에 합성한 SE 를 두 모델이 무엇으로 예측하는가
 
-실행 (CWD = 3DP_VPPM/, DefSeg_AM/venv):
+실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv):
     python -m DefSeg_AM.scripts.synth_prototype.preflight_ornl DefSeg_AM/cache/synth_prototype/ornl_raw 5 16 raw
     python -m DefSeg_AM.scripts.synth_prototype.preflight_ornl DefSeg_AM/cache/synth_prototype/ornl_stretched 5 16
     (인자: 출력 폴더, 빌드당 레이어 수, 스레드 수, 'raw' = HDF5 원본 밝기 / 생략 = v1 캐시의 늘린 밝기. GPU 를 쓰지 않고 각 약 12분)
@@ -25,8 +25,8 @@ from DefSeg_AM.scripts.synth_prototype.synth_rules import sim_super_elevation
 
 from DefSeg_AM.common import config as ccfg
 from DefSeg_AM.common.data.image_utils import resize_image_uint8, resize_label
-from DefSeg_AM.v5 import config_v5 as cfg
-from DefSeg_AM.v5.inference.evaluate_gt import load_model, predict_native
+from DefSeg_AM.experiments.segmentation.v5_gtonly import config_v5 as cfg
+from DefSeg_AM.experiments.segmentation.v5_gtonly.inference.evaluate_gt import load_model, predict_native
 
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 N_PER_BUILD = int(sys.argv[2]) if len(sys.argv) > 2 else 5

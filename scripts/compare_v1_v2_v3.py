@@ -251,7 +251,7 @@ def main():
     print(f"device: {device}")
 
     # ckpt 6 종 로딩
-    REPO_ROOT = Path(__file__).resolve().parents[2]   # = repo root (/.../3DP_VPPM)
+    REPO_ROOT = Path(__file__).resolve().parents[2]   # = DefSeg_AM 의 부모 폴더 (python -m 을 띄우는 자리)
     ckpt_dir = REPO_ROOT / "DefSeg_AM" / "checkpoints"
     versions = [
         ("v1_s1", ckpt_dir / "vits14_dpt_dual_sz1036_1gpu_nanfix" / "stage1_best.pt", V1_TO_COMMON),
@@ -270,7 +270,7 @@ def main():
         print(f"  loaded {name:7s}  n_cls={n_cls}  img_size={img_size}")
 
     # HDF5 path
-    from DefSeg_AM.v3 import config_v3 as cfg
+    from DefSeg_AM.experiments.segmentation.v3_10cls import config_v3 as cfg
     hdf5_path = cfg.ORNL_HDF5_DIR / f"{args.build}.hdf5"
     print(f"build: {args.build}  ({hdf5_path})")
 

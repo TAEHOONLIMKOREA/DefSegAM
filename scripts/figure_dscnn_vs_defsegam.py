@@ -29,6 +29,7 @@ import torch.nn.functional as F
 from matplotlib import patches
 from PIL import Image
 
+from DefSeg_AM.common.config import ORNL_HDF5_DIR
 from DefSeg_AM.common.models.model import DefSegModel, round_to_patch
 from DefSeg_AM.common.data.image_utils import normalize_image, ornl_image_to_uint8
 
@@ -176,8 +177,7 @@ def main():
     # HDF5 파일 캐싱
     hdf5_by_build: dict[str, Path] = {}
     for b, _ in pairs:
-        hdf5_by_build[b] = REPO / "ORNL_Data/Co-Registered In-Situ and Ex-Situ Dataset" / \
-                          "[baseline] (Peregrine v2023-11)" / f"{BUILD_TO_HDF5[b]}.hdf5"
+        hdf5_by_build[b] = ORNL_HDF5_DIR / f"{BUILD_TO_HDF5[b]}.hdf5"   # 형제 프로젝트 3DP_VPPM 의 ORNL_Data 아래 (common/config.py)
 
     n_rows = len(pairs)
     fig, axes = plt.subplots(n_rows, 4, figsize=(22, 5.5 * n_rows))

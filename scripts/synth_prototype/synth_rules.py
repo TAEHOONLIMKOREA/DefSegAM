@@ -11,7 +11,7 @@ Super-Elevation / Swelling 의 실제 모습 (2026-11-17, GP · L21 · I2 예시
 
 입력 · 출력은 v5 GTPool 과 같은 형식: (S, S) uint8 두 장 + (S, S) int8 정답.
 
-실행 (CWD = 3DP_VPPM/, DefSeg_AM/venv):
+실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv):
     (라이브러리 — eval_on_gt · preflight_ornl 이 불러 쓴다)
 """
 from __future__ import annotations

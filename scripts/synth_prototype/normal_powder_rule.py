@@ -6,15 +6,15 @@
   - GT 가 Powder 인 화소 가운데 "정상 분말" 로 판정된 비율
 을 소스별로 센다. 부품 자리는 GT 에서 만든다 (Printed ∪ Swelling ∪ SE ∪ OM ∪ UM).
 
-실행 (CWD = 3DP_VPPM/, DefSeg_AM/venv):
+실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv):
     python -m DefSeg_AM.scripts.synth_prototype.normal_powder_rule [tau=3.0] [win=61] [grow=3]
 """
 import sys
 import numpy as np
 from scipy.ndimage import binary_dilation, uniform_filter
 
-from DefSeg_AM.v5 import config_v5 as cfg
-from DefSeg_AM.v5.data.data_gt_v5 import GTPool, enumerate_samples_v5
+from DefSeg_AM.experiments.segmentation.v5_gtonly import config_v5 as cfg
+from DefSeg_AM.experiments.segmentation.v5_gtonly.data.data_gt_v5 import GTPool, enumerate_samples_v5
 
 TAU = float(sys.argv[1]) if len(sys.argv) > 1 else 3.0
 WIN = int(sys.argv[2]) if len(sys.argv) > 2 else 61

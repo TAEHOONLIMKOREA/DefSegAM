@@ -9,7 +9,7 @@
 * 테마·레이아웃은 원자료 덱(docs/Defect Example.pptx)의 것을 그대로 쓴다. 외부 패키지
   없이(zipfile) OOXML 을 직접 쓴다.
 
-사용 (CWD = 3DP_VPPM/):
+사용 (CWD = DefSeg_AM 의 부모 폴더):
     DefSeg_AM/venv/bin/python -m DefSeg_AM.scripts.export_defect_examples_pptx
     DefSeg_AM/venv/bin/python -m DefSeg_AM.scripts.export_defect_examples_pptx --raw   # 밝기 조정 없이
 

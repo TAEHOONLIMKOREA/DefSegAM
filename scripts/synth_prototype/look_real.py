@@ -2,7 +2,7 @@
 
 클래스마다 서로 다른 소스에서 최대 3개. 열: visible/0 | visible/1 | 정답 윤곽. CPU 전용, 읽기만 한다.
 
-실행 (CWD = 3DP_VPPM/, DefSeg_AM/venv):
+실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv):
     python -m DefSeg_AM.scripts.synth_prototype.look_real <out.png> 7,5,4 320 [fixed]
     (인자: 출력 그림, 클래스 번호 목록, 창 크기 native px, 'fixed' = 창 크기 고정)
 """
@@ -16,8 +16,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from DefSeg_AM.v5 import config_v5 as cfg
-from DefSeg_AM.v5.data.data_gt_v5 import enumerate_samples_v5, load_image_uint8, remap_label_v5
+from DefSeg_AM.experiments.segmentation.v5_gtonly import config_v5 as cfg
+from DefSeg_AM.experiments.segmentation.v5_gtonly.data.data_gt_v5 import enumerate_samples_v5, load_image_uint8, remap_label_v5
 
 OUT = Path(sys.argv[1])
 CLASSES = [int(c) for c in sys.argv[2].split(",")] if len(sys.argv) > 2 else [7, 5, 4, 3, 2, 6, 8, 9, 10]

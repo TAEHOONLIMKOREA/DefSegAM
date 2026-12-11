@@ -9,7 +9,7 @@
 적는 것: 합성으로 새로 생긴 결함 화소를 모델이 무엇으로 예측했는가, 같은 화소를 원본 사진에서는 무엇으로 예측했는가 (대조),
          그리고 같은 레이어의 실제 SE · Swelling 화소를 무엇으로 예측했는가.
 
-실행 (CWD = 3DP_VPPM/, DefSeg_AM/venv):
+실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv):
     python -m DefSeg_AM.scripts.synth_prototype.eval_on_gt DefSeg_AM/cache/synth_prototype/eval_gt [threads=16]
     (GPU 를 쓰지 않는다. 16 스레드로 약 9분. 결과: <out>/records.json, <out>/arrays.npz)
 """
@@ -21,9 +21,9 @@ import torch
 
 from DefSeg_AM.scripts.synth_prototype.synth_rules import sim_super_elevation, sim_swelling, SE, SWELL
 
-from DefSeg_AM.v5 import config_v5 as cfg
-from DefSeg_AM.v5.data.data_gt_v5 import GTPool, enumerate_samples_v5
-from DefSeg_AM.v5.inference.evaluate_gt import load_model, predict_native
+from DefSeg_AM.experiments.segmentation.v5_gtonly import config_v5 as cfg
+from DefSeg_AM.experiments.segmentation.v5_gtonly.data.data_gt_v5 import GTPool, enumerate_samples_v5
+from DefSeg_AM.experiments.segmentation.v5_gtonly.inference.evaluate_gt import load_model, predict_native
 
 OUT = Path(sys.argv[1])
 torch.set_num_threads(int(sys.argv[2]) if len(sys.argv) > 2 else 16)

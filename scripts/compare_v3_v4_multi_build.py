@@ -27,6 +27,7 @@ import torch.nn.functional as F
 from matplotlib import patches
 from PIL import Image
 
+from DefSeg_AM.common.config import ORNL_HDF5_DIR
 from DefSeg_AM.common.models.model import DefSegModel, round_to_patch
 from DefSeg_AM.common.data.image_utils import normalize_image, ornl_image_to_uint8
 
@@ -211,7 +212,7 @@ def main():
     out_root = REPO / "DefSeg_AM" / "figures" / "compare_v3_v4_multi_build"
     out_root.mkdir(parents=True, exist_ok=True)
 
-    HDF5_DIR = REPO / "ORNL_Data/Co-Registered In-Situ and Ex-Situ Dataset/[baseline] (Peregrine v2023-11)"
+    HDF5_DIR = ORNL_HDF5_DIR   # 형제 프로젝트 3DP_VPPM 의 ORNL_Data 아래 (common/config.py)
 
     results: dict[str, dict] = {}
 

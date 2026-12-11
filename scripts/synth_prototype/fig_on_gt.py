@@ -2,7 +2,7 @@
 
 열: visible/0 (용융 직후) | visible/1 원본 | visible/1 합성 | 정답 (빨강 = 결함, 노랑 = IGNORE 띠) | 실제 사진만으로 학습한 모델의 예측
 
-실행 (CWD = 3DP_VPPM/, DefSeg_AM/venv):
+실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv):
     python -m DefSeg_AM.scripts.synth_prototype.fig_on_gt DefSeg_AM/cache/synth_prototype/eval_gt \
         DefSeg_AM/figures/synth_prototype/fig_se_sources.png se_sources      # | new_sources | swelling | loso
 """

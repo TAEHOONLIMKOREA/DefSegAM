@@ -4,7 +4,7 @@
 (나) 원본 밝기 — HDF5 값 그대로 두 가지로 넣어, Printed 예측을 CAD 부품 자리와 DSCNN 의 Printed 예측에 견준다.
 DSCNN 예측은 v5 의 confusion phase 와 같은 뜻의 참고 비교로만 읽는다.
 
-실행 (CWD = 3DP_VPPM/, DefSeg_AM/venv, GPU 1대):
+실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv, GPU 1대):
     python -m DefSeg_AM.scripts.synth_prototype.check_b1_brightness [레이어 수=12]
 """
 import sys
@@ -14,9 +14,9 @@ import torch
 
 from DefSeg_AM.common import config as ccfg
 from DefSeg_AM.common.data.image_utils import ornl_image_to_uint8, resize_label
-from DefSeg_AM.v5 import config_v5 as cfg
-from DefSeg_AM.v5.data.data_ornl_v5 import ornl_segmentation_argmax_v5
-from DefSeg_AM.v5.inference.evaluate_gt import load_model, predict_native
+from DefSeg_AM.experiments.segmentation.v5_gtonly import config_v5 as cfg
+from DefSeg_AM.experiments.segmentation.v5_gtonly.data.data_ornl_v5 import ornl_segmentation_argmax_v5
+from DefSeg_AM.experiments.segmentation.v5_gtonly.inference.evaluate_gt import load_model, predict_native
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 12
 dev = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")

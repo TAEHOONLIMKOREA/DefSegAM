@@ -2,18 +2,26 @@
 
 경로/ORNL 라벨공간/DSCNN 재매핑/backbone·decoder/입력·출력 경로 등
 v1 과 v2 가 함께 쓰는 substrate. v1 전용 하이퍼파라미터(S1_*/S2_*)는
-[../v1/config.py](../v1/config.py), v2 전용은 [../v2/config_v2.py](../v2/config_v2.py).
+[../experiments/segmentation/v1_12cls/config.py](../experiments/segmentation/v1_12cls/config.py), v2 전용은 [../experiments/segmentation/v2_8cls/config_v2.py](../experiments/segmentation/v2_8cls/config_v2.py).
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-# common/config.py → DefSeg_AM/ → 3DP_VPPM/ (repo root)
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# common/config.py → DefSeg_AM/ (repo root).
+# 2026-12-10 에 3DP_VPPM/ 밖으로 나와 /home/taehoon/DefSeg_AM 이 됐다 — 그 전에는 3DP_VPPM/DefSeg_AM 이었고 PROJECT_ROOT 가 부모 (3DP_VPPM/) 였다.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+# 데이터 루트: `PROJECT_ROOT / "Data" / "ORNL" / "DSCNN_Dataset…"` · `PROJECT_ROOT / "Data" / "HBNU"`. 이제 repo 안에 있다.
+# 같은 날 두 폴더를 `Data/` 하나에 모으고 이름의 `_Data` 를 뗐다 (`ORNL_Data` → `Data/ORNL`, `HBNU_Data` → `Data/HBNU`) — 그 아래 구성은 그대로다.
+PROJECT_ROOT = REPO_ROOT
+# 형제 프로젝트 3DP_VPPM (VPPM) 의 루트 — ORNL Co-Registered HDF5 는 그쪽에 남아 있다. 다른 자리에 있으면 환경변수 VPPM_ROOT 로 알려 준다.
+# compose 는 그 `ORNL_Data` 를 /workspace/3DP_VPPM/ORNL_Data 에 read-only 로 마운트한다 (/workspace = 두 repo 의 부모와 같은 구성).
+VPPM_ROOT = Path(os.environ.get("VPPM_ROOT") or REPO_ROOT.parent / "3DP_VPPM")
 
-# === ORNL Co-Registered HDF5 (Stage 1 KD pretrain) ===
+# === ORNL Co-Registered HDF5 (Stage 1 KD pretrain) — 3DP_VPPM 쪽에 있다 ===
 ORNL_HDF5_DIR = (
-    PROJECT_ROOT / "ORNL_Data"
+    VPPM_ROOT / "ORNL_Data"
     / "Co-Registered In-Situ and Ex-Situ Dataset"
     / "[baseline] (Peregrine v2023-11)"
 )
@@ -28,8 +36,8 @@ ORNL_BUILD_FILES = {
 ORNL_TRAIN_BUILDS = ["B2", "B3", "B4", "B5"]
 ORNL_VAL_BUILDS = ["B1"]
 
-# === DSCNN_Dataset (Stage 2 GT finetune) ===
-DSCNN_ROOT = PROJECT_ROOT / "ORNL_Data" / "DSCNN_Dataset"
+# === DSCNN_Dataset (Stage 2 GT finetune) — repo 안의 Data/ORNL/ ===
+DSCNN_ROOT = PROJECT_ROOT / "Data" / "ORNL" / "DSCNN_Dataset"
 
 # === ORNL 12 클래스 (HDF5 slices/segmentation_results.attrs['class_names']) ===
 ORNL_CLASS_NAMES = [
