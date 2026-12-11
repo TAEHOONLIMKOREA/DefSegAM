@@ -3,7 +3,7 @@
 > 작성일 2026-11-17. 원고 (`paper/DefectSegAM_Ko/`) 에 옮겨 쓸 **근거 · 수치 · 문헌**을 모은 문서다. 본문 문장이 아니다.
 > 표시: **[측정]** 이 repo 에서 잰 값 (출처는 부록 A) · **[문헌]** 논문에서 확인한 내용 (부록 B) · **[추정]** 재지 않은 판단.
 > **여기의 실험은 모두 학습 없이 한 사전 점검이다.** 합성 데이터로 분할 모델을 학습시킨 결과는 아직 없다.
-> 그 실험의 계획은 [rulesynth/PLAN_RULESYNTH.md](../rulesynth/PLAN_RULESYNTH.md) (규칙 합성) 와 [genaug/PLAN_GENAUG.md](../genaug/PLAN_GENAUG.md) (생성 모델) 에 있다.
+> 그 실험의 계획은 [docs/PLAN_RULESYNTH.md](PLAN_RULESYNTH.md) (규칙 합성) 와 [experiments/generators/gen_photo/PLAN_GENAUG.md](../experiments/generators/gen_photo/PLAN_GENAUG.md) (생성 모델) 에 있다.
 
 **한눈에**
 
@@ -126,7 +126,7 @@ DSCNN 원 논문 [26] 이 쓴 증강은 Gaussian 잡음 (동적 범위의 0.01% 
 
 | 통로 | 들어오는 것 | 문헌의 예 | 이 데이터에서 |
 |---|---|---|---|
-| 큰 사전학습 모델 | 사진 일반의 질감 · 조명 | FreeMask [5], DA-Fusion [18], AnomalyDiffusion [16], DefectFill [17] | 분말 베드 사진과의 거리가 멀다. 쓸 수 있는지는 확인이 필요하다 ([PLAN_GENAUG.md](../genaug/PLAN_GENAUG.md) §3.7) |
+| 큰 사전학습 모델 | 사진 일반의 질감 · 조명 | FreeMask [5], DA-Fusion [18], AnomalyDiffusion [16], DefectFill [17] | 분말 베드 사진과의 거리가 멀다. 쓸 수 있는지는 확인이 필요하다 ([PLAN_GENAUG.md](../experiments/generators/gen_photo/PLAN_GENAUG.md) §3.7) |
 | 주석 없는 사진 | 그 장비 · 그 공정의 정상 모습과 부품 형상 | DatasetGAN [6] (StyleGAN 을 주석 없는 대량의 사진으로 학습), DACS [11], CyCADA [8b] | ORNL 5개 빌드 15,825 레이어 (§6) |
 | 사람이 주는 규칙 | 결함의 정의 — 무엇이 어디에 어떻게 보이는가 | CutPaste [12], DRAEM [13], NSA [14] | SE 의 정의 (§4) |
 
@@ -139,7 +139,7 @@ DSCNN 원 논문 [26] 이 쓴 증강은 Gaussian 잡음 (동적 범위의 0.01% 
 
 ### 4.1 데이터셋의 정의
 
-Peregrine v2021-03 데이터셋의 설명서 (`ORNL_Data/DSCNN_Dataset/Peregrine Dataset v2021-03/readme.pdf`, 2021-04-23) 가 적은 정의다.
+Peregrine v2021-03 데이터셋의 설명서 (`Data/ORNL/DSCNN_Dataset/Peregrine Dataset v2021-03/readme.pdf`, 2021-04-23) 가 적은 정의다.
 
 - **Super-Elevation** — "is evident when a part extends above the powder bed as the result of poor powder coverage or warping from residual thermal stresses."
 - **Swelling** — "is evident when a part warps up above the powder bed as the result of excessive local energy input."
@@ -368,7 +368,7 @@ DSCNN 의 예측은 정답이 아니므로 0.945 도 성능이 아니라 일치�
 | 규칙으로 만든 SE 를 실제 사진으로 학습한 모델이 실제와 같은 비율로 인식한다 (96% 대 91%, 대조 0%) | 쓸 수 있다 | §5 | 22 레이어 · 합성 31개. 실제 SE 의 기준은 레이어 1–2개다. 인식률은 "쓸모" 의 척도가 아니다 |
 | ORNL 캐시의 밝기 처리가 사람 GT 와 다르고, 원본 밝기로 넣어야 한다 | 쓸 수 있다 | §6.2 | 20 레이어. v1–v4 의 기존 수치는 늘린 밝기에서 낸 것이다 |
 | 주석 없는 사진의 정상 라벨은 부품 쪽만 규칙으로 줄 수 있다 | 쓸 수 있다 | §7 | 부품 자리를 사람 GT 에서 만든 경우의 값이다 |
-| 주석 없는 사진에 규칙으로 결함을 넣으면 그 장비에서의 성능이 오른다 | **아직 쓸 수 없다** | — | 학습 실험이 없다. [PLAN_RULESYNTH.md](../rulesynth/PLAN_RULESYNTH.md) §6.2 의 RS-BR 이 재는 것이다 |
+| 주석 없는 사진에 규칙으로 결함을 넣으면 그 장비에서의 성능이 오른다 | **아직 쓸 수 없다** | — | 학습 실험이 없다. [PLAN_RULESYNTH.md](PLAN_RULESYNTH.md) §6.2 의 RS-BR 이 재는 것이다 |
 | 주석 없는 사진과 규칙 가운데 어느 쪽이 얼마나 기여하는가 | **아직 쓸 수 없다** | — | 같은 계획의 RS-B · RS-R |
 | 분말 베드 레이어 사진에서 합성 데이터로 분할 모델을 학습한 선행 연구가 없다 | 조심해서 | §2 | 웹 검색만 했다. "찾지 못했다" 로 쓰고 Scopus 등에서 한 번 더 확인할 것 |
 
@@ -386,12 +386,12 @@ DSCNN 의 예측은 정답이 아니므로 0.945 도 성능이 아니라 일치�
 
 ## 부록 A. 수치가 나온 곳
 
-모든 스크립트는 `scripts/synth_prototype/` 에 있고 `3DP_VPPM/` 에서 `python -m DefSeg_AM.scripts.synth_prototype.<이름>` 으로 실행한다 (`check_b1_brightness` 말고는 GPU 를 쓰지 않는다).
+모든 스크립트는 `scripts/synth_prototype/` 에 있고 repo 의 부모 폴더에서 `python -m DefSeg_AM.scripts.synth_prototype.<이름>` 으로 실행한다 (`check_b1_brightness` 말고는 GPU 를 쓰지 않는다).
 그림과 수치 기록은 `figures/synth_prototype/`, 중간 배열은 `cache/synth_prototype/` (git 이 무시하는 폴더) 에 있다.
 
 | 절 | 스크립트 | 결과 파일 |
 |---|---|---|
-| §1 | — | `figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/cv/` 의 `summary.md`, fold 별 `eval_native_last/{per_class_metrics.csv, confusion_matrix.csv}`. 놓친 비율 · 짚은 비율과 클래스별 예시 수는 [PLAN_v6.md](../v6/PLAN_v6.md) §1.1 · [PLAN_v5.md](../v5/PLAN_v5.md) §2 에 정리된 값 |
+| §1 | — | `figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/cv/` 의 `summary.md`, fold 별 `eval_native_last/{per_class_metrics.csv, confusion_matrix.csv}`. 놓친 비율 · 짚은 비율과 클래스별 예시 수는 [PLAN_v6.md](../experiments/segmentation/v6_diva/PLAN_v6.md) §1.1 · [PLAN_v5.md](../experiments/segmentation/v5_gtonly/PLAN_v5.md) §2 에 정리된 값 |
 | §4.2 | `look_real` | `real_*.png` |
 | §4.3 | `synth_rules` (규칙), 속도는 2026-11-17 에 따로 잰 값 | — |
 | §5 | `eval_on_gt` → `fig_on_gt` | `records_eval_gt.json`, `fig_{se_sources, new_sources, swelling, loso}.png` |
@@ -403,7 +403,7 @@ DSCNN 의 예측은 정답이 아니므로 0.945 도 성능이 아니라 일치�
 - 모델: `checkpoints/vitb14_reg_dpt_dual_sz1036_11cls_v5/cv/{inlayer, loso_L21}/last.pt` (EMA 사본, 10,000 step, seed 42).
 - 합성의 난수는 (20261117, 레이어 번호, 변형 번호) 로 고정했다. 같은 명령이 같은 수치를 낸다.
 - ORNL 20 레이어: B2 – B5 의 캐시 행에서 seed 20261117 로 15개씩 뽑아, 부품 자리가 1% 이상인 앞의 5개.
-- 장비 · 재료: ORNL 쪽은 `ORNL_Data/Co-Registered …/[baseline] (Peregrine v2023-11)/README.md`, L21 쪽은 §4.1 의 설명서.
+- 장비 · 재료: ORNL 쪽은 `../3DP_VPPM/ORNL_Data/Co-Registered …/[baseline] (Peregrine v2023-11)/README.md`, L21 쪽은 §4.1 의 설명서.
 
 ## 부록 B. 참고문헌
 

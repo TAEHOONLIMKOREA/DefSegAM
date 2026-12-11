@@ -223,10 +223,10 @@ out = interpolate(out, 1036)                   # (12,1036,1036)
 
 Inference 시 모델 argmax 결과를 도메인 규칙으로 한 번 더 정제한다. **학습 / Loss
 와는 무관** — 시각화·평가 단계 직전에 적용. 구현은
-[`v2/inference/postprocess.py`](../v2/inference/postprocess.py), 상수는
-[`v2/config_v2.py`](../v2/config_v2.py) 의 `PP_*` 그룹.
+[`experiments/segmentation/v2_8cls/inference/postprocess.py`](../experiments/segmentation/v2_8cls/inference/postprocess.py), 상수는
+[`experiments/segmentation/v2_8cls/config_v2.py`](../experiments/segmentation/v2_8cls/config_v2.py) 의 `PP_*` 그룹.
 
-CLI: `python -m DefSeg_AM.v2.inference.infer ... --postprocess`
+CLI: `python -m DefSeg_AM.experiments.segmentation.v2_8cls.inference.infer ... --postprocess`
 
 모든 임계치는 **실 결함이 사라지지 않도록 보수적**으로 설정.
 

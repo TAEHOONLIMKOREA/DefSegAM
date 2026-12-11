@@ -1,11 +1,11 @@
 # DefSeg-AM 규칙 합성 계획 (RuleSynth) — 주석 없는 ORNL 사진에 규칙으로 결함을 넣는다
 
 > 작성일 2026-11-17. **상태: 계획과 시제품만 있다.** 학습 코드는 고치지 않았고 합성 데이터로 학습한 결과도 없다.
-> "제안값" · "추정" 이라고 적은 수치는 재지 않은 값이다. 그 밖의 수치는 2026-11-17 에 잰 것이고 근거는 [docs/SYNTHETIC_DATA_NOTES.md](../docs/SYNTHETIC_DATA_NOTES.md) (아래 "노트") 에 있다.
+> "제안값" · "추정" 이라고 적은 수치는 재지 않은 값이다. 그 밖의 수치는 2026-11-17 에 잰 것이고 근거는 [docs/SYNTHETIC_DATA_NOTES.md](SYNTHETIC_DATA_NOTES.md) (아래 "노트") 에 있다.
 > 시제품: `scripts/synth_prototype/` (규칙, 사전 점검), 그림: `figures/synth_prototype/`.
 > 원칙은 v5 · v6 와 같다 — DSCNN 예측 (`slices/segmentation_results`) 은 학습 · 선정 어디에도 쓰지 않는다.
 > 이 계획이 새로 읽는 자료는 ORNL 빌드의 **카메라 사진**과 **CAD 파트 마스크** (`slices/part_ids`) 둘이다.
-> 같은 재료를 쓰는 자매 계획: [genaug/PLAN_GENAUG.md](../genaug/PLAN_GENAUG.md) (생성 모델로 결함을 그려 넣는다). 두 계획이 함께 쓰는 것은 §8 에 모았다.
+> 같은 재료를 쓰는 자매 계획: [experiments/generators/gen_photo/PLAN_GENAUG.md](../experiments/generators/gen_photo/PLAN_GENAUG.md) (생성 모델로 결함을 그려 넣는다). 두 계획이 함께 쓰는 것은 §8 에 모았다.
 
 **한눈에**
 
@@ -25,7 +25,7 @@
 2. 오른다면 그것은 사진 덕인가 규칙 덕인가.
 3. 다른 클래스와 정상 화소를 해치지 않는가.
 
-**용어** (이 문서에서 처음 쓰는 것만. 나머지는 [PLAN_v5.md](../v5/PLAN_v5.md) · [PLAN_GENAUG.md](../genaug/PLAN_GENAUG.md) 의 용어 표와 같다)
+**용어** (이 문서에서 처음 쓰는 것만. 나머지는 [PLAN_v5.md](../experiments/segmentation/v5_gtonly/PLAN_v5.md) · [PLAN_GENAUG.md](../experiments/generators/gen_photo/PLAN_GENAUG.md) 의 용어 표와 같다)
 
 | 말 | 뜻 |
 |---|---|
@@ -255,11 +255,11 @@ DefSeg_AM/rulesynth/
 
 | 파일 | 넣는 것 |
 |---|---|
-| `v5/data/data_synth_set.py` (새 파일) | 합성 세트를 읽는 Dataset. 표본을 뽑을 때 파일에서 읽는다 |
-| `v5/data/data_gt_v5.py` | `DefSegGTDatasetV5` 에 합성 도메인과 몫을 받는 인자. 몫의 확률로 사람 GT 표본 대신 합성 표본을 낸다. RS-R 용으로, 뽑힌 사람 GT 표본에 규칙을 거는 인자 |
-| `v5/training/train.py` | `--synth-set`, `--synth-share` (기본 0), `--rule-on-gt` (기본 0), 집합 라벨 손실. **옵션이 꺼져 있으면 지금의 `F.cross_entropy` 호출을 그대로 탄다** — 기준선이 바뀌지 않는다. `run.json` 에 세트 이름 · 몫 · 합성 화소의 손실 몫을 남긴다 |
-| `v5/inference/infer.py`, `confusion.py` | `--ornl-scale` (`raw` 또는 `stretched`). `raw` 는 HDF5 값 또는 배경 캐시를 읽는다 (R7) |
-| `v5/docker/docker-compose.yml` | `DEFSEG_V5_VARIANT` — 실행 이름 뒤에 붙는 꼬리표. 학습 · 채점 · 요약에 같은 `--run-name` 을 넘긴다. 합성 세트가 없으면 FATAL |
+| `experiments/segmentation/v5_gtonly/data/data_synth_set.py` (새 파일) | 합성 세트를 읽는 Dataset. 표본을 뽑을 때 파일에서 읽는다 |
+| `experiments/segmentation/v5_gtonly/data/data_gt_v5.py` | `DefSegGTDatasetV5` 에 합성 도메인과 몫을 받는 인자. 몫의 확률로 사람 GT 표본 대신 합성 표본을 낸다. RS-R 용으로, 뽑힌 사람 GT 표본에 규칙을 거는 인자 |
+| `experiments/segmentation/v5_gtonly/training/train.py` | `--synth-set`, `--synth-share` (기본 0), `--rule-on-gt` (기본 0), 집합 라벨 손실. **옵션이 꺼져 있으면 지금의 `F.cross_entropy` 호출을 그대로 탄다** — 기준선이 바뀌지 않는다. `run.json` 에 세트 이름 · 몫 · 합성 화소의 손실 몫을 남긴다 |
+| `experiments/segmentation/v5_gtonly/inference/infer.py`, `confusion.py` | `--ornl-scale` (`raw` 또는 `stretched`). `raw` 는 HDF5 값 또는 배경 캐시를 읽는다 (R7) |
+| `experiments/segmentation/v5_gtonly/docker/docker-compose.yml` | `DEFSEG_V5_VARIANT` — 실행 이름 뒤에 붙는 꼬리표. 학습 · 채점 · 요약에 같은 `--run-name` 을 넘긴다. 합성 세트가 없으면 FATAL |
 
 ### 7.3 실행 이름과 산출물
 
@@ -278,20 +278,20 @@ DefSeg_AM/rulesynth/
 
 ## 8. GenAug 계획과 함께 쓰는 것
 
-[PLAN_GENAUG.md](../genaug/PLAN_GENAUG.md) 는 이 계획을 비교 실행 (GA-R) 으로 두고 있고, 두 가지를 이쪽의 사전 점검에 맡겼다. 그 답과 맞출 값을 적는다.
+[PLAN_GENAUG.md](../experiments/generators/gen_photo/PLAN_GENAUG.md) 는 이 계획을 비교 실행 (GA-R) 으로 두고 있고, 두 가지를 이쪽의 사전 점검에 맡겼다. 그 답과 맞출 값을 적는다.
 
 | 항목 | GenAug 의 표현 | 이 계획의 답 · 제안 |
 |---|---|---|
 | 배경의 밝기 (G6) | "규칙 기반 합성의 사전 점검 결과를 따른다" | **원본 밝기** (§2.2, 노트 §6.2) |
 | "확실히 정상인 곳만" 라벨 (G2, §3.4) | "그 판정 규칙이 사람 GT 에서 검증되면 기본안을 이것으로 바꾼다" | 부품 쪽은 검증됐다 (노트 §7.1). 분말 쪽은 같은 방식이 통하지 않는다 (노트 §7.2) → 부품 밖은 집합 라벨 (§4.2) 을 제안한다 |
-| 배경 캐시 | `genaug/data/build_cad_cache.py`, B1 · B3, 5층마다 1층 | 캐시 하나를 함께 쓴다 (§2.3) — 다섯 빌드, 5층마다 1층, 원본 밝기 사진 + 마스크. 먼저 구현하는 쪽이 만든다 |
+| 배경 캐시 | `experiments/generators/gen_photo/data/build_cad_cache.py`, B1 · B3, 5층마다 1층 | 캐시 하나를 함께 쓴다 (§2.3) — 다섯 빌드, 5층마다 1층, 원본 밝기 사진 + 마스크. 먼저 구현하는 쪽이 만든다 |
 | 배경 빌드 (G6) | B1, 점검을 통과하면 B3. B4 · B5 는 뺀다 | B3 · B4 · B5, B1 은 쓰지 않는다 (§2.1). **서로 다르다 — R2 에서 정한다** |
 | 합성 도메인의 몫 | 0.3 | 0.3 |
 | 세트의 구성 | DIVA 내보내기와 같은 구성 | 같은 구성 (§5). 라벨에 −2 가 더 있다 |
 | 부작용 한도 | 잘못 짚은 비율 1.0%, Powder · Printed IoU 0.01 | 같은 값 (§6.3) |
 | 버전 (G1) | v6 권장 | v5 에서 먼저 (§6.1, R1). 세트를 만드는 쪽은 클래스 번호만 바꾸면 v6 용 세트를 다시 쓸 수 있으므로, v6 의 학습 코드가 생기면 GA-R 로 같은 표에 들어간다 |
 
-v6 로 옮길 때 달라지는 것: Swelling 이 SE 에 합쳐지므로 가장자리 규칙 (노트 §4.3 의 Swelling) 도 SE 로 넣을 수 있다. 기존 IS 주석의 변환 ([PLAN_v6.md](../v6/PLAN_v6.md) §2.4) 에 따라 집합 라벨의 여섯 클래스도 새 번호로 다시 정한다.
+v6 로 옮길 때 달라지는 것: Swelling 이 SE 에 합쳐지므로 가장자리 규칙 (노트 §4.3 의 Swelling) 도 SE 로 넣을 수 있다. 기존 IS 주석의 변환 ([PLAN_v6.md](../experiments/segmentation/v6_diva/PLAN_v6.md) §2.4) 에 따라 집합 라벨의 여섯 클래스도 새 번호로 다시 정한다.
 
 ---
 
@@ -324,7 +324,7 @@ v6 로 옮길 때 달라지는 것: Swelling 이 SE 에 합쳐지므로 가장�
 - 풀런은 사용자가 compose 로 실행한다. 구현 쪽은 스모크까지 한다.
 - 단계 0 은 이 실험과 무관하게 필요하다 — v5 의 Build 1 결과가 지금 늘린 밝기에서 나온 값이다.
 - 단계 1 은 GenAug 의 S0 과 같은 일이다. 한 번만 한다.
-- v5 의 컨테이너가 도는 동안에는 `v5/` 와 `common/` 을 고치지 않는다 (뒤 단계가 같은 폴더의 코드를 다시 읽는다).
+- v5 의 컨테이너가 도는 동안에는 `experiments/segmentation/v5_gtonly/` 와 `common/` 을 고치지 않는다 (뒤 단계가 같은 폴더의 코드를 다시 읽는다).
 
 ---
 
@@ -344,7 +344,7 @@ v6 로 옮길 때 달라지는 것: Swelling 이 SE 에 합쳐지므로 가장�
 - **배경은 한 기종뿐이다.** 보여 줄 수 있는 것은 "그 기종의 사진이 있을 때" 의 효과다. M160 · M280 에서는 그 장비의 사진과 파트 마스크로 다시 해야 한다.
 - **한 fold, 20 레이어, seed 하나.** L21 의 SE 는 6 레이어에 있다. 그래서 문턱을 넉넉히 잡았고 (0.15 → 0.45), 애매하면 seed 를 하나 더 돌린다.
 - **B2–B5 의 사진을 학습에서 본 모델**로 그 빌드들을 추론하면 "본 사진" 에 대한 결과다. Build 1 만 본 적 없는 빌드로 남는다 (R2).
-- **GPU 를 서빙과 나눠 쓴다** ([PLAN_v5.md](../v5/PLAN_v5.md) §10 과 같다).
+- **GPU 를 서빙과 나눠 쓴다** ([PLAN_v5.md](../experiments/segmentation/v5_gtonly/PLAN_v5.md) §10 과 같다).
 
 **범위 밖**: 규칙이 없는 클래스의 합성 (GenAug), 생성 모델, DIVA 장비의 사진 (이 서버에 없다), `DefSegAM_API` 의 입력 밝기, 논문 원고.
 
@@ -369,9 +369,9 @@ v6 로 옮길 때 달라지는 것: Swelling 이 SE 에 합쳐지므로 가장�
 
 ## 부록 B. 이 문서의 수치가 나온 곳
 
-- **사전 점검의 수치 전부**: [docs/SYNTHETIC_DATA_NOTES.md](../docs/SYNTHETIC_DATA_NOTES.md) 와 그 부록 A (스크립트 · 결과 파일).
-- **기준선 (RS-N)**: `figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/cv/loso_L21/eval_native_last/`, 정리는 [PLAN_v6.md](../v6/PLAN_v6.md) §1.1 의 표.
+- **사전 점검의 수치 전부**: [docs/SYNTHETIC_DATA_NOTES.md](SYNTHETIC_DATA_NOTES.md) 와 그 부록 A (스크립트 · 결과 파일).
+- **기준선 (RS-N)**: `figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/cv/loso_L21/eval_native_last/`, 정리는 [PLAN_v6.md](../experiments/segmentation/v6_diva/PLAN_v6.md) §1.1 의 표.
 - **빌드별 인식률 · IoU** (§2.1): `figures/synth_prototype/records_ornl_raw.json` (빌드당 5 레이어).
 - **레이어 수** (§2.1, §2.3): `cache/resized_sz1036/<빌드>/meta.npz` 의 `orig_layer_idxs`. 5층마다 1층의 수는 그것을 5로 나눈 값이다.
-- **속도 · 메모리** (§7.4): [PLAN_v5.md](../v5/PLAN_v5.md) 부록 A 와 2026-11-17 의 `loso_L21` 풀런.
+- **속도 · 메모리** (§7.4): [PLAN_v5.md](../experiments/segmentation/v5_gtonly/PLAN_v5.md) 부록 A 와 2026-11-17 의 `loso_L21` 풀런.
 - **손실에서의 몫** (§5): `loso_L21` 의 학습 화소 수와 class weight 로 어림한 값이다 (사람 GT 표본 한 장의 가중 합 약 127만, 합성 표본 약 72만, 합성 SE 약 7만). 잰 값이 아니다.

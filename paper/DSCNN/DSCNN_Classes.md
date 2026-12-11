@@ -37,7 +37,7 @@ A machine-agnostic algorithm for real-time pixel-wise semantic segmentation"*,
 
 ## 2. 본 프로젝트가 사용하는 8 클래스 (config.py)
 
-[Sources/vppm/common/config.py:53-63](../../Sources/vppm/common/config.py#L53-L63) 의 `DSCNN_FEATURE_MAP` —
+[Sources/vppm/common/config.py:53-63](../../../3DP_VPPM/Sources/vppm/common/config.py#L53-L63) 의 `DSCNN_FEATURE_MAP` —
 DSCNN 12 클래스 중 8개를 골라 21-피처 베이스라인의 G1 그룹 (#4–11) 으로 사용.
 
 | feat # | feat idx | 이름 | HDF5 cls | 의미 |
@@ -63,7 +63,7 @@ DSCNN 12 클래스 중 8개를 골라 21-피처 베이스라인의 G1 그룹 (#4
 **전제**: DSCNN 은 두 카메라 이미지를 채널 방향으로 스택해 한 번에 입력받고 단일 segmentation 을 출력한다.
 즉 모델 자체는 둘을 동시에 본다. 아래 분류는 **"각 이상이 물리적으로 어느 이미지에서 식별 단서가 나오는가"** 기준.
 
-데이터셋 정의 ([README.md:103-104](../../ORNL_Data/Co-Registered%20In-Situ%20and%20Ex-Situ%20Dataset/[baseline]%20(Peregrine%20v2023-11)/README.md)):
+데이터셋 정의 ([README.md:103-104](../../../3DP_VPPM/ORNL_Data/Co-Registered%20In-Situ%20and%20Ex-Situ%20Dataset/[baseline]%20(Peregrine%20v2023-11)/README.md)):
 - `camera_data/visible/0` = **용융 직후** (Melt 이미지)
 - `camera_data/visible/1` = **분말 도포 직후** (Powder 이미지)
 
@@ -120,5 +120,5 @@ DSCNN 12 클래스 중 8개를 골라 21-피처 베이스라인의 G1 그룹 (#4
 ## 4. 참고 링크
 - [Scime 2020 — ScienceDirect](https://www.sciencedirect.com/science/article/pii/S2214860420308253)
 - [ORNL publication record](https://www.ornl.gov/publication/layer-wise-anomaly-detection-and-classification-powder-bed-additive-manufacturing)
-- 본 프로젝트 코드: [Sources/vppm/common/config.py:53-63](../../Sources/vppm/common/config.py#L53-L63), [Sources/vppm/FEATURES.md](../../Sources/vppm/FEATURES.md)
-- 데이터셋 라벨 정의: [ORNL_Data/.../[baseline] (Peregrine v2023-11)/README.md](../../ORNL_Data/Co-Registered%20In-Situ%20and%20Ex-Situ%20Dataset/[baseline]%20(Peregrine%20v2023-11)/README.md)
+- 본 프로젝트 코드: [Sources/vppm/common/config.py:53-63](../../../3DP_VPPM/Sources/vppm/common/config.py#L53-L63), [Sources/vppm/FEATURES.md](../../../3DP_VPPM/Sources/vppm/FEATURES.md)
+- 데이터셋 라벨 정의: [ORNL_Data/.../[baseline] (Peregrine v2023-11)/README.md](../../../3DP_VPPM/ORNL_Data/Co-Registered%20In-Situ%20and%20Ex-Situ%20Dataset/[baseline]%20(Peregrine%20v2023-11)/README.md)

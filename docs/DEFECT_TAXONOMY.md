@@ -4,7 +4,7 @@
 > 기존 라벨(ORNL Peregrine 12-class, DSCNN_Dataset 재료별 native class, ASTM E3353) 과의
 > 대응과 데이터 가용성을 붙인 문서. 작성일 2026-09-28.
 >
-> **상태: 제안 단계, 코드 미반영.** 현재 학습에 쓰이는 체계는 v4 11-class (`v4/config_v4.py`,
+> **상태: 제안 단계, 코드 미반영.** 현재 학습에 쓰이는 체계는 v4 11-class (`experiments/segmentation/v4_11cls/config_v4.py`,
 > `PLAN_v4.md` §2) 이다. 이 문서는 차기 버전의 클래스 공간을 정의하기 위한 정본이며,
 > 코드 반영 시 부록 A 의 초안을 `vN/config_vN.py` 로 옮긴다.
 
@@ -289,13 +289,13 @@ ORNL_12_TO_NEW: dict[int, int] = {
 #                  마스크 안이면 8 (Over Melting), 밖이면 7 (Spatter).
 #                  마스크가 없거나 빈 레이어에서는 -1 (IGNORE) 유지          [§7-2]
 #   Exposed Part → 6 (Super Elevation)                                       [§7-3]
-# 나머지는 MATERIAL_TO_ORNL_V4 (v4/config_v4.py; common/config.py 의 LPBF 6 소스 + BJ 2 소스)
+# 나머지는 MATERIAL_TO_ORNL_V4 (experiments/segmentation/v4_11cls/config_v4.py; common/config.py 의 LPBF 6 소스 + BJ 2 소스)
 # → ORNL_12_TO_NEW 의 2-step 으로 충분.
 ```
 
 ## 참고
 
 - ASTM E3353-22 — <https://store.astm.org/e3353-22.html>
-- ORNL Co-Registered HDF5 README — `ORNL_Data/Co-Registered In-Situ and Ex-Situ Dataset/[baseline] (Peregrine v2023-11)/README.md` (12-class 정의, `visible/0`·`visible/1` 촬영 시점)
-- DSCNN_Dataset readme — `ORNL_Data/DSCNN_Dataset/Peregrine Dataset v2021-03/readme.pdf`, `.../v2022-10.1/readme.pdf` 및 각 재료 폴더의 `info.txt` (native class ID·리코팅 방향)
-- 현행 클래스 공간 — `v4/PLAN_v4.md` §2–3, `v4/config_v4.py`, 논문 `paper/DefectSegAM_Ko/sections/3_method.tex` 표 `tab:classes`
+- ORNL Co-Registered HDF5 README — `../3DP_VPPM/ORNL_Data/Co-Registered In-Situ and Ex-Situ Dataset/[baseline] (Peregrine v2023-11)/README.md` (12-class 정의, `visible/0`·`visible/1` 촬영 시점)
+- DSCNN_Dataset readme — `Data/ORNL/DSCNN_Dataset/Peregrine Dataset v2021-03/readme.pdf`, `.../v2022-10.1/readme.pdf` 및 각 재료 폴더의 `info.txt` (native class ID·리코팅 방향)
+- 현행 클래스 공간 — `experiments/segmentation/v4_11cls/PLAN_v4.md` §2–3, `experiments/segmentation/v4_11cls/config_v4.py`, 논문 `paper/DefectSegAM_Ko/sections/3_method.tex` 표 `tab:classes`
