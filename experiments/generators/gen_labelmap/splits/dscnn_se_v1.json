@@ -1,0 +1,416 @@
+{
+ "name": "dscnn_se_v1",
+ "created": "2026-12-02T15:13:43+09:00",
+ "description": "ORNL 빌드의 DSCNN 예측 (HDF5 의 slices/segmentation_results) 가운데 Super-Elevation 이 나온 층 — 결함 맵 모델의 학습 자료에 더한다 (2026-12-02 사용자 결정). se_px 는 1036² 로 환산한 SE 화소 수, se_on_part 는 그 가운데 CAD 의 부품 위에 놓인 비율.",
+ "settings": {
+  "builds": [
+   "B2",
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "se_min_px": 30,
+  "px_grid": 1036,
+  "se_on_part_min": 0.5,
+  "se_class": 7,
+  "rs_class": 3,
+  "label_rule": "larger class id overwrites"
+ },
+ "scanned": {
+  "B2": {
+   "layers": 3561,
+   "shape": [
+    1842,
+    1842
+   ],
+   "with_any_se": 1924,
+   "picked": 28,
+   "off_part": 0
+  },
+  "B3": {
+   "layers": 3297,
+   "shape": [
+    1842,
+    1842
+   ],
+   "with_any_se": 45,
+   "picked": 6,
+   "off_part": 5
+  },
+  "B4": {
+   "layers": 3574,
+   "shape": [
+    1842,
+    1842
+   ],
+   "with_any_se": 59,
+   "picked": 6,
+   "off_part": 1
+  },
+  "B5": {
+   "layers": 3575,
+   "shape": [
+    1842,
+    1842
+   ],
+   "with_any_se": 19,
+   "picked": 4,
+   "off_part": 0
+  }
+ },
+ "n": 44,
+ "layers": [
+  {
+   "build": "B2",
+   "layer": 8,
+   "se_px": 90.5,
+   "se_on_part": 0.927,
+   "part_frac": 0.171
+  },
+  {
+   "build": "B2",
+   "layer": 9,
+   "se_px": 66.7,
+   "se_on_part": 0.948,
+   "part_frac": 0.171
+  },
+  {
+   "build": "B2",
+   "layer": 11,
+   "se_px": 82.6,
+   "se_on_part": 0.992,
+   "part_frac": 0.171
+  },
+  {
+   "build": "B2",
+   "layer": 14,
+   "se_px": 171.8,
+   "se_on_part": 0.976,
+   "part_frac": 0.171
+  },
+  {
+   "build": "B2",
+   "layer": 15,
+   "se_px": 30.1,
+   "se_on_part": 0.8,
+   "part_frac": 0.171
+  },
+  {
+   "build": "B2",
+   "layer": 16,
+   "se_px": 31.3,
+   "se_on_part": 1.0,
+   "part_frac": 0.171
+  },
+  {
+   "build": "B2",
+   "layer": 17,
+   "se_px": 31.0,
+   "se_on_part": 0.959,
+   "part_frac": 0.171
+  },
+  {
+   "build": "B2",
+   "layer": 20,
+   "se_px": 55.7,
+   "se_on_part": 0.977,
+   "part_frac": 0.1711
+  },
+  {
+   "build": "B2",
+   "layer": 22,
+   "se_px": 66.4,
+   "se_on_part": 0.948,
+   "part_frac": 0.1711
+  },
+  {
+   "build": "B2",
+   "layer": 23,
+   "se_px": 37.0,
+   "se_on_part": 0.94,
+   "part_frac": 0.1711
+  },
+  {
+   "build": "B2",
+   "layer": 27,
+   "se_px": 39.9,
+   "se_on_part": 1.0,
+   "part_frac": 0.1711
+  },
+  {
+   "build": "B2",
+   "layer": 30,
+   "se_px": 55.0,
+   "se_on_part": 0.891,
+   "part_frac": 0.1711
+  },
+  {
+   "build": "B2",
+   "layer": 34,
+   "se_px": 38.0,
+   "se_on_part": 1.0,
+   "part_frac": 0.1711
+  },
+  {
+   "build": "B2",
+   "layer": 182,
+   "se_px": 69.6,
+   "se_on_part": 0.991,
+   "part_frac": 0.1736
+  },
+  {
+   "build": "B2",
+   "layer": 250,
+   "se_px": 37.3,
+   "se_on_part": 1.0,
+   "part_frac": 0.1689
+  },
+  {
+   "build": "B2",
+   "layer": 449,
+   "se_px": 61.4,
+   "se_on_part": 1.0,
+   "part_frac": 0.1632
+  },
+  {
+   "build": "B2",
+   "layer": 508,
+   "se_px": 149.0,
+   "se_on_part": 1.0,
+   "part_frac": 0.1524
+  },
+  {
+   "build": "B2",
+   "layer": 509,
+   "se_px": 120.8,
+   "se_on_part": 1.0,
+   "part_frac": 0.1524
+  },
+  {
+   "build": "B2",
+   "layer": 510,
+   "se_px": 82.9,
+   "se_on_part": 1.0,
+   "part_frac": 0.1523
+  },
+  {
+   "build": "B2",
+   "layer": 575,
+   "se_px": 38.6,
+   "se_on_part": 1.0,
+   "part_frac": 0.1517
+  },
+  {
+   "build": "B2",
+   "layer": 672,
+   "se_px": 39.9,
+   "se_on_part": 1.0,
+   "part_frac": 0.1522
+  },
+  {
+   "build": "B2",
+   "layer": 747,
+   "se_px": 67.1,
+   "se_on_part": 1.0,
+   "part_frac": 0.1517
+  },
+  {
+   "build": "B2",
+   "layer": 825,
+   "se_px": 49.0,
+   "se_on_part": 0.961,
+   "part_frac": 0.0496
+  },
+  {
+   "build": "B2",
+   "layer": 826,
+   "se_px": 73.4,
+   "se_on_part": 0.914,
+   "part_frac": 0.0496
+  },
+  {
+   "build": "B2",
+   "layer": 827,
+   "se_px": 64.2,
+   "se_on_part": 0.911,
+   "part_frac": 0.0496
+  },
+  {
+   "build": "B2",
+   "layer": 828,
+   "se_px": 75.6,
+   "se_on_part": 0.925,
+   "part_frac": 0.0496
+  },
+  {
+   "build": "B2",
+   "layer": 829,
+   "se_px": 84.1,
+   "se_on_part": 0.902,
+   "part_frac": 0.0496
+  },
+  {
+   "build": "B2",
+   "layer": 1355,
+   "se_px": 69.0,
+   "se_on_part": 0.982,
+   "part_frac": 0.0481
+  },
+  {
+   "build": "B3",
+   "layer": 7,
+   "se_px": 1416.5,
+   "se_on_part": 0.974,
+   "part_frac": 0.0491
+  },
+  {
+   "build": "B3",
+   "layer": 102,
+   "se_px": 125.3,
+   "se_on_part": 1.0,
+   "part_frac": 0.0423
+  },
+  {
+   "build": "B3",
+   "layer": 103,
+   "se_px": 177.1,
+   "se_on_part": 1.0,
+   "part_frac": 0.0422
+  },
+  {
+   "build": "B3",
+   "layer": 365,
+   "se_px": 67.1,
+   "se_on_part": 1.0,
+   "part_frac": 0.0423
+  },
+  {
+   "build": "B3",
+   "layer": 400,
+   "se_px": 84.5,
+   "se_on_part": 1.0,
+   "part_frac": 0.0429
+  },
+  {
+   "build": "B3",
+   "layer": 980,
+   "se_px": 57.3,
+   "se_on_part": 1.0,
+   "part_frac": 0.0416
+  },
+  {
+   "build": "B4",
+   "layer": 304,
+   "se_px": 44.6,
+   "se_on_part": 0.993,
+   "part_frac": 0.1367
+  },
+  {
+   "build": "B4",
+   "layer": 325,
+   "se_px": 122.4,
+   "se_on_part": 1.0,
+   "part_frac": 0.1234
+  },
+  {
+   "build": "B4",
+   "layer": 612,
+   "se_px": 74.0,
+   "se_on_part": 1.0,
+   "part_frac": 0.1123
+  },
+  {
+   "build": "B4",
+   "layer": 927,
+   "se_px": 56.9,
+   "se_on_part": 1.0,
+   "part_frac": 0.1119
+  },
+  {
+   "build": "B4",
+   "layer": 1011,
+   "se_px": 71.8,
+   "se_on_part": 1.0,
+   "part_frac": 0.1124
+  },
+  {
+   "build": "B4",
+   "layer": 1209,
+   "se_px": 40.2,
+   "se_on_part": 1.0,
+   "part_frac": 0.1128
+  },
+  {
+   "build": "B5",
+   "layer": 578,
+   "se_px": 33.8,
+   "se_on_part": 1.0,
+   "part_frac": 0.1518
+  },
+  {
+   "build": "B5",
+   "layer": 659,
+   "se_px": 89099.4,
+   "se_on_part": 0.981,
+   "part_frac": 0.1523
+  },
+  {
+   "build": "B5",
+   "layer": 660,
+   "se_px": 145982.1,
+   "se_on_part": 0.97,
+   "part_frac": 0.1523
+  },
+  {
+   "build": "B5",
+   "layer": 1038,
+   "se_px": 27256.6,
+   "se_on_part": 0.932,
+   "part_frac": 0.0485
+  }
+ ],
+ "off_part": [
+  {
+   "build": "B3",
+   "layer": 4,
+   "se_px": 40.8,
+   "se_on_part": 0.0,
+   "part_frac": 0.0492
+  },
+  {
+   "build": "B3",
+   "layer": 5,
+   "se_px": 40.2,
+   "se_on_part": 0.008,
+   "part_frac": 0.0492
+  },
+  {
+   "build": "B3",
+   "layer": 6,
+   "se_px": 40.5,
+   "se_on_part": 0.0,
+   "part_frac": 0.0491
+  },
+  {
+   "build": "B3",
+   "layer": 8,
+   "se_px": 38.3,
+   "se_on_part": 0.116,
+   "part_frac": 0.0492
+  },
+  {
+   "build": "B3",
+   "layer": 12,
+   "se_px": 30.1,
+   "se_on_part": 0.0,
+   "part_frac": 0.0492
+  },
+  {
+   "build": "B4",
+   "layer": 6,
+   "se_px": 38.6,
+   "se_on_part": 0.098,
+   "part_frac": 0.1402
+  }
+ ]
+}
