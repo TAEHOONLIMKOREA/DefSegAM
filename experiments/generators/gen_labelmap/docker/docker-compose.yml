@@ -1,0 +1,167 @@
+# DefSeg-AM 결함 맵 생성 모델 — 부품 배치 → 결함 맵 (experiments/generators/gen_labelmap/PLAN_LABELMAP.md)
+#
+# 학습 자료는 라벨 맵뿐이다 (사진 · 생성 데이터는 읽지 않는다) — 출처 셋을 한 풀에 섞어 학습한다:
+#   사람 GT (기존 GT + HBNU) + ORNL 빌드의 DSCNN 예측 가운데 Super-Elevation 이 나온 층 (2026-12-02 사용자 결정. 사람이 칠한 것이 아니다).
+#
+# 사용 예 (.env 또는 인라인 환경변수):
+#
+#   cd DefSeg_AM/experiments/generators/gen_labelmap/docker
+#   echo "UID_GID=$(id -u):$(id -g)" > .env        # 최초 1회
+#
+#   # 0) (규칙을 바꿨을 때만) DSCNN 예측에서 SE 가 나온 층을 다시 고른다 — 목록 experiments/generators/gen_labelmap/splits/dscnn_se_v1.json 은 저장소에 있다. CPU, 1분 반
+#   GEN_LABELMAP_PHASE=scan docker compose up --build
+#
+#   # 1) 라벨 풀 (세 출처의 라벨 맵을 512² 로 줄여 모은 것. CPU, 30초) — train 이 없으면 알아서 만든다
+#   GEN_LABELMAP_PHASE=pool docker compose up --build
+#
+#   # 2) 학습 (기본 GPU 2 · 3, 2대. 30,000 step)
+#   GEN_LABELMAP_PHASE=train docker compose up -d --build
+#   docker compose logs -f
+#   GEN_LABELMAP_PHASE=train GEN_LABELMAP_EXTRA=--resume docker compose up -d --build      # 끊긴 실행을 이어 돌린다
+#
+#   # 3) 표본 시트를 다시 (학습 뒤, GPU 1대)
+#   GEN_LABELMAP_PHASE=sample NVIDIA_VISIBLE_DEVICES=3 GEN_LABELMAP_EXTRA="--seed 7 --guidance 3" docker compose up --build
+#
+#   # 스모크 (1 GPU, 작은 모델, 128², 30 step)
+#   GEN_LABELMAP_PHASE=train NPROC=1 NVIDIA_VISIBLE_DEVICES=3 GEN_LABELMAP_EXTRA=--quick docker compose up --build
+#
+# GPU 선택 (default 2,3 — GPU 0 · 1 에는 서빙 컨테이너가 있다):
+#   NVIDIA_VISIBLE_DEVICES=3 NPROC=1 docker compose up -d --build
+#
+# 프로젝트 이름을 따로 준다 — 다른 폴더의 compose 와 한 프로젝트로 묶이지 않게.
+name: defseg-labelmap
+services:
+  defseg-am-labelmap:
+    build:
+      context: .              # 이 폴더 — Dockerfile 은 아무것도 COPY 하지 않는다 (venv · 데이터 · 소스는 전부 bind mount)
+      dockerfile: Dockerfile
+    image: defseg-am-labelmap:gpu
+    runtime: nvidia
+    user: "${UID_GID:-1000:1000}"
+    restart: "no"
+    # 프로젝트 전용 네트워크를 만들지 않고 docker 기본 bridge 를 쓴다 (다른 compose 와 같은 까닭 — 호스트의 주소 풀이 찼다).
+    network_mode: bridge
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-2,3}
+      - PYTHONPATH=/workspace
+      - HOME=/tmp
+      - OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
+      # 실행 제어
+      - GEN_LABELMAP_PHASE=${GEN_LABELMAP_PHASE:-}       # scan|pool|train|sample
+      - GEN_LABELMAP_EXTRA=${GEN_LABELMAP_EXTRA:-}
+      - NPROC=${NPROC:-2}
+    volumes:
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
+      # host venv (DefSeg_AM/venv) - read-only
+      - ../../../../venv:/workspace/DefSeg_AM/venv:ro
+      # repo 안의 Data/ORNL (기존 사람 GT 를 pbf-2026.11 로 옮긴 데이터셋) - read-only. rw 인 repo 마운트 위에 덮는다
+      - ../../../../Data/ORNL:/workspace/DefSeg_AM/Data/ORNL:ro
+      # repo 안의 Data/HBNU (HBNU 사람 GT) - read-only
+      - ../../../../Data/HBNU:/workspace/DefSeg_AM/Data/HBNU:ro
+      # 형제 프로젝트 3DP_VPPM 의 ORNL_Data (Co-Registered 원본 HDF5 — DSCNN 예측의 SE 층과 그 층의 CAD) - 언제나 read-only
+      - ../../../../../3DP_VPPM/ORNL_Data:/workspace/3DP_VPPM/ORNL_Data:ro
+      # DefSeg_AM 소스 + 산출물 - rw
+      - ../../../..:/workspace/DefSeg_AM:rw
+    shm_size: "8gb"
+    working_dir: /workspace
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        VENV_PY=/workspace/DefSeg_AM/venv/bin/python
+        if [ ! -x "$$VENV_PY" ]; then
+          echo "[labelmap] FATAL: $$VENV_PY 없음 — host venv 마운트 확인" >&2
+          exit 1
+        fi
+        OUT=/workspace/DefSeg_AM
+        if ! touch "$$OUT/.labelmap_write_test" 2>/dev/null; then
+          echo "[labelmap] FATAL: $$OUT 쓰기 실패 — UID/권한 확인 (docker/.env 의 UID_GID)" >&2; exit 1
+        fi
+        rm -f "$$OUT/.labelmap_write_test"
+
+        usage() {
+          echo "[labelmap] GEN_LABELMAP_PHASE 를 지정할 것:"
+          echo "       scan      ORNL 빌드의 DSCNN 예측에서 Super-Elevation 이 나온 층을 다시 고른다 (CPU, 1분 반 — 규칙을 바꿨을 때만. 목록은 저장소에 있다)"
+          echo "       pool      라벨 풀을 만든다 (사람 GT 둘 + DSCNN 예측의 SE 층 → 512². CPU, 30초). GEN_LABELMAP_EXTRA 예: --overwrite"
+          echo "       train     결함 맵 모델 학습 (GPU NPROC 대) — 세 출처를 한 풀에 섞는다. 라벨 풀이 없으면 먼저 만든다."
+          echo "                 GEN_LABELMAP_EXTRA 예: --quick, --resume, '--holdout none --run-name map_s512_all', '--sources legacy hbnu --run-name map_s512_gt' (사람 GT 만)"
+          echo "       sample    학습된 모델로 표본 시트 (GPU 1대). GEN_LABELMAP_EXTRA 예: '--seed 7 --guidance 3', '--ckpt /workspace/DefSeg_AM/checkpoints/gen_labelmap/map_s512/ema_step_010000.pt'"
+        }
+        if [ -z "$${GEN_LABELMAP_PHASE}" ]; then
+          usage >&2; exit 1
+        fi
+
+        $$VENV_PY -c "import torch,sys; print(f'[labelmap] python={sys.version.split()[0]} torch={torch.__version__} cuda={torch.cuda.is_available()} devs={torch.cuda.device_count()}')"
+        echo "[labelmap] phase=$${GEN_LABELMAP_PHASE} nproc=$${NPROC} extra='$${GEN_LABELMAP_EXTRA}'"
+
+        LEGACY=/workspace/DefSeg_AM/Data/ORNL/DSCNN_Dataset_pbf-2026.11
+        HBNU=/workspace/DefSeg_AM/Data/HBNU/HBNU_Dataset_pbf-2026.11
+        HDF5="/workspace/3DP_VPPM/ORNL_Data/Co-Registered In-Situ and Ex-Situ Dataset/[baseline] (Peregrine v2023-11)"
+        SE_LIST=$$OUT/experiments/generators/gen_labelmap/splits/dscnn_se_v1.json
+
+        # ── 사전조건 ──
+        need_gt() {
+          if [ ! -f "$$LEGACY/index.csv" ] || [ ! -f "$$LEGACY/classes.json" ]; then
+            echo "[labelmap] FATAL: $$LEGACY 없음 — 기존 사람 GT 를 pbf-2026.11 로 옮긴 데이터셋 (v6 의 convert phase 가 만든다)" >&2; exit 1
+          fi
+          if [ ! -f "$$HBNU/index.csv" ] || [ ! -f "$$HBNU/classes.json" ]; then
+            echo "[labelmap] FATAL: $$HBNU 없음 — HBNU 사람 GT. 호스트에서 python -m DefSeg_AM.experiments.segmentation.v9_staged.data.convert_diva 로 만든다" >&2; exit 1
+          fi
+        }
+        need_hdf5() {
+          n=$$(ls "$$HDF5"/*.hdf5 2>/dev/null | wc -l)
+          if [ "$$n" -lt 5 ]; then
+            echo "[labelmap] FATAL: $$HDF5 에 ORNL HDF5 가 $$n 개뿐이다 (5 개여야 한다) — DSCNN 예측의 SE 층을 여기서 읽는다" >&2; exit 1
+          fi
+        }
+        need_se_list() {
+          if [ ! -f "$$SE_LIST" ]; then
+            echo "[labelmap] FATAL: $$SE_LIST 없음 — GEN_LABELMAP_PHASE=scan 으로 만든다 (CPU, 1분 반)" >&2; exit 1
+          fi
+        }
+        need_ckpt() {
+          case " $${GEN_LABELMAP_EXTRA} " in *" --ckpt "*|*" --run-name "*) return 0 ;; esac
+          if [ ! -f "$$OUT/checkpoints/gen_labelmap/map_s512/last.pt" ]; then
+            echo "[labelmap] FATAL: $$OUT/checkpoints/gen_labelmap/map_s512/last.pt 없음 — GEN_LABELMAP_PHASE=train 을 먼저 실행" >&2; exit 1
+          fi
+        }
+
+        ddp() {
+          $$VENV_PY -u -m torch.distributed.run \
+            --nproc_per_node=$${NPROC} --standalone "$$@"
+        }
+
+        case "$${GEN_LABELMAP_PHASE}" in
+          scan)
+            need_hdf5
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_labelmap.data.dscnn_se $${GEN_LABELMAP_EXTRA}
+            ;;
+          pool)
+            need_gt; need_hdf5; need_se_list
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_labelmap.data.label_pool $${GEN_LABELMAP_EXTRA}
+            ;;
+          train)
+            need_gt; need_hdf5; need_se_list
+            # 라벨 풀 — 없거나 설정 · 데이터셋이 바뀌었으면 만든다 (있으면 건너뛴다)
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_labelmap.data.label_pool
+            if [ "$${NPROC}" = 1 ]; then
+              $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_labelmap.training.train_map $${GEN_LABELMAP_EXTRA}
+            else
+              ddp -m DefSeg_AM.experiments.generators.gen_labelmap.training.train_map $${GEN_LABELMAP_EXTRA}
+            fi
+            ;;
+          sample)
+            need_gt; need_se_list; need_ckpt
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_labelmap.sampling.sheet $${GEN_LABELMAP_EXTRA}
+            ;;
+          *)
+            echo "[labelmap] FATAL: unknown GEN_LABELMAP_PHASE=$${GEN_LABELMAP_PHASE}" >&2
+            usage >&2
+            exit 1
+            ;;
+        esac
+        echo "[labelmap] phase=$${GEN_LABELMAP_PHASE} done."
+    # GPU 는 `runtime: nvidia` + NVIDIA_VISIBLE_DEVICES 로만 고른다.
+    # `deploy.resources.reservations.devices (count: all)` 블록은 넣지 않는다 — 넣으면 NVIDIA_VISIBLE_DEVICES 가 먹지 않는다.
