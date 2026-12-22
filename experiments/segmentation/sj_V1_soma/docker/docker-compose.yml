@@ -1,0 +1,190 @@
+# DefSeg-AM sj_V1 — 기준선 (v6 · v7 의 학습) + 백본 SoMA (README.md). 학습은 sj_V1 의 스크립트, 채점은 sj_V1 의 껍데기 (v6 의 채점 함수).
+#
+# 사용 예:
+#
+#   cd DefSeg_AM/experiments/segmentation/sj_V1_soma/docker        # .env (UID_GID) 는 만들어 두었다
+#
+#   # 주 실험 — 기존 GT + HBNU 를 섞어 (v9 의 구성 J) fold 0, 백본에 SoMA. 사람 GT 만 학습한다 (생성 데이터 · DSCNN 예측 없음)
+#   SJ_V1_PHASE=cv SJ_V1_DATA=joint SJ_V1_FOLD=f0 docker compose up -d --build                         # fp32 — 약 5시간 반 (GPU 4대)
+#   (SJ_V1_PRECISION=bf16 을 주면 백본만 bf16 으로 약 2시간 — 2026-12-19 사용자가 fp32 로 정했다. AWD 도 쓰지 않는다 — 학습 스크립트의 기본)
+#   docker compose logs -f
+#
+#   # 기존 GT 만 (v6 의 inlayer 와 같은 fold) — 기준선은 v6 의 inlayer
+#   SJ_V1_PHASE=cv SJ_V1_DATA=legacy SJ_V1_FOLD=inlayer docker compose up -d --build
+#
+#   # 표만 다시 (GPU 불필요)
+#   SJ_V1_PHASE=compare docker compose up --build
+#
+#   # 스모크 (1 GPU, 224², 6 step) — 프로젝트 이름을 달리 준다
+#   SJ_V1_PHASE=cv SJ_V1_DATA=joint SJ_V1_FOLD=f0 NPROC=1 NVIDIA_VISIBLE_DEVICES=3 SJ_V1_VARIANT=smoke SJ_V1_EXTRA=--quick \
+#     docker compose -p defseg-sj-v1-smoke up --build --exit-code-from defseg-am-sj-v1
+#
+# 프로젝트 이름을 따로 준다 (다른 실험의 compose 와 섞이지 않게). `--remove-orphans` 는 붙이지 않는다.
+name: defseg-sj-v1
+services:
+  defseg-am-sj-v1:
+    build:
+      context: .              # 이 폴더 — Dockerfile 은 아무것도 COPY 하지 않는다 (venv · 데이터 · 소스는 전부 bind mount)
+      dockerfile: Dockerfile
+    image: defseg-am-sj-v1:gpu
+    runtime: nvidia
+    user: "${UID_GID:-1000:1000}"
+    restart: "no"
+    network_mode: bridge      # 프로젝트 전용 네트워크를 만들지 않는다 (v5 – v9 와 같은 까닭 — 호스트의 주소 풀이 찼다)
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-0,1,2,3}
+      - PYTHONPATH=/workspace
+      - HOME=/tmp
+      - MPLCONFIGDIR=/tmp/mplconfig
+      - HDF5_USE_FILE_LOCKING=FALSE
+      - OMP_NUM_THREADS=${OMP_NUM_THREADS:-8}
+      # 실행 제어
+      - SJ_V1_PHASE=${SJ_V1_PHASE:-}                 # cv | eval | compare
+      - SJ_V1_DATA=${SJ_V1_DATA:-joint}              # joint = 기존 GT + HBNU (v9 의 J, fold f0 … f4) | legacy = 기존 GT 만 (v6 의 fold 이름)
+      - SJ_V1_FOLD=${SJ_V1_FOLD:-}                   # 비우면 joint → f0, legacy → inlayer
+      - SJ_V1_SEEDS=${SJ_V1_SEEDS:-42}               # 여럿이면 공백으로: "42 43"
+      - SJ_V1_SOMA=${SJ_V1_SOMA:-1}                  # 1 = 백본에 SoMA | 0 = 얼린 백본 (기준선과 같은 학습 — 이미 있는 기준선을 다시 만들 때만)
+      - SJ_V1_PRECISION=${SJ_V1_PRECISION:-fp32}     # fp32 | bf16 (백본만 bfloat16 autocast)
+      - SJ_V1_VARIANT=${SJ_V1_VARIANT:-}             # run 이름의 꼬리표. 비우면 <J|L>-<soma|frozen>[-bf16]
+      - SJ_V1_FORCE=${SJ_V1_FORCE:-0}                # 1 = 이미 끝난 실행도 다시 돈다
+      - SJ_V1_EXTRA=${SJ_V1_EXTRA:-}                 # 학습 스크립트에 더 줄 인자 (예: --soma-rank 8, --quick)
+      - NPROC=${NPROC:-4}
+    volumes:
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
+      # host venv (DefSeg_AM/venv) - read-only
+      - ../../../../venv:/workspace/DefSeg_AM/venv:ro
+      # repo 안의 Data/ORNL (기존 사람 GT) · Data/HBNU (HBNU 사람 GT) - read-only. rw 인 repo 마운트 위에 덮는다
+      - ../../../../Data/ORNL:/workspace/DefSeg_AM/Data/ORNL:ro
+      - ../../../../Data/HBNU:/workspace/DefSeg_AM/Data/HBNU:ro
+      # DefSeg_AM 소스 + 산출물 - rw
+      - ../../../..:/workspace/DefSeg_AM:rw
+      # 호스트 torch hub cache (backbone weight) - rw. 컨테이너 안에서는 HOME=/tmp 이므로 /tmp/.cache/torch 에 마운트
+      - ${HOME}/.cache/torch:/tmp/.cache/torch:rw
+    shm_size: "8gb"
+    working_dir: /workspace
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        VENV_PY=/workspace/DefSeg_AM/venv/bin/python
+        if [ ! -x "$$VENV_PY" ]; then
+          echo "[sj] FATAL: $$VENV_PY 없음 — host venv 마운트 확인" >&2; exit 1
+        fi
+        OUT=/workspace/DefSeg_AM
+        if ! touch "$$OUT/.sj_v1_write_test" 2>/dev/null; then
+          echo "[sj] FATAL: $$OUT 쓰기 실패 — UID/권한 확인 (docker/.env 의 UID_GID)" >&2; exit 1
+        fi
+        rm -f "$$OUT/.sj_v1_write_test"
+
+        usage() {
+          echo "[sj] SJ_V1_PHASE 를 지정할 것:"
+          echo "       cv       fold 학습 → 본 적 없는 레이어 (v9 의 fold 0 의 HBNU 43 · 기존 GT 22) 채점 → 비교 표.  SJ_V1_SEEDS 를 차례로 돈다 (끝난 실행은 건너뛴다)"
+          echo "                SJ_V1_DATA=joint (기본, fold f0) | legacy (fold inlayer).  SJ_V1_PRECISION=fp32 (기본, 약 5시간 반) | bf16 (약 2시간)"
+          echo "       eval     채점 · 표만 다시 (GPU 1대, 2분)"
+          echo "       compare  표만 다시 (GPU 불필요) → experiments/segmentation/sj_V1_soma/figures/compare/"
+        }
+        if [ -z "$${SJ_V1_PHASE}" ]; then
+          usage >&2; exit 1
+        fi
+
+        BACKBONE=dinov2_vitb14_reg
+        DATA=$${SJ_V1_DATA}
+        case "$$DATA" in
+          joint)  FOLD=$${SJ_V1_FOLD:-f0};      DTAG=J ;;
+          legacy) FOLD=$${SJ_V1_FOLD:-inlayer}; DTAG=L ;;
+          *) echo "[sj] FATAL: SJ_V1_DATA 는 joint | legacy 다: $$DATA" >&2; exit 1 ;;
+        esac
+        case "$${SJ_V1_PRECISION}" in fp32|bf16) ;; *) echo "[sj] FATAL: SJ_V1_PRECISION 은 fp32 | bf16 다" >&2; exit 1 ;; esac
+        if [ "$${SJ_V1_SOMA}" = 1 ]; then
+          SOMA_ARGS="--backbone-precision $${SJ_V1_PRECISION}"
+          DEF_VARIANT="$$DTAG-soma"; [ "$${SJ_V1_PRECISION}" = bf16 ] && DEF_VARIANT="$$DEF_VARIANT-bf16"
+        else
+          SOMA_ARGS="--no-soma"; DEF_VARIANT="$$DTAG-frozen"
+        fi
+        VARIANT=$${SJ_V1_VARIANT:-$$DEF_VARIANT}
+
+        # ── --quick 처리 (v6 · v7 의 compose 와 같다) ──
+        QUICK=0
+        case " $${SJ_V1_EXTRA} " in *" --quick "*) QUICK=1 ;; esac
+        if [ "$$QUICK" = 1 ]; then
+          IMG=224; EVAL_SMOKE="--max-layers 2"
+        else
+          IMG=1036; EVAL_SMOKE=""
+        fi
+        run_name() { echo "vitb14_reg_dpt_dual_sz$${IMG}_10cls_sjV1-$${VARIANT}-s$$1"; }
+
+        $$VENV_PY -c "import torch,sys; print(f'[sj] python={sys.version.split()[0]} torch={torch.__version__} cuda={torch.cuda.is_available()} devs={torch.cuda.device_count()}')"
+        echo "[sj] phase=$${SJ_V1_PHASE} nproc=$${NPROC} data=$$DATA fold=$$FOLD variant=$$VARIANT soma=$${SJ_V1_SOMA} precision=$${SJ_V1_PRECISION} seeds='$${SJ_V1_SEEDS}' extra='$${SJ_V1_EXTRA}'"
+
+        need_gt() {
+          for d in Data/ORNL/DSCNN_Dataset_pbf-2026.11 Data/HBNU/HBNU_Dataset_pbf-2026.11; do
+            if [ ! -f "$$OUT/$$d/index.csv" ] || [ ! -f "$$OUT/$$d/classes.json" ]; then
+              echo "[sj] FATAL: $$OUT/$$d 없음 — 사람 GT 데이터셋 (채점은 두 데이터에서 다 한다)" >&2; exit 1
+            fi
+          done
+        }
+        prefetch_backbone() {     # DDP 의 rank 들이 한꺼번에 torch hub 를 건드리지 않게 먼저 한 번 읽는다
+          echo "[sj] prefetching backbone $$BACKBONE …"
+          $$VENV_PY -c "
+        from DefSeg_AM.common.models.model import DefSegModel
+        m = DefSegModel(backbone_name='$$BACKBONE', n_classes=10)
+        print('[sj] backbone prefetch OK')
+        "
+        }
+        ddp() {
+          $$VENV_PY -u -m torch.distributed.run --nproc_per_node=$${NPROC} --standalone "$$@"
+        }
+        run_train() {   # $$1 = seed
+          if [ "$${NPROC}" != 4 ] && [ "$$QUICK" = 0 ]; then
+            echo "[sj] 주의: NPROC=$${NPROC} — effective batch 가 4 × $${NPROC} 이다 (기준선은 16 = 4 GPU × 4). 기준선과 견줄 수 없다."
+          fi
+          ddp -m DefSeg_AM.experiments.segmentation.sj_V1_soma.training.train \
+            --backbone $$BACKBONE --batch-size 4 --num-workers 4 \
+            --data $$DATA --fold $$FOLD --seed $$1 --variant $$VARIANT $$SOMA_ARGS $${SJ_V1_EXTRA}
+        }
+        run_eval() {    # $$1 = seed
+          RUN=$$(run_name $$1)
+          if [ ! -f "$$OUT/checkpoints/$$RUN/cv/$$FOLD/last.pt" ]; then
+            echo "[sj] skip eval: $$RUN 의 $$FOLD ckpt 없음"; return 0
+          fi
+          echo "[sj] === 채점: $$RUN / $$FOLD → fold 0 의 HBNU · 기존 GT 검증 몫 (원본 해상도 + $${IMG}²) ==="
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.sj_V1_soma.inference.evaluate \
+            --run-name $$RUN --fold $$FOLD --img-size $$IMG $$EVAL_SMOKE
+        }
+        run_compare() {
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.sj_V1_soma.scripts.compare_runs --img-size $$IMG || echo "[sj] 주의: 비교 표를 만들지 못했다"
+        }
+
+        case "$${SJ_V1_PHASE}" in
+          cv)
+            need_gt; prefetch_backbone
+            for seed in $${SJ_V1_SEEDS}; do
+              RUN=$$(run_name $$seed)
+              if [ -f "$$OUT/checkpoints/$$RUN/cv/$$FOLD/last.pt" ] && [ "$${SJ_V1_FORCE}" != 1 ]; then
+                echo "[sj] === 건너뜀: $$RUN / $$FOLD — 이미 끝난 실행이다 (다시 돌리려면 SJ_V1_FORCE=1) ==="
+              else
+                echo "[sj] === 학습: $$RUN / $$FOLD ==="
+                run_train $$seed
+              fi
+              run_eval $$seed
+            done
+            run_compare
+            ;;
+          eval)
+            need_gt
+            for seed in $${SJ_V1_SEEDS}; do run_eval $$seed; done
+            run_compare
+            ;;
+          compare)
+            run_compare
+            ;;
+          *)
+            echo "[sj] FATAL: unknown SJ_V1_PHASE=$${SJ_V1_PHASE}" >&2
+            usage >&2
+            exit 1
+            ;;
+        esac
+        echo "[sj] phase=$${SJ_V1_PHASE} done."
+    # GPU 는 `runtime: nvidia` + NVIDIA_VISIBLE_DEVICES 로만 고른다 (v5 – v9 와 같다 — `deploy.resources` 블록을 넣으면 그 지정이 먹지 않는다).

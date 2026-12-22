@@ -1,0 +1,4 @@
+step,soma_wd,drift_mean_raw,drift_max_raw,drift_mean_ema,drift_max_ema,drift_argmax_raw
+100,3.772604e-02,0.003694,0.007027,0.002591,0.004876,blocks.6.mlp.fc2
+200,1.272741e-02,0.004680,0.008725,0.004321,0.008128,blocks.8.mlp.fc1
+300,1.370766e-06,0.004809,0.008939,0.004770,0.008881,blocks.8.mlp.fc1

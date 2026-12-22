@@ -1,0 +1,72 @@
+{
+ "run_name": "vitb14_reg_dpt_dual_sz1036_10cls_sjV1-J-soma-s42",
+ "fold": "f0",
+ "steps": 10000,
+ "variant": "J-soma",
+ "seed": 42,
+ "data": "joint",
+ "soma": {
+  "rank": 16,
+  "first_block": 3,
+  "targets": [
+   "qkv",
+   "proj",
+   "fc1",
+   "fc2"
+  ],
+  "bias": true,
+  "component": "minor",
+  "n_blocks": 12,
+  "precision": "fp32",
+  "params": {
+   "soma_AB": 1990656,
+   "soma_bias": 62208,
+   "soma_total": 2052864,
+   "decoder": 14558730,
+   "backbone_total": 154265856
+  },
+  "lr_mult": 0.5,
+  "lr": 0.0001415,
+  "weight_decay_start": 0.0001,
+  "weight_decay_end": 0.0001,
+  "weight_decay_schedule": "constant",
+  "grad_checkpoint": true
+ },
+ "soma_drift_final": {
+  "mean": 0.032994817916510835,
+  "max": 0.04795508831739426,
+  "argmax": "blocks.11.mlp.fc1"
+ },
+ "synth_set": null,
+ "wall_minutes": 340.6956236799558,
+ "train_it_per_s": 0.509546518380615,
+ "best_step": 8500,
+ "best_defect_miou_ema": 0.3792798228578594,
+ "final_val_ema": {
+  "acc": 0.9392072665697008,
+  "miou": 0.483691690998996,
+  "defect_miou": 0.37882226490444304,
+  "iou": [
+   0.9467887810623531,
+   0.8595500096920632,
+   0.3664832626474471,
+   0.770575442366232,
+   0.16804186374215307,
+   0.27865202545281836,
+   0.46072166121924646,
+   0.5733519176571499,
+   0.07218684966802101,
+   0.34056509648247607
+  ],
+  "defect_classes": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ]
+ }
+}

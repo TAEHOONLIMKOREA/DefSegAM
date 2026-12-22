@@ -1,0 +1,258 @@
+[
+ {
+  "data": "hbnu",
+  "key": "PR-2-1078/0000101",
+  "loss_fp32": 0.012646639719605446,
+  "loss_bf16": 0.012737683951854706,
+  "argmax_agree": 0.9992733001708984,
+  "logit_maxdiff": 1.1207709312438965,
+  "cos_soma": 0.9497246698279155,
+  "norm_ratio_soma": 1.2230795416553641,
+  "cos_decoder": 0.9568216405192037,
+  "norm_ratio_decoder": 1.1190529170936214,
+  "cos_fp32_twice": 0.999999997813483,
+  "cos_A": 0.9443125796800422,
+  "cos_B": 0.9437230629603086,
+  "cos_bias": 0.9561705428831152,
+  "worst_layers": [
+   [
+    "backbone.blocks.6.mlp.fc1.A",
+    0.9153688819738607
+   ],
+   [
+    "backbone.blocks.5.mlp.fc1.A",
+    0.9169479442508268
+   ],
+   [
+    "backbone.blocks.7.attn.qkv.A",
+    0.9176220539453097
+   ]
+  ],
+  "n_layers_cos_below_0.9": 0,
+  "n_soma_tensors": 108
+ },
+ {
+  "data": "hbnu",
+  "key": "PR-2-1293/0000569",
+  "loss_fp32": 0.02384827844798565,
+  "loss_bf16": 0.023719243705272675,
+  "argmax_agree": 0.9997605681419373,
+  "logit_maxdiff": 0.641477108001709,
+  "cos_soma": 0.9965310011707604,
+  "norm_ratio_soma": 0.9893611675214248,
+  "cos_decoder": 0.9971533157399357,
+  "norm_ratio_decoder": 0.9844914004425842,
+  "cos_fp32_twice": 0.9999999986531356,
+  "cos_A": 0.9966356750123134,
+  "cos_B": 0.9961111981782094,
+  "cos_bias": 0.996804206000547,
+  "worst_layers": [
+   [
+    "backbone.blocks.8.attn.qkv.A",
+    0.9911127225050845
+   ],
+   [
+    "backbone.blocks.5.mlp.fc1.A",
+    0.9922552861417921
+   ],
+   [
+    "backbone.blocks.3.mlp.fc1.A",
+    0.992390145570582
+   ]
+  ],
+  "n_layers_cos_below_0.9": 0,
+  "n_soma_tensors": 108
+ },
+ {
+  "data": "hbnu",
+  "key": "PR-2-1370/0000118",
+  "loss_fp32": 0.051248688250780106,
+  "loss_bf16": 0.05181080102920532,
+  "argmax_agree": 0.9983769655227661,
+  "logit_maxdiff": 1.7271780967712402,
+  "cos_soma": 0.9541014561262556,
+  "norm_ratio_soma": 1.0312805103040463,
+  "cos_decoder": 0.9449750091949181,
+  "norm_ratio_decoder": 1.0814680612351284,
+  "cos_fp32_twice": 0.9999999976136167,
+  "cos_A": 0.9567832281816728,
+  "cos_B": 0.9488203407457385,
+  "cos_bias": 0.9573187635932469,
+  "worst_layers": [
+   [
+    "backbone.blocks.8.attn.proj.A",
+    0.9269824217580522
+   ],
+   [
+    "backbone.blocks.7.attn.qkv.B",
+    0.9282029437723516
+   ],
+   [
+    "backbone.blocks.10.mlp.fc1.A",
+    0.932359279837122
+   ]
+  ],
+  "n_layers_cos_below_0.9": 0,
+  "n_soma_tensors": 108
+ },
+ {
+  "data": "hbnu",
+  "key": "PR-2-1372/0000125",
+  "loss_fp32": 0.08020029217004776,
+  "loss_bf16": 0.08086979389190674,
+  "argmax_agree": 0.9981375336647034,
+  "logit_maxdiff": 1.694917917251587,
+  "cos_soma": 0.9747948402003513,
+  "norm_ratio_soma": 0.9939417135262558,
+  "cos_decoder": 0.9718988231529121,
+  "norm_ratio_decoder": 1.0154335667689056,
+  "cos_fp32_twice": 0.9999999971682006,
+  "cos_A": 0.9657230869792283,
+  "cos_B": 0.9756217111326084,
+  "cos_bias": 0.9767651120626286,
+  "worst_layers": [
+   [
+    "backbone.blocks.5.mlp.fc2.A",
+    0.9303385475141259
+   ],
+   [
+    "backbone.blocks.6.mlp.fc2.A",
+    0.9480420854672298
+   ],
+   [
+    "backbone.blocks.7.mlp.fc2.A",
+    0.9515928787916567
+   ]
+  ],
+  "n_layers_cos_below_0.9": 0,
+  "n_soma_tensors": 108
+ },
+ {
+  "data": "legacy",
+  "key": "v2021_BJ/0000000",
+  "loss_fp32": 0.004387350752949715,
+  "loss_bf16": 0.004390864633023739,
+  "argmax_agree": 0.9999850988388062,
+  "logit_maxdiff": 0.43385744094848633,
+  "cos_soma": 0.9984420116512193,
+  "norm_ratio_soma": 0.9994801440266207,
+  "cos_decoder": 0.9987688984317737,
+  "norm_ratio_decoder": 0.9906476232711607,
+  "cos_fp32_twice": 0.9999999992797833,
+  "cos_A": 0.9983810295437964,
+  "cos_B": 0.9981412013673826,
+  "cos_bias": 0.9986586696623504,
+  "worst_layers": [
+   [
+    "backbone.blocks.3.mlp.fc1.A",
+    0.9956619686241637
+   ],
+   [
+    "backbone.blocks.7.attn.proj.A",
+    0.9959315688644225
+   ],
+   [
+    "backbone.blocks.8.mlp.fc1.A",
+    0.99654640179976
+   ]
+  ],
+  "n_layers_cos_below_0.9": 0,
+  "n_soma_tensors": 108
+ },
+ {
+  "data": "legacy",
+  "key": "v2021_LPBF/0000021",
+  "loss_fp32": 0.06237415969371796,
+  "loss_bf16": 0.06238127499818802,
+  "argmax_agree": 0.9988297820091248,
+  "logit_maxdiff": 0.48122501373291016,
+  "cos_soma": 0.9993116022736774,
+  "norm_ratio_soma": 0.9719718056873385,
+  "cos_decoder": 0.9996783485386803,
+  "norm_ratio_decoder": 0.9739029951364344,
+  "cos_fp32_twice": 0.9999999998726847,
+  "cos_A": 0.999206301538559,
+  "cos_B": 0.998909330112683,
+  "cos_bias": 0.999512458382286,
+  "worst_layers": [
+   [
+    "backbone.blocks.10.attn.qkv.A",
+    0.9970809825407004
+   ],
+   [
+    "backbone.blocks.6.mlp.fc1.A",
+    0.9975282450766874
+   ],
+   [
+    "backbone.blocks.6.attn.qkv.B",
+    0.9975530303171847
+   ]
+  ],
+  "n_layers_cos_below_0.9": 0,
+  "n_soma_tensors": 108
+ },
+ {
+  "data": "legacy",
+  "key": "v2022_GammaPrint/0000005",
+  "loss_fp32": 0.027926713228225708,
+  "loss_bf16": 0.027975907549262047,
+  "argmax_agree": 0.9995835423469543,
+  "logit_maxdiff": 0.9808979034423828,
+  "cos_soma": 0.9958878469594761,
+  "norm_ratio_soma": 1.0186534209152758,
+  "cos_decoder": 0.9960430892777804,
+  "norm_ratio_decoder": 1.0049147398023608,
+  "cos_fp32_twice": 0.9999999991715242,
+  "cos_A": 0.994649096718838,
+  "cos_B": 0.9957994364325221,
+  "cos_bias": 0.9963057490233697,
+  "worst_layers": [
+   [
+    "backbone.blocks.3.mlp.fc2.A",
+    0.9916224822164623
+   ],
+   [
+    "backbone.blocks.4.attn.proj.A",
+    0.992016033564633
+   ],
+   [
+    "backbone.blocks.3.mlp.fc1.A",
+    0.9924447195582621
+   ]
+  ],
+  "n_layers_cos_below_0.9": 0,
+  "n_soma_tensors": 108
+ },
+ {
+  "data": "legacy",
+  "key": "v2022_Maraging/0000000",
+  "loss_fp32": 0.02886323444545269,
+  "loss_bf16": 0.028851021081209183,
+  "argmax_agree": 0.9992266893386841,
+  "logit_maxdiff": 1.661844253540039,
+  "cos_soma": 0.9959212393502574,
+  "norm_ratio_soma": 1.0162001266116327,
+  "cos_decoder": 0.997501946066894,
+  "norm_ratio_decoder": 1.0469853462291612,
+  "cos_fp32_twice": 0.9999999981603185,
+  "cos_A": 0.9956785325449151,
+  "cos_B": 0.9963101626958045,
+  "cos_bias": 0.9956709512296456,
+  "worst_layers": [
+   [
+    "backbone.blocks.3.mlp.fc2.A",
+    0.9901703736666977
+   ],
+   [
+    "backbone.blocks.11.mlp.fc2.A",
+    0.9933647491137003
+   ],
+   [
+    "backbone.blocks.11.mlp.fc2.bias",
+    0.9941355095806234
+   ]
+  ],
+  "n_layers_cos_below_0.9": 0,
+  "n_soma_tensors": 108
+ }
+]
