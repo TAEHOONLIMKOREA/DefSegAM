@@ -1,0 +1,102 @@
+{
+ "created": "2026-11-19T03:37:59+09:00",
+ "identity": {
+  "generator": {
+   "run_name": "fill_w256",
+   "ckpt": "checkpoints/genaug/fill_w256/last.pt",
+   "step": 100000,
+   "sha256": "0eded02cff636a2ccbdafd648f7d2219443164794f8acb6e36e23c9e6b21638d",
+   "weights": "ema",
+   "train_builds": [
+    "B3",
+    "B4",
+    "B5"
+   ],
+   "normal_builds": [
+    "B3"
+   ]
+  },
+  "gt_holdout": "both",
+  "seed": 20261119,
+  "builds": [
+   "B3",
+   "B4",
+   "B5"
+  ],
+  "classes": [
+   "RS",
+   "RH",
+   "SE",
+   "DB"
+  ],
+  "rules": {
+   "classes": [
+    "RS",
+    "RH",
+    "SE",
+    "DB"
+   ],
+   "p_empty": 0.3333333333333333,
+   "p_class": 0.75,
+   "margin": 12,
+   "tries": 200,
+   "rs_lines": [
+    1,
+    5
+   ],
+   "rs_thickness": 2,
+   "rs_full_prob": 0.5,
+   "rs_partial_len": [
+    200,
+    420
+   ],
+   "rs_min_gap": 8,
+   "rs_min_px": 150,
+   "rh_groups": [
+    1,
+    4
+   ],
+   "rh_patch": 180,
+   "rh_min_px": 60,
+   "rh_on_powder": 0.95,
+   "se_count": [
+    10.0,
+    0.8,
+    36
+   ],
+   "se_in_part": 0.5,
+   "db_count": [
+    10.0,
+    0.9,
+    40
+   ],
+   "db_on_powder": 0.9,
+   "shape_max_side": 120,
+   "scale": [
+    0.8,
+    1.25
+   ]
+  },
+  "sampler": {
+   "steps": 50,
+   "spacing": "quad",
+   "guidance": 2.0,
+   "amp": true,
+   "win": 256,
+   "stride": 192,
+   "order": "spiral",
+   "window_positions": [
+    36,
+    213,
+    390,
+    567,
+    744
+   ],
+   "windows_per_layer": 25,
+   "frame_px": 52,
+   "batch": 8
+  },
+  "img_size": 1036,
+  "quick": false
+ }
+}
