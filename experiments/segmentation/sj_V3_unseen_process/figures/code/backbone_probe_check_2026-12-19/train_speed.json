@@ -1,0 +1,38 @@
+{
+ "batch": 4,
+ "img_size": 1036,
+ "steps": 12,
+ "cases": [
+  {
+   "name": "ViT-B/14 + register (지금의 백본)",
+   "backbone": "dinov2_vitb14_reg",
+   "intermediate_layers": [
+    2,
+    5,
+    8,
+    11
+   ],
+   "sec_per_step": 0.6577732960383097,
+   "steps_per_sec": 1.520280628634335,
+   "peak_gb": 15.174954414367676,
+   "trainable_params_m": 14.55873,
+   "backbone_params_m": 86.583552
+  },
+  {
+   "name": "ViT-L/14",
+   "backbone": "dinov2_vitl14",
+   "intermediate_layers": [
+    5,
+    11,
+    17,
+    23
+   ],
+   "sec_per_step": 1.4565586845080059,
+   "steps_per_sec": 0.68654974951303,
+   "peak_gb": 16.246997833251953,
+   "trainable_params_m": 15.345162,
+   "backbone_params_m": 304.36864
+  }
+ ],
+ "ratio_L_over_B": 2.214377952526631
+}

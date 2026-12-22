@@ -1,0 +1,176 @@
+{
+ "min_gt_px": 200,
+ "runs": [
+  {
+   "name": "기준선 J (얼린 백본 · 가중 CE)",
+   "condition": "정식 (GPU 4대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_v9-J-s42-J",
+   "hbnu": {
+    "defect_miou": 0.21755540015549452,
+    "merged_miou": 0.28706445436841593,
+    "any_iou": 0.5479142877283382,
+    "any_precision": 0.6955402527419245,
+    "any_recall": 0.7207873867107917
+   },
+   "legacy": {
+    "defect_miou": 0.47057633367959506,
+    "merged_miou": 0.48026129734390144,
+    "any_iou": 0.7323491894042875,
+    "any_precision": 0.7911695559425462,
+    "any_recall": 0.9078386895955481
+   }
+  },
+  {
+   "name": "SoMA + 가중 CE",
+   "condition": "정식 (GPU 4대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_sjV1-J-soma-s42",
+   "hbnu": {
+    "defect_miou": 0.2220520899031005,
+    "merged_miou": 0.2930414535172062,
+    "any_iou": 0.5348095057350873,
+    "any_precision": 0.7150557392459483,
+    "any_recall": 0.6796561279463336
+   },
+   "legacy": {
+    "defect_miou": 0.45817064713546357,
+    "merged_miou": 0.4662796340413636,
+    "any_iou": 0.742563509669756,
+    "any_precision": 0.810753846688404,
+    "any_recall": 0.8982577814714018
+   }
+  },
+  {
+   "name": "대조군 (얼린 백본 · 가중 CE) · seed 42",
+   "condition": "동시 (GPU 한 대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_sjV2-J-1gpu-frozen-w10-s42",
+   "hbnu": {
+    "defect_miou": 0.1792451774485112,
+    "merged_miou": 0.2701753102051538,
+    "any_iou": 0.4438295513722168,
+    "any_precision": 0.5171351782405013,
+    "any_recall": 0.7579278276762509
+   },
+   "legacy": {
+    "defect_miou": 0.4272253559793522,
+    "merged_miou": 0.4384127732485976,
+    "any_iou": 0.7026819710328732,
+    "any_precision": 0.7593110704363186,
+    "any_recall": 0.9040482855090199
+   }
+  },
+  {
+   "name": "대조군 (얼린 백본 · 가중 CE) · seed 43",
+   "condition": "동시 (GPU 한 대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_sjV2-J-1gpu-frozen-w10-s43",
+   "hbnu": {
+    "defect_miou": 0.20577027336042103,
+    "merged_miou": 0.2748870655463622,
+    "any_iou": 0.44966557375860905,
+    "any_precision": 0.5252493092016196,
+    "any_recall": 0.7575659280607167
+   },
+   "legacy": {
+    "defect_miou": 0.41695896906241614,
+    "merged_miou": 0.42301090091622334,
+    "any_iou": 0.6997037866913313,
+    "any_precision": 0.7513013454710268,
+    "any_recall": 0.9106204501959447
+   }
+  },
+  {
+   "name": "CE + Tversky · seed 42",
+   "condition": "동시 (GPU 한 대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_sjV2-J-1gpu-frozen-w10-tv0.7-s42",
+   "hbnu": {
+    "defect_miou": 0.17855557735034036,
+    "merged_miou": 0.2734619318738562,
+    "any_iou": 0.47708740712019704,
+    "any_precision": 0.5874405022649288,
+    "any_recall": 0.7174878035377373
+   },
+   "legacy": {
+    "defect_miou": 0.4016390322436254,
+    "merged_miou": 0.41188045341627916,
+    "any_iou": 0.721677119293577,
+    "any_precision": 0.7919414654890655,
+    "any_recall": 0.8905182311802753
+   }
+  },
+  {
+   "name": "CE + Tversky · seed 43",
+   "condition": "동시 (GPU 한 대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_sjV2-J-1gpu-frozen-w10-tv0.7-s43",
+   "hbnu": {
+    "defect_miou": 0.2056715801989819,
+    "merged_miou": 0.28075985468431525,
+    "any_iou": 0.4894405885548622,
+    "any_precision": 0.593829148087448,
+    "any_recall": 0.7357470066004383
+   },
+   "legacy": {
+    "defect_miou": 0.3752446075023518,
+    "merged_miou": 0.3819206696279144,
+    "any_iou": 0.719531589356987,
+    "any_precision": 0.7884306989583706,
+    "any_recall": 0.8917021061774847
+   }
+  },
+  {
+   "name": "CE + Lovász · seed 42",
+   "condition": "동시 (GPU 한 대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_sjV2-J-1gpu-frozen-w10-lov-s42",
+   "hbnu": {
+    "defect_miou": 0.20483276589032612,
+    "merged_miou": 0.28166936491343436,
+    "any_iou": 0.48585168668767104,
+    "any_precision": 0.5939699021697438,
+    "any_recall": 0.7274556256372995
+   },
+   "legacy": {
+    "defect_miou": 0.4243477234302749,
+    "merged_miou": 0.4361292807580796,
+    "any_iou": 0.7307801412974283,
+    "any_precision": 0.8032617642161969,
+    "any_recall": 0.890094326938493
+   }
+  },
+  {
+   "name": "SoMA + 가중 CE · seed 42",
+   "condition": "동시 (GPU 한 대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_sjV2-J-1gpu-soma-w10-s42",
+   "hbnu": {
+    "defect_miou": 0.1809252176781416,
+    "merged_miou": 0.2837349378834479,
+    "any_iou": 0.47849893891324696,
+    "any_precision": 0.5839789363107047,
+    "any_recall": 0.7259642684870281
+   },
+   "legacy": {
+    "defect_miou": 0.47503955184552793,
+    "merged_miou": 0.4613582160116665,
+    "any_iou": 0.7293759778372725,
+    "any_precision": 0.778844095318747,
+    "any_recall": 0.9198946556101482
+   }
+  },
+  {
+   "name": "SoMA + CE + Tversky · seed 42",
+   "condition": "동시 (GPU 한 대 × 4 장)",
+   "run": "vitb14_reg_dpt_dual_sz1036_10cls_sjV2-J-1gpu-soma-w10-tv0.7-s42",
+   "hbnu": {
+    "defect_miou": 0.15114519415136884,
+    "merged_miou": 0.2836357822218392,
+    "any_iou": 0.5255551444853842,
+    "any_precision": 0.6609335323220088,
+    "any_recall": 0.7195598537442173
+   },
+   "legacy": {
+    "defect_miou": 0.48777858018884435,
+    "merged_miou": 0.4890106677800471,
+    "any_iou": 0.7402911552752407,
+    "any_precision": 0.80746842739647,
+    "any_recall": 0.8989722795545733
+   }
+  }
+ ]
+}
