@@ -237,8 +237,8 @@ Copy-Paste 의 supplier 는 **학습 분할의 레이어만**이다 (검증용�
 
 ### 6.1 검증 fold 의 곡선과 요약
 
-fold 학습은 250 step 마다 떼어 둔 사람 GT 를 1036² 에서 채점해 `figures/<run>/v5/cv/<fold>/curve.csv` 에 남긴다 (학습용 가중치 · EMA 사본 각각의 정확도,
-mIoU, 결함 mIoU, 클래스별 IoU). `summarize_cv` 가 이것을 모아 `figures/<run>/v5/cv/` 에 `summary.md` (표), `curves.png` (fold 별 곡선),
+fold 학습은 250 step 마다 떼어 둔 사람 GT 를 1036² 에서 채점해 `experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/<fold>/curve.csv` 에 남긴다 (학습용 가중치 · EMA 사본 각각의 정확도,
+mIoU, 결함 mIoU, 클래스별 IoU). `summarize_cv` 가 이것을 모아 `experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/` 에 `summary.md` (표), `curves.png` (fold 별 곡선),
 `summary.json` (권장 길이) 을 쓴다.
 
 여기서 읽을 것:
@@ -265,8 +265,8 @@ TTA · 후처리 없이 낸 값이 기본이고, `eval` phase 에 `--tta --postp
 
 ### 6.4 ORNL Build 1 — 참고용. 어떤 결정에도 쓰지 않는다
 
-v1–v4 는 모두 Build 1 에서 DSCNN 예측과의 일치도를 냈다. 같은 표를 v5 로도 낸다 (`confusion` phase → `figures/<run>/v5/full/build1_vs_dscnn/`).
-클래스 공간이 같아 v4 의 라벨 캐시를 그대로 읽는다. v4 의 같은 표는 `figures/vitb14_reg_dpt_dual_sz1036_11cls_v4/v4/stage2/confusion/` 에 있다
+v1–v4 는 모두 Build 1 에서 DSCNN 예측과의 일치도를 냈다. 같은 표를 v5 로도 낸다 (`confusion` phase → `experiments/segmentation/v5_gtonly/figures/<run>/v5/full/build1_vs_dscnn/`).
+클래스 공간이 같아 v4 의 라벨 캐시를 그대로 읽는다. v4 의 같은 표는 `experiments/segmentation/v4_11cls/figures/vitb14_reg_dpt_dual_sz1036_11cls_v4/v4/stage2/confusion/` 에 있다
 (Powder 0.974, Printed 0.914, Spatter 0.327, Swelling 0.311, RS 0.125, IS 0.000).
 
 **이 수치가 v4 보다 낮게 나와도 그것만으로 나빠졌다고 볼 수 없다.** 정답이 아니라 DSCNN 의 예측과 비교하는 값이고, v4 는 그 예측을 흉내 내도록 학습했다.
@@ -320,7 +320,7 @@ DefSeg_AM/experiments/segmentation/v5_gtonly/
 - 의존은 `common` 뿐이다. v4 코드는 복사해서 고쳤다.
 - **캐시를 만들지 않는다.** `confusion` phase 만 기존 캐시를 읽는다 (이미지는 v1, 라벨은 v4).
 - **run-name**: `vitb14_reg_dpt_dual_sz1036_11cls_v5`.
-  ckpt 는 `checkpoints/<run>/full/{last, last_raw}.pt`, `checkpoints/<run>/cv/<fold>/{best, last}.pt`. 그림 · 표는 `figures/<run>/v5/…`.
+  ckpt 는 `checkpoints/<run>/full/{last, last_raw}.pt`, `checkpoints/<run>/cv/<fold>/{best, last}.pt`. 그림 · 표는 `experiments/segmentation/v5_gtonly/figures/<run>/v5/…`.
 - **ckpt 형식은 v4 와 같다** (`model_state` = trainable weight 만, `config.backbone` · `n_classes` · `img_size`). 추가로 `weights` (ema / raw), `step`,
   `config.world_size` · `total_steps` · `class_train_px` 등을 남긴다. v4 ckpt 에는 GPU 수가 없어 step 수를 되짚을 때 추정해야 했다.
 - **compose**: `DEFSEG_V5_PHASE = cv | summarize | eval | train | confusion | infer | all`, `DEFSEG_V5_FOLDS`, `DEFSEG_V5_EXTRA`.
@@ -388,5 +388,5 @@ DefSeg_AM/experiments/segmentation/v5_gtonly/
   실행 로그는 남아 있지 않아 GPU 수는 compose 기본값 (4) 으로 계산했다. 1 GPU 였다면 6,250 step 이고 남는 비율은 54% 다.
   두 ckpt 의 trainable weight 1,456만 개를 비교한 값은 ‖S2 − S1‖ / ‖S1‖ = 0.028, cosine 0.9996 이다.
   서빙 파일 `DefSegAM_API/assets/checkpoints/stage2_v4_11cls.pt` 는 `stage2_best.pt` 와 md5 가 같다.
-- **v4 의 Build 1 표** (§6.4): `figures/vitb14_reg_dpt_dual_sz1036_11cls_v4/v4/stage2/confusion/per_class_metrics.csv`.
+- **v4 의 Build 1 표** (§6.4): `experiments/segmentation/v4_11cls/figures/vitb14_reg_dpt_dual_sz1036_11cls_v4/v4/stage2/confusion/per_class_metrics.csv`.
 - **속도 · 메모리** (§5.7, §10, 부록 A): 2026-11-16 에 GPU 2 · 3 에서 `nvidia-smi` 를 2초 간격으로 기록.

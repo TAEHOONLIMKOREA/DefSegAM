@@ -14,7 +14,7 @@ v8 에서 달라지는 것은 모델에 들어가는 사진뿐이다 (보정 세
 
 산출물 (v7 과 같은 배치 — 폴더는 v6 의 함수가 만든다):
     checkpoints/<run>/cv/<fold>/{best.pt, last.pt}
-    figures/<run>/v6/cv/<fold>/{run.json, curve.csv, result.json, norm_set.json}
+    experiments/segmentation/v8_norm/figures/<run>/v6/cv/<fold>/{run.json, curve.csv, result.json, norm_set.json}
 
 사용 (CWD = DefSeg_AM 의 부모 폴더) — 풀런은 compose 로 돌린다 (docker/README.md):
     torchrun --nproc_per_node=4 -m DefSeg_AM.experiments.segmentation.v8_norm.training.train --norm-set b115 --variant B --fold inlayer

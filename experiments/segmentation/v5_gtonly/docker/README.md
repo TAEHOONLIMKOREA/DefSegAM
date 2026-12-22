@@ -27,7 +27,7 @@ cd DefSeg_AM/experiments/segmentation/v5_gtonly/docker
 # 1) 검증 fold 하나를 먼저 — 실제 길이로 끝까지 도는지, 곡선이 어떤 모양인지 본다 (4 GPU, 약 2시간)
 DEFSEG_V5_PHASE=cv DEFSEG_V5_FOLDS=loso_L21 docker compose up -d --build
 docker compose logs -f
-#    결과: figures/<run>/v5/cv/{summary.md, curves.png}
+#    결과: experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/{summary.md, curves.png}
 
 # 2) 나머지 fold (약 8시간) — 끝나면 summary.md 의 '권장 길이' 절이 채워진다
 DEFSEG_V5_PHASE=cv DEFSEG_V5_FOLDS="loso_MS loso_I2 loso_GP inlayer" docker compose up -d --build
@@ -139,7 +139,7 @@ DEFSEG_V5_PHASE=all NPROC=2 NVIDIA_VISIBLE_DEVICES=2,3 \
 checkpoints/vitb14_reg_dpt_dual_sz1036_11cls_v5/
 ├── full/{last.pt, last_raw.pt}            # 전수 학습: EMA 사본 (배포 후보) / 학습용 가중치
 └── cv/<fold>/{best.pt, last.pt}           # 검증 fold
-figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/
+experiments/segmentation/v5_gtonly/figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/
 ├── cv/{summary.md, summary.csv, summary.json, curves.png}
 ├── cv/<fold>/{run.json, curve.csv, result.json}
 ├── cv/<fold>/{eval_native_last, ref_v4}/{metrics.json, per_class_metrics.csv, confusion_*.{csv,npy,png}}

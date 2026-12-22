@@ -185,7 +185,7 @@ S2_CLASS_WEIGHT_CLIP = 10.0
 # ============================================================================
 OUTPUT_DIR = Path(__file__).resolve().parents[3]  # = DefSeg_AM/
 CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"        # 기존 디렉터리. run_name 으로 분리.
-FIGURE_DIR = OUTPUT_DIR / "figures"
+FIGURE_DIR = Path(__file__).resolve().parent / "figures"   # 이 실험의 폴더 안 (2026-12-11 — 전에는 루트의 figures/)
 CACHE_DIR = OUTPUT_DIR / "cache"
 
 # v2 의 label cache 만 별도 디렉터리 (image 는 v1 와 공유)

@@ -18,7 +18,7 @@
     python -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.compare_runs                 # 있는 fold 전부
     python -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.compare_runs --folds 0
 
-결과: figures/v9_compare/sz<img>/cv_compare.{md,json}
+결과: experiments/segmentation/v9_staged/figures/compare/sz<img>/cv_compare.{md,json}
 """
 from __future__ import annotations
 
@@ -205,7 +205,7 @@ def main():
           f"부작용 = Powder · Printed 의 IoU {DROP_NORMAL} 넘게 내림 · 잘못 짚은 비율 {100 * RISE_FA:.1f}%p 넘게 오름 · 결함 클래스 하나 {DROP_CLASS} 넘게 내림.",
           "떼어 둔 시험 몫이 없으므로, 세 구성 가운데 가장 높은 것을 고르면 그 점수는 조금 낙관적이다."]
 
-    out = Path(a.out_dir) if a.out_dir else v6cfg.FIGURE_DIR / "v9_compare" / f"sz{a.img}"
+    out = Path(a.out_dir) if a.out_dir else v6cfg.experiment_figure_dir("v9_staged") / "compare" / f"sz{a.img}"
     out.mkdir(parents=True, exist_ok=True)
     (out / "cv_compare.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "cv_compare.md").write_text("\n".join(L) + "\n", encoding="utf-8")

@@ -9,7 +9,7 @@
 **이 점수는 성능이 아니다.** 전부 학습한 모델은 이 레이어들을 학습에서 봤다 — 얼마나 맞히는지 (암기 정도) 를 보는 값이고,
 모델이 멀쩡히 학습됐는지, S3 뒤에 기존 GT 를 얼마나 잊었는지를 가늠하는 데 쓴다. 본 적 없는 레이어의 점수는 교차검증 실행에서 나온다 (PLAN_v9 §6).
 
-결과는 `figures/<run>/v6/full/fit-<data>_{native,resized}_last/` 에 쓴다 (v6 의 채점이 쓰는 형식 그대로).
+결과는 `experiments/segmentation/v9_staged/figures/<run>/v6/full/fit-<data>_{native,resized}_last/` 에 쓴다 (v6 의 채점이 쓰는 형식 그대로).
 
 사용 (CWD = DefSeg_AM 의 부모 폴더):
     python -m DefSeg_AM.experiments.segmentation.v9_staged.inference.evaluate --run-name <S3 의 run> --data hbnu

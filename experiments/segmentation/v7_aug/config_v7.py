@@ -39,7 +39,7 @@ def default_run_name(backbone: str = v6cfg.DINO_BACKBONE, img_size: int = v6cfg.
     """`<backbone>_dpt_dual_sz<img>_10cls_v7-<꼬리표>-s<seed>` (예: vitb14_reg_dpt_dual_sz1036_10cls_v7-W-s42).
 
     ckpt 와 그림 폴더는 v6 의 함수 (`run_ckpt_dir` · `run_fig_dir`) 로 만든다 — v6 의 채점 · 요약 스크립트가 `--run-name` 만으로 찾게.
-    그래서 그림은 `figures/<run>/v6/…` 에 쌓인다 (v6 코드가 그 이름을 쓴다).
+    그래서 그림은 `experiments/segmentation/v7_aug/figures/<run>/v6/…` 에 쌓인다 (v6 코드가 그 이름을 쓴다).
     """
     base = v6cfg.default_run_name(backbone, img_size)
     if not base.endswith("_v6"):

@@ -37,9 +37,10 @@ DEFAULT_SET_NAME = {MODE_RAW: "raw", MODE_B: "b115", MODE_BL: "bl115"}      # �
 
 # ── 자리 ──
 NORM_SETS_DIR = v6cfg.OUTPUT_DIR / "cache" / "v8_norm"          # 보정 세트 (보정한 사진 + 원본과 같은 라벨)
-NORM_FIG_DIR = v6cfg.FIGURE_DIR / "v8_norm"                     # 보정 세트의 점검 표 · 시트
-CHECK_FIG_DIR = v6cfg.FIGURE_DIR / "v8_check"                   # 0단계 (학습 없는 민감도 점검)
-COMPARE_FIG_DIR = v6cfg.FIGURE_DIR / "v8_compare"               # 기준선과 v8 실행의 비교 표
+FIG_DIR = v6cfg.experiment_figure_dir("v8_norm")                # 이 실험의 그림 폴더 — experiments/segmentation/v8_norm/figures (run 의 폴더도 여기에 놓인다)
+NORM_FIG_DIR = FIG_DIR / "norm_sets"                            # 보정 세트의 점검 표 · 시트 (옛 figures/v8_norm)
+CHECK_FIG_DIR = FIG_DIR / "check"                               # 0단계 (학습 없는 민감도 점검. 옛 figures/v8_check)
+COMPARE_FIG_DIR = FIG_DIR / "compare"                           # 기준선과 v8 실행의 비교 표 (옛 figures/v8_compare)
 NORM_JSON = "norm.json"                                         # 보정 세트 안의 기록 (소스마다의 값 · 지도 · 안전 장치)
 RUN_NORM_JSON = "norm_set.json"                                 # 실행의 그림 폴더에 남기는 기록 (어느 보정 세트로 학습했는가)
 
@@ -63,7 +64,7 @@ def default_run_name(backbone: str = v6cfg.DINO_BACKBONE, img_size: int = v6cfg.
     """`<backbone>_dpt_dual_sz<img>_10cls_v8-<꼬리표>-s<seed>` (예: vitb14_reg_dpt_dual_sz1036_10cls_v8-B-s42).
 
     ckpt 와 그림 폴더는 v6 의 함수 (`run_ckpt_dir` · `run_fig_dir`) 로 만든다 — v6 의 채점 · 요약이 `--run-name` 만으로 찾게.
-    그래서 그림은 `figures/<run>/v6/…` 에 쌓인다 (v7 과 같다).
+    그래서 그림은 `experiments/segmentation/v8_norm/figures/<run>/v6/…` 에 쌓인다 (v7 과 같다).
     """
     base = v6cfg.default_run_name(backbone, img_size)
     if not base.endswith("_v6"):

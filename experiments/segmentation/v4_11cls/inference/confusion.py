@@ -7,7 +7,7 @@ v4 는 cross-validation 이 없고 stage 2 도 단일 ckpt 라 fold/cv 옵션 �
   - --stage 1  : stage1_best.pt
   - --stage 2  : stage2_best.pt   (default)
 
-출력 (기본 figures/<run>/v4/<tag>/confusion/):
+출력 (기본 experiments/segmentation/v4_11cls/figures/<run>/v4/<tag>/confusion/):
     confusion_counts.npy
     confusion_matrix.csv
     per_class_metrics.csv

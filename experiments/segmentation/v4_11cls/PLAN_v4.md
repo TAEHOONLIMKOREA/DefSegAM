@@ -428,7 +428,7 @@ DefSeg_AM/experiments/segmentation/v4_11cls/
 - **image cache 는 v1 재사용**: `cache/resized_sz1036/<build>/visible_{0,1}.npy`
 - **ckpt**: `DefSeg_AM/checkpoints/vitb14_reg_dpt_dual_sz1036_11cls_v4/{stage1_best, stage2_best}.pt`
   ※ backbone prefix `vitb14_reg_` + 클래스 수 `11cls` + `_v4`
-- **figure**: `DefSeg_AM/figures/vitb14_reg_dpt_dual_sz1036_11cls_v4/v4/...`
+- **figure**: `DefSeg_AM/experiments/segmentation/v4_11cls/figures/vitb14_reg_dpt_dual_sz1036_11cls_v4/v4/...`
 
 ---
 

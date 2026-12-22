@@ -11,7 +11,7 @@ PLAN_v5 §5 참조.
 산출물:
     checkpoints/<run>/full/{last.pt, last_raw.pt}                 전수 학습
     checkpoints/<run>/cv/<fold>/{best.pt, last.pt}                검증 fold
-    figures/<run>/v5/<full | cv/<fold>>/{run.json, curve.csv, result.json}
+    experiments/segmentation/v5_gtonly/figures/<run>/v5/<full | cv/<fold>>/{run.json, curve.csv, result.json}
 
 사용 (CWD = DefSeg_AM 의 부모 폴더):
     torchrun --nproc_per_node=4 -m DefSeg_AM.experiments.segmentation.v5_gtonly.training.train                    # 전수 학습

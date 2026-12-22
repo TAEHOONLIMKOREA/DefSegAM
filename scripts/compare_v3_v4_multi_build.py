@@ -209,7 +209,7 @@ def main():
         models[name] = {"model": mdl, "n_cls": n_cls, "img_size": img_size, "mapping": mappings[name]}
         print(f"  loaded {name}: n_cls={n_cls} img_size={img_size}")
 
-    out_root = REPO / "DefSeg_AM" / "figures" / "compare_v3_v4_multi_build"
+    out_root = REPO / "DefSeg_AM" / "experiments" / "segmentation" / "figures" / "compare_v3_v4_multi_build"
     out_root.mkdir(parents=True, exist_ok=True)
 
     HDF5_DIR = ORNL_HDF5_DIR   # 형제 프로젝트 3DP_VPPM 의 ORNL_Data 아래 (common/config.py)

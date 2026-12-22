@@ -14,6 +14,10 @@
 #   DEFSEG_V7_PHASE=cv DEFSEG_V7_VARIANT=W DEFSEG_V7_SYNTH_SET=w600_v1 DEFSEG_V7_RUNS="42:inlayer 42:loso_L21" docker compose up -d --build
 #   # 목록 대신 seed 만 줘도 된다: DEFSEG_V7_SEEDS="42 43"  (fold 의 기본값이 판정 fold 둘 — inlayer loso_L21 — 이다)
 #
+#   # Data/Generated 의 생성 데이터셋을 그대로 섞는 빠른 확인 (2026-12-15) — 세트는 repo 안의 경로로 준다. --allow-leak = 검증이 새는 것을 알고 돌린다
+#   DEFSEG_V7_PHASE=cv DEFSEG_V7_VARIANT=gen500leak DEFSEG_V7_SYNTH_SET=Data/Generated/Generated_Dataset_slicing500_no_spatter_pbf-2026.11 \
+#     DEFSEG_V7_RUNS="42:inlayer" DEFSEG_V7_EXTRA=--allow-leak docker compose up -d --build
+#
 #   # 실행들을 한 표로 모으고 판정 (GPU 불필요)
 #   DEFSEG_V7_PHASE=compare docker compose up --build
 #
@@ -47,7 +51,7 @@ services:
       - DEFSEG_V7_SEEDS=${DEFSEG_V7_SEEDS:-42}           # 여럿이면 공백으로 띄운다: "42 43 44"
       - DEFSEG_V7_RUNS=${DEFSEG_V7_RUNS:-}               # (선택) "seed:fold" 의 목록. 주면 SEEDS × FOLDS 대신 이 목록대로 돈다: "42:inlayer 42:loso_L21"
       - DEFSEG_V7_VARIANT=${DEFSEG_V7_VARIANT:-N}        # run 이름에 붙는 꼬리표. N = 합성 없음 (기준선)
-      - DEFSEG_V7_SYNTH_SET=${DEFSEG_V7_SYNTH_SET:-}     # 합성 세트의 이름 (cache/genaug/sets/ 아래). 비우면 합성 없음
+      - DEFSEG_V7_SYNTH_SET=${DEFSEG_V7_SYNTH_SET:-}     # 합성 세트의 이름 (cache/genaug/sets/ 아래) 또는 repo 안의 폴더 경로 (Data/Generated/…). 비우면 합성 없음
       - DEFSEG_V7_SYNTH_SHARE=${DEFSEG_V7_SYNTH_SHARE:-0.3}
       - DEFSEG_V7_FORCE=${DEFSEG_V7_FORCE:-0}            # 1 = 이미 끝난 실행도 다시 돈다
       - DEFSEG_V7_EXTRA=${DEFSEG_V7_EXTRA:-}
@@ -95,7 +99,7 @@ services:
           echo "       train      전수 학습 (사람 GT 125 레이어 + 합성 세트) → checkpoints/<run>/full/last.pt"
           echo "       eval       채점만 다시 (예: DEFSEG_V7_EXTRA='--which best', '--save-figs 22') → 요약"
           echo "       summarize  요약만 다시 (GPU 불필요)"
-          echo "       compare    실행 여럿 (꼬리표 · seed) 을 fold 마다 한 표로 모으고 판정 (GPU 불필요) → figures/v7_compare/"
+          echo "       compare    실행 여럿 (꼬리표 · seed) 을 fold 마다 한 표로 모으고 판정 (GPU 불필요) → experiments/segmentation/v7_aug/figures/compare/"
           echo "       ornl_compare  ORNL 무작위 레이어에서 DSCNN · v4 · v5 · v6 · v7 예측을 나란히 (GPU 1대, 참고용). 예: DEFSEG_V7_VARIANT=W DEFSEG_V7_EXTRA='--fold inlayer --n-per-build 4'"
         }
         if [ -z "$${DEFSEG_V7_PHASE}" ]; then
@@ -148,10 +152,12 @@ services:
             if [ "$$VARIANT" = "N" ]; then
               echo "[v7] FATAL: 꼬리표 N 은 합성 없는 기준선이다 — 합성 세트를 넣는 실행에는 다른 꼬리표를 준다 (예: DEFSEG_V7_VARIANT=W)" >&2; exit 1
             fi
-            if [ ! -f "$$SETS/$$SET/index.csv" ] || [ ! -f "$$SETS/$$SET/classes.json" ]; then
-              echo "[v7] FATAL: 합성 세트 $$SETS/$$SET 없음 — genaug 가 만든다 (PLAN_v7 §2)" >&2; exit 1
+            SET_DIR="$$SETS/$$SET"
+            case "$$SET" in */*) SET_DIR="$$OUT/$$SET" ;; esac      # '/' 가 있으면 repo 안의 폴더 경로
+            if [ ! -f "$$SET_DIR/index.csv" ] || [ ! -f "$$SET_DIR/classes.json" ]; then
+              echo "[v7] FATAL: 합성 세트 $$SET_DIR 없음 — genaug 가 만든다 (PLAN_v7 §2)" >&2; exit 1
             fi
-            SYNTH_ARGS="--synth-set $$SET --synth-share $${DEFSEG_V7_SYNTH_SHARE}"
+            SYNTH_ARGS="--synth-set $$SET_DIR --synth-share $${DEFSEG_V7_SYNTH_SHARE}"
           elif [ "$$VARIANT" != "N" ]; then
             echo "[v7] 주의: 꼬리표가 $$VARIANT 인데 합성 세트가 없다 — DEFSEG_V7_EXTRA 로 다른 것을 바꾼 실행이 아니면 기준선과 같은 학습이다"
           fi
@@ -192,7 +198,7 @@ services:
         }
         run_summarize() {   # $$1 = seed.  요약도 v6 의 스크립트 그대로다 (run 하나의 fold 들)
           RUN=$$(run_name $$1)
-          if ls $$OUT/figures/$$RUN/v6/cv/*/curve.csv >/dev/null 2>&1; then
+          if ls $$OUT/experiments/segmentation/v7_aug/figures/$$RUN/v6/cv/*/curve.csv >/dev/null 2>&1; then
             $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v6_diva.scripts.summarize_cv --run-name $$RUN --img-size $$IMG || echo "[v7] 주의: $$RUN 의 요약이 실패했다 (채점 결과는 그대로 있다)"
           fi
         }

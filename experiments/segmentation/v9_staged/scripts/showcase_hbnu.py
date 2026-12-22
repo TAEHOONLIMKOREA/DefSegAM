@@ -16,7 +16,7 @@
 
 **주의 — S3 은 HBNU 199 레이어를 전부 학습했다.** 이 그림은 떼어 둔 레이어의 성능이 아니라 "배운 라벨을 어떻게 내는가" 다.
 
-출력 (figures/<run>/v6/full/hbnu_showcase_<which>/):
+출력 (experiments/segmentation/v9_staged/figures/<run>/v6/full/hbnu_showcase_<which>/):
     overview.png                 10 줄 한 장
     pages/<번호>_<약칭>.png       클래스마다 한 장 (크게)
     selection.md · selection.json    고른 레이어 · 레이어별 IoU · 규칙

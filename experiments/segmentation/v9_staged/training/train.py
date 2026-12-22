@@ -34,7 +34,7 @@
 
 산출물 (v6 · v7 과 같은 배치):
     checkpoints/<run>/<full | cv/f<k>>/{last.pt, last_raw.pt, (fold 실행은 best.pt 도)}
-    figures/<run>/v6/<full | cv/f<k>>/{run.json, curve.csv, result.json, stage.json}
+    experiments/segmentation/v9_staged/figures/<run>/v6/<full | cv/f<k>>/{run.json, curve.csv, result.json, stage.json}
 
 사용 (CWD = DefSeg_AM 의 부모 폴더) — 풀런은 compose 로 돌린다 (docker/README.md):
     torchrun --nproc_per_node=4 -m DefSeg_AM.experiments.segmentation.v9_staged.training.train --stage S3                              # 전부 학습
@@ -130,9 +130,9 @@ def reuse_as_stage(src: Path, stage: str, fold: int | None, run_name: str, varia
     src_val = None
     if fold is not None:                             # 그 모델이 뗀 검증 레이어가 이 fold 의 것과 같아야 한다
         want = sorted(json.loads(cfg.cv_list_file(cfg.STAGE_DATA[stage], fold).read_text(encoding="utf-8"))["val"])
-        parts = src.resolve().parts                  # …/checkpoints/<run>/cv/<fold>/last.pt → figures/<run>/v6/cv/<fold>/run.json
+        parts = src.resolve().parts                  # …/checkpoints/<run>/cv/<fold>/last.pt → <그 run 의 실험>/figures/<run>/v6/cv/<fold>/run.json
         i = len(parts) - 1 - parts[::-1].index("checkpoints")
-        run_json = Path(*parts[:i]) / "figures" / parts[i + 1] / "v6" / Path(*parts[i + 2:-1]) / "run.json"
+        run_json = v6cfg.run_figure_dir(parts[i + 1]) / "v6" / Path(*parts[i + 2:-1]) / "run.json"
         if not run_json.is_file():
             raise SystemExit(f"FATAL: {src} 의 실행 기록 {run_json} 없음 — 그 모델이 어느 레이어를 뗐는지 확인할 수 없다")
         src_val = sorted(json.loads(run_json.read_text(encoding="utf-8"))["val_samples"])

@@ -244,7 +244,7 @@ def main():
     bottom = 0.05 if args.font_scale < 1.4 else 0.062
     fig.tight_layout(rect=[0, bottom, 1, 0.98 if not args.no_suptitle else 1.0])
 
-    out_dir = REPO / "DefSeg_AM/figures/dscnn_vs_defsegam"
+    out_dir = REPO / "DefSeg_AM/experiments/segmentation/figures/dscnn_vs_defsegam"
     out_dir.mkdir(parents=True, exist_ok=True)
     default_name = f"dscnn_vs_defsegam_v4_{'_'.join(builds_used)}.png"
     out_name = args.out_name or default_name

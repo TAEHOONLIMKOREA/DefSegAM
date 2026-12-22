@@ -9,7 +9,7 @@
   - 그림은 모두 1036² 로 맞춘다 (소스마다 원본 크기가 다르다). DSCNN 의 예측은 원본 해상도에서 낸 것을 NEAREST 로 옮긴다.
   - 점수는 두 해상도로 낸다: 원본 해상도 (주 지표 — DefSeg-AM 은 logits 를 원본 크기로 올려 argmax, DSCNN 은 원래 원본 해상도) 와 1036².
 
-출력 (figures/<dscnn run>/cv/<fold>/gt_val<N>_<which>/):
+출력 (experiments/segmentation/dscnn/figures/<dscnn run>/cv/<fold>/gt_val<N>_<which>/):
     pages/page_XX.png            비교 그림 — 한 줄이 한 레이어
     summary.md · summary.json    모델마다 클래스별 IoU (두 해상도), 놓침 · 잘못 짚음, 레이어별 found
 

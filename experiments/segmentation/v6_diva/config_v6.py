@@ -335,7 +335,16 @@ CONFUSION_PAIRS = (("IS-PS", 2, 3), ("RS-RH", 4, 5), ("SE-DB", 6, 9), ("SP-OM", 
 # ============================================================================
 OUTPUT_DIR = Path(__file__).resolve().parents[3]
 CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
-FIGURE_DIR = OUTPUT_DIR / "figures"
+# 그림 · 결과 표는 실험의 폴더 안에 쌓인다 (2026-12-11 — 전에는 루트의 figures/). FIGURE_DIR 은 v6 자신의 것이고,
+# v6 의 코드를 --run-name 으로 부르는 v7 · v8 · v9 의 run 은 run 이름이 가리키는 실험의 폴더로 간다 (run_figure_dir).
+from ....common.config import (  # noqa: E402,F401  (re-export)
+    GENERATORS_FIGURE_DIR,
+    SEGMENTATION_FIGURE_DIR,
+    experiment_figure_dir,
+    run_figure_dir,
+)
+
+FIGURE_DIR = experiment_figure_dir("v6_diva")
 
 
 def default_run_name(backbone: str = DINO_BACKBONE, img_size: int = IMG_SIZE) -> str:
@@ -354,7 +363,12 @@ def run_ckpt_dir(run_name: str, fold: str | None = None) -> Path:
 
 
 def run_fig_dir(run_name: str, fold: str | None = None) -> Path:
-    return FIGURE_DIR / run_name / "v6" / run_tag(fold)
+    """run 의 그림 폴더 — <그 run 을 만든 실험>/figures/<run>/v6/<full | cv/<fold>>.
+
+    v6 의 run (`…_10cls_v6`) 은 experiments/segmentation/v6_diva/figures/ 아래다. v6 의 코드를 --run-name 으로 부르는
+    v7 · v8 · v9 의 run 은 run 이름의 `_v7` · `_v8` · `_v9` 를 보고 그 실험의 폴더로 간다 (common.config.run_figure_dir).
+    """
+    return run_figure_dir(run_name) / "v6" / run_tag(fold)
 
 
 # ============================================================================

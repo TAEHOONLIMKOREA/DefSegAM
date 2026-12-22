@@ -1,10 +1,10 @@
 """v7 — 실행 여럿 (꼬리표 · seed) 을 fold 마다 한 표로 모으고 PLAN_v7 §4.3 의 판정을 낸다. GPU 를 쓰지 않는다.
 
-읽는 것: figures/<run>/v6/cv/<fold>/eval_<해상도>_<which>/metrics.json   — v6 의 evaluate 가 쓴 것 그대로
+읽는 것: experiments/segmentation/v7_aug/figures/<run>/v6/cv/<fold>/eval_<해상도>_<which>/metrics.json   — v6 의 evaluate 가 쓴 것 그대로
          run = <backbone>_dpt_dual_sz<img>_10cls_v7-<꼬리표>-s<seed>
          `inlayer` 의 기준선 (꼬리표 N) seed 42 가 없으면 v6 의 P0 (…_10cls_v6) 를 그 자리에 놓는다 — v7 의 학습 스크립트가
          합성 없이 v6 와 같은 loss 를 낸다는 것을 스모크로 확인했기 때문이다 (PLAN_v7 §5.3). `--no-v6-p0` 로 끈다.
-쓰는 것: figures/v7_compare/sz<img>/{<fold>.md, summary.json}
+쓰는 것: experiments/segmentation/v7_aug/figures/compare/sz<img>/{<fold>.md, summary.json}
 
 판정 (PLAN_v7 §4.3 — 문턱은 제안값):
   T = 대상 클래스 (RS · RH · SE · DB 가운데 그 fold 에서 채점되는 것) 의 IoU 평균, 원본 해상도, last.pt
@@ -57,7 +57,7 @@ def collect(fold: str, img_size: int, resolution: str, which: str, use_v6_p0: bo
     """그 fold 의 실행 목록 — [{variant, seed, run, ...metrics}]."""
     tag = f"eval_{resolution}_{which}"
     runs = []
-    for d in sorted(v6cfg.FIGURE_DIR.glob(f"*_dpt_dual_sz{img_size}_10cls_v7-*-s*")):
+    for d in sorted(v6cfg.experiment_figure_dir("v7_aug").glob(f"*_dpt_dual_sz{img_size}_10cls_v7-*-s*")):
         mt = RUN_RE.search(d.name)
         if not mt:
             continue
@@ -67,7 +67,7 @@ def collect(fold: str, img_size: int, resolution: str, which: str, use_v6_p0: bo
     have_n42 = any(r["variant"] == cfg.DEFAULT_VARIANT and r["seed"] == v6cfg.RANDOM_SEED for r in runs)
     if use_v6_p0 and not have_n42:
         v6_run = v6cfg.default_run_name(v6cfg.DINO_BACKBONE, img_size)
-        m = _load(v6cfg.FIGURE_DIR / v6_run / "v6" / "cv" / fold / tag / "metrics.json")
+        m = _load(v6cfg.run_fig_dir(v6_run, fold) / tag / "metrics.json")
         if m is not None:
             runs.append(dict(m, variant=cfg.DEFAULT_VARIANT, seed=v6cfg.RANDOM_SEED, run=v6_run + "  (v6 의 실행)"))
     return sorted(runs, key=lambda r: (r["variant"] != cfg.DEFAULT_VARIANT, r["variant"], r["seed"]))
@@ -180,7 +180,7 @@ def main():
     ap.add_argument("--no-v6-p0", action="store_true", help="inlayer 의 N · seed 42 자리에 v6 의 P0 를 놓지 않는다")
     args = ap.parse_args()
 
-    out_dir = v6cfg.FIGURE_DIR / "v7_compare" / f"sz{args.img_size}"
+    out_dir = v6cfg.experiment_figure_dir("v7_aug") / "compare" / f"sz{args.img_size}"
     out_dir.mkdir(parents=True, exist_ok=True)
     summary = {}
     for fold in args.folds:

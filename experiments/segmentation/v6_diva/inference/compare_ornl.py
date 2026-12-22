@@ -17,7 +17,7 @@ TTA · 후처리는 어느 모델에도 걸지 않는다 (--tta 를 주면 세 �
 CAD 파트 마스크와의 비교: 사람 GT 가 없는 빌드에서 모델 예측이 아닌 기준은 이것뿐이다. "파트 쪽 클래스" (Printed · SE · OM, 옛 모델의
 대응 없음 = Under Melting · Misprint 포함) 로 낸 화소와 CAD 파트 화소가 얼마나 겹치는지를 모델마다 낸다.
 
-출력 (figures/<run>/v6/<full | cv/<fold>>/ornl_random<N>_<which>[_tta]/):
+출력 (experiments/segmentation/v6_diva/figures/<run>/v6/<full | cv/<fold>>/ornl_random<N>_<which>[_tta]/):
     layers.json                     뽑은 레이어 (seed · 규칙 · 빌드별 목록)
     overview.png                    빌드마다 한 레이어 — 뽑힌 레이어 가운데 v6 의 결함 화소 비율이 중앙값인 것 (먼저 볼 한 장)
     pages/page_XX_<build>.png       비교 그림 — 뽑힌 레이어 전부, 한 장에 5 레이어 × 6 열. 사진 타일은 원본의 3×3 평균,

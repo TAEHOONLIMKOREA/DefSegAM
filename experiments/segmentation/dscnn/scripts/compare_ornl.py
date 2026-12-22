@@ -15,7 +15,7 @@ DSCNN 재구현의 입력 (ORNL 빌드는 학습에 없던 소스다):
   - 원본 밝기, 원본 해상도 (1842²) 를 타일로 잘라 넣는다. 타일 한 변 = `config_dscnn.TILE_SIZE_ORNL` (178 — 같은 장비인 L21 의 225 를 사진 크기의 비로 옮긴 값).
   - ū (빼는 평균 밝기) = **그 빌드에서 뽑은 레이어의 사진 평균**. 채점 스크립트가 학습에 없던 소스에 쓰는 규칙과 같다 (`evaluate.resolve_mean_and_tile`).
 
-출력 (기본: v7 실행의 폴더, 기존 비교 옆 — figures/<v7 run>/v6/cv/<fold>/ornl_random<N>_<which>_dscnn_reimpl_<꼬리표>/):
+출력 (기본: v7 실행의 폴더, 기존 비교 옆 — experiments/segmentation/v7_aug/figures/<v7 run>/v6/cv/<fold>/ornl_random<N>_<which>_dscnn_reimpl_<꼬리표>/):
     pages/page_XX_<build>.png   비교 그림 — 한 쪽에 한 빌드
     layers.json                  뽑은 레이어
     summary.md · summary.json    모델마다 클래스별 예측 화소 비율, CAD 파트 마스크와의 겹침, RS 선, 모델 사이의 일치

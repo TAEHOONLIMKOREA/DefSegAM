@@ -31,7 +31,7 @@ cd DefSeg_AM/experiments/segmentation/v6_diva/docker
 # inlayer fold 학습 (103 레이어) → 22 레이어 채점 → 기준선 R1–R3 → 요약.  4 GPU, 약 2시간
 DEFSEG_V6_PHASE=cv DEFSEG_V6_FOLDS=inlayer docker compose up -d --build
 docker compose logs -f
-#   결과: figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/{summary.md, curves.png, inlayer/class_curves.png}
+#   결과: experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/{summary.md, curves.png, inlayer/class_curves.png}
 
 # 정리
 docker compose down
@@ -45,7 +45,7 @@ docker compose down
 - `docker compose up` 이 `Found orphan containers ([docker-defseg-am-v5-1])` 라고 알려도 그대로 둔다. v5 와 프로젝트 이름 (`docker`) 이 같아서 나오는 안내다.
   `--remove-orphans` 를 붙이면 v5 의 컨테이너와 그 로그가 지워진다.
 - 같은 fold 를 다시 돌리면 그 fold 폴더의 결과를 덮어쓴다. 판정표를 고친 뒤 다시 돌릴 때처럼 앞의 결과를 남기려면 fold 폴더
-  (`figures/<run>/v6/cv/inlayer`, `checkpoints/<run>/cv/inlayer`) 의 이름을 먼저 바꿔 둔다.
+  (`experiments/segmentation/v6_diva/figures/<run>/v6/cv/inlayer`, `checkpoints/<run>/cv/inlayer`) 의 이름을 먼저 바꿔 둔다.
 
 ## 전수 학습과 ORNL 비교
 
@@ -58,7 +58,7 @@ docker compose logs --no-log-prefix > ../../../../logs/<이름>.log      # 다�
 
 # ORNL 5 빌드에서 무작위 100 레이어 (빌드마다 20) — DSCNN · v4 · v5 · v6 예측을 나란히.  GPU 1장, 약 5분
 DEFSEG_V6_PHASE=ornl_compare NVIDIA_VISIBLE_DEVICES=2 NPROC=1 docker compose up --build
-#   결과: figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/{overview.png, pages/page_XX_<빌드>.png, summary.png, summary.md}
+#   결과: experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/{overview.png, pages/page_XX_<빌드>.png, summary.png, summary.md}
 
 # 모델을 다시 돌리지 않고 그림 · 수치만 다시 (위 실행이 남긴 preds/ 를 읽는다. GPU 를 쓰지 않는다, 약 2.5분)
 DEFSEG_V6_PHASE=ornl_compare NVIDIA_VISIBLE_DEVICES=2 NPROC=1 DEFSEG_V6_EXTRA="--from-preds --workers 8" docker compose up --build
@@ -93,9 +93,9 @@ DEFSEG_V6_PHASE=trainfit NVIDIA_VISIBLE_DEVICES=none NPROC=1 OMP_NUM_THREADS=16 
 | `summarize` | 검증 fold 요약 (`summary.{md,csv,json}`, `curves.png`, fold 마다 `class_curves.png`) 만 다시 | 불필요 |
 | `eval` | 검증 fold 의 채점만 다시 → 요약. `DEFSEG_V6_EXTRA="--which best"`, `"--tta --postprocess"`, `"--save-figs 22"` 등 | 1개 |
 | `baselines` | 기준선만 (→ 요약). 학습 전에도 낼 수 있다 — 2026-11-17 에 inlayer 것을 내 두었다 | 1개 |
-| `review` | 기존 IS 판정의 검토 시트 (`figures/<run>/dataset_checks/review_sheet_*.png`). `DEFSEG_V6_EXTRA=--uncertain-only` 는 확신이 중간 이하인 레이어만 | 불필요 |
+| `review` | 기존 IS 판정의 검토 시트 (`experiments/segmentation/v6_diva/figures/<run>/dataset_checks/review_sheet_*.png`). `DEFSEG_V6_EXTRA=--uncertain-only` 는 확신이 중간 이하인 레이어만 | 불필요 |
 | `train` | 전수 학습 (Peregrine 주석 125 레이어, 검증 없음) → `checkpoints/<run>/full/{last.pt, last_raw.pt}` — 계획의 A2 | NPROC 개 |
-| `trainfit` | 전수 학습 모델을 학습에 쓴 125 레이어에서 채점한다 → `figures/<run>/v6/full/trainfit_{native,resized}_last`. **암기 정도이지 성능이 아니다** — 검증을 떼지 않은 모델이 멀쩡한지, 무엇을 외우지 못했는지 보는 용도 | 1개 (없어도 된다) |
+| `trainfit` | 전수 학습 모델을 학습에 쓴 125 레이어에서 채점한다 → `experiments/segmentation/v6_diva/figures/<run>/v6/full/trainfit_{native,resized}_last`. **암기 정도이지 성능이 아니다** — 검증을 떼지 않은 모델이 멀쩡한지, 무엇을 외우지 못했는지 보는 용도 | 1개 (없어도 된다) |
 | `infer` | ORNL Build 1 의 12 레이어 4-panel figure (참고용). 기본은 전수 학습 모델, `DEFSEG_V6_EXTRA="--fold inlayer"` 로 fold 모델. `--tta --postprocess`, `--build`, `--layers` | 1개 |
 | `ornl_compare` | ORNL 5 빌드에서 무작위로 뽑은 레이어 (기본 빌드마다 20 = 100) 에서 DSCNN · v4 · v5 · v6 예측을 나란히 그리고 모델끼리 견준 수치를 낸다 (참고용 — 점수가 아니다. 아래 "전수 학습과 ORNL 비교") | 1개 |
 | `convert` | Peregrine 주석을 다시 변환 (아래). `ORNL_DATA_MODE=rw` 와 함께 | 불필요 |
@@ -187,7 +187,7 @@ DEFSEG_V6_PHASE=train NPROC=2 NVIDIA_VISIBLE_DEVICES=2,3 \
 checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v6/
 ├── cv/<fold>/{best.pt, last.pt}           # 검증 fold. 배포 후보 · 주 채점 대상은 last (정해진 길이의 마지막 EMA)
 └── full/{last.pt, last_raw.pt}            # 전수 학습: EMA 사본 / 학습용 가중치
-figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/
+experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/
 ├── dataset_checks/                        # 변환한 데이터셋의 미리보기 · 검토 시트
 └── v6/
     ├── cv/{summary.md, summary.csv, summary.json, curves.png}

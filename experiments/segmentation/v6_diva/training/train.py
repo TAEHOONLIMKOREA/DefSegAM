@@ -14,7 +14,7 @@ Copy-Paste 의 위치 규칙 (data/copy_paste.py).
 산출물:
     checkpoints/<run>/full/{last.pt, last_raw.pt}                 전수 학습 (Peregrine 주석 125 레이어)
     checkpoints/<run>/cv/<fold>/{best.pt, last.pt}                검증 fold
-    figures/<run>/v6/<full | cv/<fold>>/{run.json, curve.csv, result.json}
+    experiments/segmentation/v6_diva/figures/<run>/v6/<full | cv/<fold>>/{run.json, curve.csv, result.json}
 
 사용 (CWD = DefSeg_AM 의 부모 폴더):
     torchrun --nproc_per_node=4 -m DefSeg_AM.experiments.segmentation.v6_diva.training.train --fold inlayer     # P0 (PLAN_v6 §7.1)

@@ -95,7 +95,7 @@ services:
           echo "       baselines  기준선만: 복사 기준선 (R1) + 옛 11-class 모델 (R2 v5, R3 v4) 을 새 체계로 옮겨 채점 → 요약. 학습 전에도 낼 수 있다"
           echo "       review     기존 IS 판정의 검토 시트 (GPU 불필요. 예: DEFSEG_V6_EXTRA=--uncertain-only)"
           echo "       train      전수 학습 (Peregrine 주석 125 레이어) → checkpoints/<run>/full/last.pt"
-          echo "       trainfit   전수 학습 모델을 학습에 쓴 125 레이어에서 채점 (암기 정도 — 성능이 아니다) → figures/<run>/v6/full/trainfit_*"
+          echo "       trainfit   전수 학습 모델을 학습에 쓴 125 레이어에서 채점 (암기 정도 — 성능이 아니다) → experiments/segmentation/v6_diva/figures/<run>/v6/full/trainfit_*"
           echo "       infer      ORNL figure (참고용. 기본은 전수 학습 모델, DEFSEG_V6_EXTRA='--fold inlayer' 로 fold 모델)"
           echo "       ornl_compare  ORNL 5 빌드에서 무작위로 뽑은 레이어 (기본 빌드마다 20) 에서 DSCNN · v4 · v5 · v6 예측을 나란히 (참고용)"
           echo "       convert    Peregrine 주석을 다시 변환 (판정표 · 매핑을 고친 뒤). ORNL_DATA_MODE=rw 와 함께 띄운다"
@@ -198,10 +198,10 @@ services:
           done
         }
         run_summarize() {
-          if ls $$OUT/figures/$$RUN/v6/cv/*/curve.csv >/dev/null 2>&1; then
+          if ls $$OUT/experiments/segmentation/v6_diva/figures/$$RUN/v6/cv/*/curve.csv >/dev/null 2>&1; then
             $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v6_diva.scripts.summarize_cv --img-size $$IMG
           else
-            echo "[v6] 요약 생략 — 학습이 끝난 fold 가 아직 없다 (기준선의 결과는 figures/$$RUN/v6/cv/<fold>/ref_*/metrics.json 에 있다)"
+            echo "[v6] 요약 생략 — 학습이 끝난 fold 가 아직 없다 (기준선의 결과는 experiments/segmentation/v6_diva/figures/$$RUN/v6/cv/<fold>/ref_*/metrics.json 에 있다)"
           fi
         }
         run_cv() {
@@ -228,7 +228,7 @@ services:
           train)      need_gt; prefetch_backbone; run_train ;;
           trainfit)
             # 전수 학습 모델이 학습에 쓴 레이어를 얼마나 맞히는가 — 암기 정도이지 성능이 아니다 (검증을 떼지 않은 모델이 멀쩡한지 보는 용도).
-            # 결과는 figures/<run>/v6/full/trainfit_{native,resized}_last 에 쓴다.
+            # 결과는 experiments/segmentation/v6_diva/figures/<run>/v6/full/trainfit_{native,resized}_last 에 쓴다.
             need_gt; need_full_ckpt
             $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v6_diva.inference.evaluate --img-size $$IMG --tag-prefix trainfit $$EVAL_SMOKE $$EXTRA_NOQ
             ;;

@@ -10,7 +10,7 @@
     python -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.check_insert_set                    # ins_v1, 빌드마다 30 장
     python -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.check_insert_set --set ins_v1_quick --per-build 2
 
-결과: figures/v9_checks/<세트>/insert_check.{json, md}. 기준 (제안값) 에 못 미치면 경고만 한다 (멈추지 않는다).
+결과: experiments/segmentation/v9_staged/figures/checks/<세트>/insert_check.{json, md}. 기준 (제안값) 에 못 미치면 경고만 한다 (멈추지 않는다).
 """
 from __future__ import annotations
 
@@ -116,7 +116,7 @@ def main() -> None:
         if a is not None and a - bf > I3_MAX_RISE:
             warn.append(f"I3: {b} 의 빈 그리기를 결함이라 부르는 비율 {100 * a:.2f}% (그리기 전 {100 * bf:.2f}%)")
 
-    out = v6cfg.FIGURE_DIR / "v9_checks" / args.set
+    out = v6cfg.experiment_figure_dir("v9_staged") / "checks" / args.set
     out.mkdir(parents=True, exist_ok=True)
     doc = {"set": man["name"], "set_created": man["created"], "n_layers_in_set": man["n_layers"], "model": str(args.ckpt),
            "per_build": stat, "all": allb, "criteria": {"I2_min": I2_MIN, "I3_max_rise": I3_MAX_RISE}, "warnings": warn}

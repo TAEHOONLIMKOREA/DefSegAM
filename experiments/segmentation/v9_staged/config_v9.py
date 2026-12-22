@@ -19,7 +19,9 @@ PROJECT_ROOT = v6cfg.PROJECT_ROOT
 # HBNU 레이블 데이터 — DIVA 내보내기 zip 을 푼 폴더들과, 그것을 학습용으로 옮긴 데이터셋
 # ---------------------------------------------------------------------------
 HBNU_DATA_DIR = PROJECT_ROOT / "Data" / "HBNU"
-HBNU_EXPORT_GLOB = "diva_labels_*"                                        # zip 을 푼 폴더 (내보내기 하나에 폴더 하나)
+# zip 을 푼 폴더 (내보내기 하나에 폴더 하나). 지금의 폴더는 `HBNU_Dataset_raw(diva)` 다 — 2026-12-13 에 사용자가 붙인 이름
+# (DIVA 가 붙인 zip 의 이름은 `diva_labels_<시각>_<id>` — 새로 받은 zip 을 그대로 풀어도 찾도록 그 꼴도 남겨 둔다).
+HBNU_EXPORT_GLOBS = ("HBNU_Dataset_raw*", "diva_labels_*")
 HBNU_PBF_ROOT = HBNU_DATA_DIR / f"HBNU_Dataset_{v6cfg.SCHEMA_VERSION}"    # 변환한 데이터셋 (v6 로더가 읽는 구성)
 
 # DIVA 내보내기는 돌리지 않은 DIVA 화면 방향이고, 그 방향에서 리코팅 축의 기본값은 세로다 (안내서 §5.3).
@@ -81,7 +83,7 @@ CONFIGS: dict[str, tuple[str, ...]] = {"GS": ("S1", "S2", "S3"), "S": ("S2", "S3
 MIX_GEN_REST: dict[str, str] = {"JGU": "none", "JGD": "dscnn"}
 GEN_SHARE = 0.3
 INSERT_GROUP_PREFIX = "ins_"           # 그려 넣기 세트의 index.csv 의 process_code 가 시작하는 글자 (v7 의 합성 세트는 `synth_`)
-# 세트를 그린 생성 모델의 holdout 종류 (gen_photo 의 `config_genaug.HOLDOUT_SPECS` — 세트의 manifest 의 gt_holdout) 와 fold 실행:
+# 세트를 그린 생성 모델의 holdout 종류 (gen_photo/only_ornl_gt 의 `config_genaug.HOLDOUT_SPECS` — 세트의 manifest 의 gt_holdout) 와 fold 실행:
 #   both · inlayer   HBNU 를 보지 않았다 — 어느 fold 에나 넣을 수 있다 (기존 GT 쪽은 fold 0 만 깨끗하다 — 나머지 fold 는 주의만 낸다)
 #   hbnu_f0          HBNU 의 fold 0 검증 레이어만 보지 않았다 — fold 0 에만 넣을 수 있다
 #   hbnu_all · gt_all  HBNU 를 전부 봤다 — fold 실행에는 넣을 수 없다 (전부 학습에만)
@@ -135,7 +137,7 @@ def register_cv_fold(stage: str, fold: int) -> str:
     v6cfg.CV_FOLDS[name] = ("list", str(path))          # 절대 경로 — v6 의 `SPLIT_DIR / 이름` 이 이 경로 그대로가 된다
     return name
 
-# S1 의 재료 — gen_photo 가 만든 그려 넣기 세트 (진짜 ORNL 사진 + 그려 넣은 SE · DB · RH. 라벨은 넣은 화소에만 있다)
+# S1 의 재료 — gen_photo/only_ornl_gt 가 만든 그려 넣기 세트 (진짜 ORNL 사진 + 그려 넣은 SE · DB · RH. 라벨은 넣은 화소에만 있다)
 INSERT_SET = "ins_v1"
 INSERT_SETS_DIR = CACHE_DIR / "genaug" / "sets"
 # S1 의 학습용 데이터셋 — 세트의 사진 (링크) + "넣은 것 + 나머지는 DSCNN 라벨" 로 채운 라벨. `data/dscnn_rest.py` 가 만든다
@@ -165,7 +167,7 @@ def default_run_name(backbone: str = v6cfg.DINO_BACKBONE, img_size: int = v6cfg.
     """`<backbone>_dpt_dual_sz<img>_10cls_v9-<꼬리표>-s<seed>-<단계>` (예: vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S3).
 
     단계마다 run 이 하나다 — 앞 단계의 `last.pt` 가 다음 단계의 출발 가중치다. ckpt 와 그림 폴더는 v6 의 함수로 만든다
-    (`checkpoints/<run>/full/last.pt`, `figures/<run>/v6/full/…`. 교차검증 실행은 `…/cv/f<k>/`).
+    (`checkpoints/<run>/full/last.pt`, `experiments/segmentation/v9_staged/figures/<run>/v6/full/…`. 교차검증 실행은 `…/cv/f<k>/`).
     """
     return f"{backbone.replace('dinov2_', '')}_dpt_dual_sz{img_size}_{v6cfg.N_CLASSES_V6}cls_{VERSION}-{variant}-s{seed}-{stage}"
 

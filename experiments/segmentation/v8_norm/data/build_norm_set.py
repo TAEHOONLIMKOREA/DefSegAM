@@ -7,7 +7,7 @@
         annotations                                  원본의 annotations 폴더로 가는 상대 링크 (--copy-annotations 면 복사)
         index.csv, classes.json, conversion.json    원본의 것 그대로
         norm.json                                   소스마다의 대표 밝기 · 옮긴 값 · 지도의 계수 · 안전 장치의 결과 · 잘린 화소
-    figures/v8_norm/<이름>/
+    experiments/segmentation/v8_norm/figures/norm_sets/<이름>/
         check.md, check.json                        점검 표 (PLAN_v8 §3.4) — 라벨은 여기서만 쓴다
         maps.png                                    소스마다 칸 지도 (라벨 없이 / 라벨의 분말 칸) 와 맞춘 면
         sheet_<소스>.png                            소스마다 보정 전 · 후 사진을 나란히

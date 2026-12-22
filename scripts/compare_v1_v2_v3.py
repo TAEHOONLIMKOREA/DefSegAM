@@ -275,7 +275,7 @@ def main():
     print(f"build: {args.build}  ({hdf5_path})")
 
     out_root = Path(args.out_root) if args.out_root else \
-        REPO_ROOT / "DefSeg_AM" / "figures" / "comparison_v1_v2_v3" / args.build.replace(" ", "_")
+        REPO_ROOT / "DefSeg_AM" / "experiments" / "segmentation" / "figures" / "comparison_v1_v2_v3" / args.build.replace(" ", "_")
     out_root.mkdir(parents=True, exist_ok=True)
 
     with h5py.File(hdf5_path, "r") as f:

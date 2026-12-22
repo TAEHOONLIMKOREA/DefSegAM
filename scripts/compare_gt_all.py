@@ -21,7 +21,7 @@
     `--dscnn-tags` 로 실행을 고른다 ("" = 논문의 클래스 가중치, "sqrtw" = v6 의 가중치. 여럿 주면 열이 그만큼 생긴다).
   - 그림은 모두 1036² 로 맞춘다 (타일은 518²). 점수는 원본 해상도 (주 지표) 와 1036² 로 낸다. TTA · 후처리 없음.
 
-출력 (figures/compare_gt_all/<fold>_val<N>_<which>/  또는  figures/compare_gt_all/hbnu_all<N>_<which>/):
+출력 (experiments/segmentation/figures/compare_gt_all/<fold>_val<N>_<which>/  또는  experiments/segmentation/figures/compare_gt_all/hbnu_all<N>_<which>/):
     pages/page_XX.png            비교 그림 — 한 줄이 한 레이어
     overview.png                 legacy: 소스마다 한 장 (정답에 결함 클래스가 가장 많은 레이어) · hbnu: 결함 클래스마다 한 장 (그 클래스의 화소가 가장 많은 레이어)
     summary.md · summary.json    모델마다 클래스별 IoU (두 해상도), 놓침 · 잘못 짚음, 레이어별 found
@@ -62,7 +62,7 @@ from ..experiments.segmentation.v9_staged import config_v9 as v9cfg
 
 AB = v6cfg.CLASS_ABBRS_V6
 NC = v6cfg.N_CLASSES_V6
-OUT_ROOT = v6cfg.FIGURE_DIR / "compare_gt_all"
+OUT_ROOT = v6cfg.SEGMENTATION_FIGURE_DIR / "compare_gt_all"     # 여러 버전을 함께 놓은 비교 — experiments/segmentation/figures/
 SEEN, UNSEEN = "seen", "unseen"
 DATA = ("legacy", "hbnu")
 NEW_SOURCE_TILE = (225, 1834)        # DSCNN 재구현의 타일 — 학습에 없던 장비: 225 px @ 1834 px (베드의 12%) 를 사진의 긴 변에 맞춰 옮긴다

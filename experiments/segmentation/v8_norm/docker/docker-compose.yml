@@ -6,10 +6,10 @@
 #   cd DefSeg_AM/experiments/segmentation/v8_norm/docker
 #   echo "UID_GID=$(id -u):$(id -g)" > .env        # 최초 1회
 #
-#   # 1) 보정 세트를 만든다 (CPU, 세트 하나에 약 4분) → cache/v8_norm/{b115, bl115}/ + 점검 표 · 시트 figures/v8_norm/
+#   # 1) 보정 세트를 만든다 (CPU, 세트 하나에 약 4분) → cache/v8_norm/{b115, bl115}/ + 점검 표 · 시트 experiments/segmentation/v8_norm/figures/norm_sets/
 #   DEFSEG_V8_PHASE=norm docker compose up --build
 #
-#   # 2) 0단계 — 학습 없이, 기준선 모델이 밝기 · 조명에 얼마나 민감한지 잰다 (GPU 1대) → figures/v8_check/
+#   # 2) 0단계 — 학습 없이, 기준선 모델이 밝기 · 조명에 얼마나 민감한지 잰다 (GPU 1대) → experiments/segmentation/v8_norm/figures/check/
 #   DEFSEG_V8_PHASE=check NVIDIA_VISIBLE_DEVICES=2 docker compose up --build
 #
 #   # 3) 학습 (GPU 4대, 한 번에 약 2시간) — 판정 fold 둘을 seed 42 로. 2회, 약 4시간. 생성 데이터를 학습하지 않는다
@@ -17,7 +17,7 @@
 #   DEFSEG_V8_PHASE=cv DEFSEG_V8_VARIANT=BL DEFSEG_V8_RUNS="42:inlayer 42:loso_L21" docker compose up -d --build
 #   docker compose logs -f
 #
-#   # 4) 기준선과 한 표로 모으고 판정 (GPU 불필요) → figures/v8_compare/
+#   # 4) 기준선과 한 표로 모으고 판정 (GPU 불필요) → experiments/segmentation/v8_norm/figures/compare/
 #   DEFSEG_V8_PHASE=compare docker compose up --build
 #
 #   # 스모크 (1 GPU, 224², 6 step)
@@ -93,12 +93,12 @@ services:
 
         usage() {
           echo "[v8] DEFSEG_V8_PHASE 를 지정할 것:"
-          echo "       norm     보정 세트를 만든다 (CPU). DEFSEG_V8_NORM_MODES (기본 'B BL') 의 세트를 cache/v8_norm/ 에. 점검 표 · 시트는 figures/v8_norm/"
+          echo "       norm     보정 세트를 만든다 (CPU). DEFSEG_V8_NORM_MODES (기본 'B BL') 의 세트를 cache/v8_norm/ 에. 점검 표 · 시트는 experiments/segmentation/v8_norm/figures/norm_sets/"
           echo "                이미 있는 세트는 건너뛴다 (다시 만들려면 DEFSEG_V8_EXTRA=--overwrite)"
-          echo "       check    0단계 — 학습 없이, 기준선 모델에 밝기를 옮긴 사진 · 가짜 조명을 얹은 사진을 넣어 민감도를 잰다 (GPU 1대) → figures/v8_check/"
+          echo "       check    0단계 — 학습 없이, 기준선 모델에 밝기를 옮긴 사진 · 가짜 조명을 얹은 사진을 넣어 민감도를 잰다 (GPU 1대) → experiments/segmentation/v8_norm/figures/check/"
           echo "       cv       검증 fold 학습 → 채점 → 요약 → 비교 표.  DEFSEG_V8_VARIANT=B|BL,  DEFSEG_V8_RUNS='42:inlayer 42:loso_L21' (끝난 실행은 건너뛴다)"
           echo "       eval     채점만 다시 (예: DEFSEG_V8_EXTRA='--which best', '--save-figs 22') → 요약 → 비교 표"
-          echo "       compare  기준선 (보정 없음) 과 v8 의 실행을 fold 마다 한 표로 모으고 판정 (GPU 불필요) → figures/v8_compare/"
+          echo "       compare  기준선 (보정 없음) 과 v8 의 실행을 fold 마다 한 표로 모으고 판정 (GPU 불필요) → experiments/segmentation/v8_norm/figures/compare/"
         }
         if [ -z "$${DEFSEG_V8_PHASE}" ]; then
           usage >&2; exit 1
@@ -157,7 +157,7 @@ services:
             echo "[v8] FATAL: 꼬리표 '$$VARIANT' 의 보정 세트를 모른다 — DEFSEG_V8_VARIANT 를 B · BL · raw 로 주거나 DEFSEG_V8_NORM_SET 으로 세트 이름을 준다" >&2; exit 1
           fi
           if [ ! -f "$$SETS/$$SET/norm.json" ] || [ ! -f "$$SETS/$$SET/index.csv" ]; then
-            echo "[v8] FATAL: 보정 세트 $$SETS/$$SET 없음 — 먼저 DEFSEG_V8_PHASE=norm 으로 만든다 (CPU, 약 4분). 만든 뒤 figures/v8_norm/$$SET/ 의 점검 표와 시트를 본다" >&2
+            echo "[v8] FATAL: 보정 세트 $$SETS/$$SET 없음 — 먼저 DEFSEG_V8_PHASE=norm 으로 만든다 (CPU, 약 4분). 만든 뒤 experiments/segmentation/v8_norm/figures/norm_sets/$$SET/ 의 점검 표와 시트를 본다" >&2
             exit 1
           fi
         }
@@ -204,7 +204,7 @@ services:
         }
         run_summarize() {   # $$1 = seed.  요약은 v6 의 스크립트 그대로다 (run 하나의 fold 들)
           RUN=$$(run_name $$1)
-          if ls $$OUT/figures/$$RUN/v6/cv/*/curve.csv >/dev/null 2>&1; then
+          if ls $$OUT/experiments/segmentation/v8_norm/figures/$$RUN/v6/cv/*/curve.csv >/dev/null 2>&1; then
             $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v6_diva.scripts.summarize_cv --run-name $$RUN --img-size $$IMG || echo "[v8] 주의: $$RUN 의 요약이 실패했다 (채점 결과는 그대로 있다)"
           fi
         }
@@ -234,7 +234,7 @@ services:
                 $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.v8_norm.data.build_norm_set --mode $$m $${DEFSEG_V8_EXTRA}
               fi
             done
-            echo "[v8] 점검 표 · 시트: $$OUT/figures/v8_norm/<세트>/{check.md, maps.png, sheet_<소스>.png}"
+            echo "[v8] 점검 표 · 시트: $$OUT/experiments/segmentation/v8_norm/figures/norm_sets/<세트>/{check.md, maps.png, sheet_<소스>.png}"
             ;;
           check)
             need_gt

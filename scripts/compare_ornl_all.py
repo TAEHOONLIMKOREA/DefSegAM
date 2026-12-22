@@ -17,7 +17,7 @@ v7 의 생성 세트도 B3 – B5 의 사진 위에 그린 것이다. **B1 은 �
   - v8: 밝기를 맞춘 사진 — 그 빌드에서 뽑은 레이어의 두 사진 전체 화소의 중앙값을 115 로 옮긴다 (라벨을 쓰지 않는다. 보정이 밝기 맞춤 `B` 일 때만).
   - DSCNN 재구현: 원본 밝기 · 원본 해상도 (1842²), 타일 178 (`config_dscnn.TILE_SIZE_ORNL`), ū = 그 빌드에서 뽑은 레이어의 사진 평균.
 
-출력 (figures/compare_ornl_all/<fold>_random<N>_<which>/):
+출력 (experiments/segmentation/figures/compare_ornl_all/<fold>_random<N>_<which>/):
     pages/page_XX_<build>.png   비교 그림 — 한 쪽에 한 빌드
     overview.png                 빌드마다 한 장 (DSCNN (ORNL) 이 결함으로 낸 화소가 가장 많은 레이어)
     layers.json                  뽑은 레이어
@@ -50,7 +50,7 @@ from .compare_gt_all import add_model_args, brightness_stats, build_columns
 
 AB = v6cfg.CLASS_ABBRS_V6
 NC = v6cfg.N_CLASSES_V6
-OUT_ROOT = v6cfg.FIGURE_DIR / "compare_ornl_all"
+OUT_ROOT = v6cfg.SEGMENTATION_FIGURE_DIR / "compare_ornl_all"   # 여러 버전을 함께 놓은 비교 — experiments/segmentation/figures/
 ORNL = "dscnn_ornl"                              # ORNL 이 배포한 예측의 열 이름
 
 

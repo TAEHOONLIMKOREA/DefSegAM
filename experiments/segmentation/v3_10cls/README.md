@@ -67,7 +67,7 @@ python -m DefSeg_AM.experiments.segmentation.v3_10cls.inference.confusion --run-
 
 - **v3 label cache**: `cache/resized_sz1036_v3/<build>/label_v3.npy` (image 는 v1 의 `resized_sz1036/<build>/visible_{0,1}.npy` 재사용)
 - **ckpt**: `checkpoints/vits14_dpt_dual_sz1036_10cls_v3/{stage1_best, stage2_best}.pt`
-- **figure**: `figures/vits14_dpt_dual_sz1036_10cls_v3/v3/stage{1,2}{,_tta,_pp}/inference/...`
+- **figure**: `experiments/segmentation/v3_10cls/figures/vits14_dpt_dual_sz1036_10cls_v3/v3/stage{1,2}{,_tta,_pp}/inference/...`
 
 ## 다음 단계 (PLAN_v3 §8 평가)
 

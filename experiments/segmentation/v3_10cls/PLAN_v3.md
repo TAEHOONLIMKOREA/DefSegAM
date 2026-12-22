@@ -219,7 +219,7 @@ DefSeg_AM/experiments/segmentation/v3_10cls/
 - **ckpt**: `DefSeg_AM/checkpoints/vits14_dpt_dual_sz1036_10cls_v3/`
   - `stage1_best.pt`
   - `stage2_best.pt` (ORNL Build 1 mIoU 기준 best 의 EMA weight)
-- **figure**: `DefSeg_AM/figures/vits14_dpt_dual_sz1036_10cls_v3/v3/`
+- **figure**: `DefSeg_AM/experiments/segmentation/v3_10cls/figures/vits14_dpt_dual_sz1036_10cls_v3/v3/`
   - `stage1/inference/`, `stage1_pp/inference/`
   - `stage2/inference/`, `stage2_pp/inference/`
 

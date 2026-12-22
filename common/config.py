@@ -7,6 +7,7 @@ v1 과 v2 가 함께 쓰는 substrate. v1 전용 하이퍼파라미터(S1_*/S2_*
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 # common/config.py → DefSeg_AM/ (repo root).
@@ -162,5 +163,51 @@ NUM_WORKERS = 4
 # common/config.py → DefSeg_AM/
 OUTPUT_DIR = Path(__file__).resolve().parents[1]
 CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
-FIGURE_DIR = OUTPUT_DIR / "figures"
 CACHE_DIR = OUTPUT_DIR / "cache"
+
+# === 그림 · 결과 표의 자리 (2026-12-11 부터) ===
+# 루트의 figures/ 는 없다. 그림은 **그것을 만든 실험의 폴더 안** 에 쌓인다 — experiments/<묶음>/<실험>/figures/….
+#   run 의 그림 · 채점        experiments/segmentation/v7_aug/figures/<run 이름>/…   (run 이름의 `_v7` 이 실험을 정한다 — run_figure_dir)
+#   그 실험의 비교 · 점검      experiments/segmentation/v7_aug/figures/compare/…      (experiment_figure_dir)
+#   여러 버전을 함께 놓은 비교  experiments/segmentation/figures/…                      (루트 scripts/ 가 만든다 — SEGMENTATION_FIGURE_DIR)
+#   어느 생성 모델의 것도 아닌 것 experiments/generators/figures/…                     (규칙 기반 시제품 — GENERATORS_FIGURE_DIR)
+# 그래서 여기에는 `FIGURE_DIR` 이 없다 — 실험마다 자기 설정에 자기 폴더를 적는다. 옛 자리와의 대응은 CLAUDE.md §6.
+EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+_SEGMENTATION_EXPERIMENTS = ("v1_12cls", "v2_8cls", "v3_10cls", "v4_11cls", "v5_gtonly", "v6_diva", "v7_aug", "v8_norm", "v9_staged", "dscnn")
+# 생성 모델은 2026-12-13 부터 묶음이 한 겹 더 있다 — experiments/generators/<묶음>/<실험>/ (이름은 "<묶음>/<실험>" 으로 적는다).
+#   gen_photo/only_ornl_gt   결함 맵 → 사진, 기존 (ORNL) GT 만 학습한 판      (옛 gen_photo — 산출물 폴더는 genaug)
+#   gen_photo/ornl_hbnu_gt   결함 맵 → 사진, HBNU GT 까지 학습한 판            (옛 gen_photo_hbnu)
+#   gen_label/only_se_rs     부품 배치 → 결함 맵, 결함은 SE · RS 만            (옛 gen_labelmap)
+#   gen_label/all_8_defects  부품 배치 → 결함 맵, 결함 여덟 종류 전부          (옛 gen_labelmap_c8)
+_GENERATOR_EXPERIMENTS = ("gen_photo/only_ornl_gt", "gen_photo/ornl_hbnu_gt", "gen_label/only_se_rs", "gen_label/all_8_defects")
+EXPERIMENT_DIRS = {
+    **{name: EXPERIMENTS_DIR / "segmentation" / name for name in _SEGMENTATION_EXPERIMENTS},
+    **{name: EXPERIMENTS_DIR / "generators" / name for name in _GENERATOR_EXPERIMENTS},
+}
+SEGMENTATION_FIGURE_DIR = EXPERIMENTS_DIR / "segmentation" / "figures"
+GENERATORS_FIGURE_DIR = EXPERIMENTS_DIR / "generators" / "figures"
+_RUN_VERSION_RE = re.compile(r"_v([1-9])(?![0-9A-Za-z])")          # `…_10cls_v7-N-s42` 의 `_v7`
+_VERSION_EXPERIMENT = {int(name[1]): name for name in _SEGMENTATION_EXPERIMENTS if name[0] == "v"}
+
+
+def experiment_figure_dir(experiment: str) -> Path:
+    """실험 (폴더 이름 — `v6_diva`, `dscnn`, 생성 모델은 `gen_photo/only_ornl_gt` 처럼 묶음까지) 의 그림 폴더."""
+    return EXPERIMENT_DIRS[experiment] / "figures"
+
+
+def experiment_of_run(run_name: str) -> str:
+    """run 이름 → 그 run 을 만든 실험의 폴더 이름. `…_10cls_v7-N-s42` → `v7_aug`, `dscnn_native_…` → `dscnn`.
+
+    v6 의 학습 · 채점 코드를 v7 · v8 · v9 가 `--run-name` 으로 부르므로, 그림의 자리는 코드가 아니라 run 이름이 정한다.
+    """
+    if run_name.startswith("dscnn_"):
+        return "dscnn"
+    found = _RUN_VERSION_RE.findall(run_name)
+    if found:
+        return _VERSION_EXPERIMENT[int(found[-1])]
+    raise ValueError(f"run 이름 {run_name!r} 에서 실험을 알 수 없다 — `_v<N>` 이 없다 (v1 의 run 은 v1 의 설정이 자기 폴더를 쓴다)")
+
+
+def run_figure_dir(run_name: str) -> Path:
+    """run 의 그림 폴더 — experiments/<묶음>/<실험>/figures/<run 이름>."""
+    return experiment_figure_dir(experiment_of_run(run_name)) / run_name

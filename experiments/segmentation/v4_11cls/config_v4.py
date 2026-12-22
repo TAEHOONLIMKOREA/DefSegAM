@@ -192,7 +192,7 @@ S2_EVAL_N_LAYERS = 200
 # ============================================================================
 OUTPUT_DIR = Path(__file__).resolve().parents[3]
 CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
-FIGURE_DIR = OUTPUT_DIR / "figures"
+FIGURE_DIR = Path(__file__).resolve().parent / "figures"   # 이 실험의 폴더 안 (2026-12-11 — 전에는 루트의 figures/)
 CACHE_DIR = OUTPUT_DIR / "cache"
 
 V4_CACHE_DIR_NAME = "resized_sz{img_size}_v4"

@@ -12,7 +12,7 @@ DSCNN 의 열은 없다 — DSCNN 의 예측은 ORNL 빌드의 HDF5 에만 들�
   - 모두 1036² 에서 견준다 (모델의 입력 크기. 소스마다 원본 크기가 달라 한 그림에 놓으려는 것이다). 옛 11-class 예측은 새 id 로 옮긴다.
   - 예측 칸의 왼쪽 위 숫자: found = 정답이 결함인 화소 가운데 같은 클래스로 맞힌 비율, false alarm = 정답이 Powder · Printed 인 화소 가운데 결함으로 낸 비율.
 
-출력 (figures/<v7 run>/v6/cv/<fold>/gt_val<N>_<which>/):
+출력 (experiments/segmentation/v7_aug/figures/<v7 run>/v6/cv/<fold>/gt_val<N>_<which>/):
     pages/page_XX.png            비교 그림 — 한 줄이 한 레이어
     summary.md · summary.json    모델마다 클래스별 IoU (1036²), 놓침 · 잘못 짚음, 레이어별 found
 

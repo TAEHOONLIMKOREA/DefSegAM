@@ -3,7 +3,7 @@
 모델이 학습할 때 본 것과 같은 보정을 건 사진으로 채점해야 한다. 그래서 학습이 남긴 `norm_set.json` 의 세트와
 `--norm-set` 이 다르면 멈춘다 (일부러 다른 세트로 채점하려면 `--allow-other-set` 과 `--tag-prefix` 를 함께 준다).
 
-출력은 v6 의 채점과 같다: figures/<run>/v6/cv/<fold>/eval_{native,resized}_<which>/{metrics.json, …}
+출력은 v6 의 채점과 같다: experiments/segmentation/v8_norm/figures/<run>/v6/cv/<fold>/eval_{native,resized}_<which>/{metrics.json, …}
 
 사용 (CWD = DefSeg_AM 의 부모 폴더):
     python -m DefSeg_AM.experiments.segmentation.v8_norm.inference.evaluate --norm-set b115 --run-name vitb14_reg_dpt_dual_sz1036_10cls_v8-B-s42 --fold inlayer

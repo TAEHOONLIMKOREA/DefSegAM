@@ -4,7 +4,7 @@
 bilinear upsample → argmax. 정답은 native 해상도의 사람 주석 (v5 11-class 로 재매핑).
 
 채점할 표본:
-  --fold <name>       그 fold 가 떼어 둔 표본. 학습이 남긴 figures/<run>/v5/cv/<fold>/run.json 의 목록을 읽는다
+  --fold <name>       그 fold 가 떼어 둔 표본. 학습이 남긴 experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/<fold>/run.json 의 목록을 읽는다
                       (소스 통째 fold 는 run.json 이 없어도 계산할 수 있다)
   --sources a b ...   소스 이름으로 직접 지정
   (둘 다 없으면 8 소스 전부 — 전수 학습 모델에게는 학습 데이터 자체이므로 일반화 지표가 아니다)
@@ -15,7 +15,7 @@ bilinear upsample → argmax. 정답은 native 해상도의 사람 주석 (v5 11
   --checkpoint PATH   임의 ckpt. v4 의 stage2_best.pt 도 클래스 · 구조가 같아 그대로 읽힌다
                       (이때는 --tag-prefix 로 출력 폴더를 구분한다. 예: --tag-prefix ref_v4)
 
-출력 (figures/<run>/v5/<full | cv/<fold>>/<tag>/, tag = <tag-prefix>[_tta][_pp], 기본 prefix 는 eval_native_<which>):
+출력 (experiments/segmentation/v5_gtonly/figures/<run>/v5/<full | cv/<fold>>/<tag>/, tag = <tag-prefix>[_tta][_pp], 기본 prefix 는 eval_native_<which>):
     confusion_counts.npy, confusion_matrix.csv, per_class_metrics.csv,
     confusion_row_normalized.png, metrics.json, (옵션) panels/*.png
 

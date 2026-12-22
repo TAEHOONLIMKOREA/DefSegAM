@@ -12,7 +12,7 @@ v6 의 `inference/compare_ornl.py` 가 하는 일에 v7 의 열 하나를 더한
     입력 밝기는 v6 의 비교와 같다 (v4 는 레이어마다 늘린 사진, v5 · v6 · v7 은 원본 밝기). TTA · 후처리 없음.
   - 레이어는 v6 의 비교와 같은 규칙 · 같은 seed 로 뽑는다 — 빌드마다 4 장이면 v6 의 100 레이어 가운데 빌드마다 앞의 4 장과 같다.
 
-출력 (figures/<v7 run>/v6/<cv/<fold> | full>/ornl_random<N>_<which>/):
+출력 (experiments/segmentation/v7_aug/figures/<v7 run>/v6/<cv/<fold> | full>/ornl_random<N>_<which>/):
     pages/page_XX_<build>.png   비교 그림 — 한 쪽에 한 빌드
     layers.json                  뽑은 레이어
     summary.md · summary.json    모델마다 클래스별 예측 화소 비율, CAD 파트 마스크와의 겹침, RS 선의 가로 길이, v7 과 다른 모델의 일치

@@ -219,7 +219,7 @@ def main():
         per_build[i] += 1
 
     out_dir = Path(args.out_dir) if args.out_dir else \
-        REPO_ROOT / "DefSeg_AM" / "figures" / "native_v1_v2_v3"
+        REPO_ROOT / "DefSeg_AM" / "experiments" / "segmentation" / "figures" / "native_v1_v2_v3"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     fig_count = 0

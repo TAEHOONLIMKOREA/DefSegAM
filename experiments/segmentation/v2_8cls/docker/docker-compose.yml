@@ -23,7 +23,7 @@
 #   # 4) 전체 파이프라인
 #   DEFSEG_PHASE=all docker compose up -d --build
 #
-#   # 5) Confusion matrix (학습 없음, 1-pass) → figures/<run>/v2/...
+#   # 5) Confusion matrix (학습 없음, 1-pass) → experiments/segmentation/v2_8cls/figures/<run>/v2/...
 #   DEFSEG_PHASE=confusion docker compose up -d --build          # stage1 val/train + stage2 fold5(Maraging)
 #   DEFSEG_PHASE=confusion DEFSEG_EXTRA=--max-batches 2 docker compose up -d --build   # 스모크
 #

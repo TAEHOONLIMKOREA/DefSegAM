@@ -110,7 +110,7 @@ ORNL 비교에서 본 것 (전수 학습 모델. 사진을 보고 적은 것이�
   소스별로도 같다 (L21 0.57 / 0.58, 17-4 0.80 / 0.80, GP 0.16 / 0.20, MS 0.23 / 0.22). 두 모델이 모두 낼 수 있는 결함 여섯 (RS · RH · SE · SP · OM · DB) 의 평균은 v5 0.443, v6 0.424 다
   (RS 0.278 / 0.261, SE 0.749 / 0.730, DB 0.495 / 0.463, OM 0.227 / 0.170 — v5 쪽이 조금 높다. v5 는 seed 하나다). 결함 mIoU 가 0.333 대 0.467 로 벌어지는 것은 IS · PS 뿐이다 — v5 는 PS 를 낼 수 없다.
   R2 에서 SP 가 0.002 였던 것은 v5 의 매핑이 Soot 를 미레이블로 둔 탓이었다. ORNL 사진에서도 같다 — 무작위 20 레이어에서 SP 로 낸 화소가 옛 v5 는 0.05% 미만, 다시 학습한 v5 는 4.04% (v6 3.79%, DSCNN 3.64%).
-  그림은 `figures/…_v7-W-s42/v6/cv/inlayer/ornl_random20_last/`, 채점은 `ref_v5soot_{native, resized}` 다
+  그림은 `experiments/segmentation/v7_aug/figures/…_v7-W-s42/v6/cv/inlayer/ornl_random20_last/`, 채점은 `ref_v5soot_{native, resized}` 다
   (2026-11-23 에 옛 v5 로 그린 폴더와 그 모델 — 기존 v5 의 전수 학습 가중치 `…_11cls_v5/full/` — 을 지우고, `ornl_random20_last_v5soot` 의 이름을 이것으로 바꿨다. 옛 v5 의 0.05% 는 지운 폴더의 값이다).
 
 ### 1.3 계획의 기준으로 읽기 (PLAN_v6 §7.1)
@@ -124,7 +124,7 @@ ORNL 비교에서 본 것 (전수 학습 모델. 사진을 보고 적은 것이�
 | 5 | 곡선 | 결함 mIoU 는 4,000 step 부터 평평하다 (가장 높은 값 0.538 @ 4,750, 끝 0.533. 학습용 가중치의 끝 0.532). 클래스별로는 갈린다 — 아래 |
 
 곡선에서 클래스별로 갈리는 것 (1036², EMA): IS 는 4,000 step 에서 0.369 까지 올랐다가 0.259 로 내려왔다. OM (0.516 @ 2,000 → 0.451), RS (0.451 @ 4,750 → 0.420), DB (0.443 @ 4,000 → 0.416) 도 정점이 앞에 있다.
-RH · SE · SP 는 끝까지 조금씩 오른다. 정의가 그대로인 클래스의 곡선은 v5 와 겹친다 ([class_curves.png](../../../figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/inlayer/class_curves.png)).
+RH · SE · SP 는 끝까지 조금씩 오른다. 정의가 그대로인 클래스의 곡선은 v5 와 겹친다 ([class_curves.png](figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/inlayer/class_curves.png)).
 `best` (4,750 step) 와 `last` 의 결함 mIoU 차이는 0.006 이고 IS 만 크게 다르다 (0.359 / 0.259). 길이는 이 곡선으로 고치지 않는다 (inlayer 의 곡선은 길이의 근거로 쓰지 않는다 — 계획 §5.2).
 
 ### 1.4 소스별 IoU (v6 `last`, 원본 해상도)
@@ -145,7 +145,7 @@ RH · SE · SP 는 끝까지 조금씩 오른다. 정의가 그대로인 클래�
 ### 1.5 약한 곳 — 레이어 단위로 본 것
 
 검증 22 레이어에 v6 · v5 모델을 다시 돌려 레이어별 혼동 행렬을 냈다 (합계가 공식 채점과 한 화소까지 같다).
-근거 그림: [p0_key_layers.png](../../../figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/inlayer/p0_key_layers.png) (네 레이어 × [두 사진 · 정답 · v6 · v5]).
+근거 그림: [p0_key_layers.png](figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/inlayer/p0_key_layers.png) (네 레이어 × [두 사진 · 정답 · v6 · v5]).
 
 - **IS — 두 장으로 정해졌고 한 장을 거의 다 놓쳤다.**
   - L21 `0000015` 의 쐐기 모양 미도포 영역 (876 K px, 원본 해상도 검증 화소의 53%) 은 5% 만 찾았다. v5 모델도 같은 자리에서 5% 다. 학습에 같은 모양은 L21 `0000019` 한 장뿐이다.
@@ -194,7 +194,7 @@ Copy-Paste 에 조각을 대는 레이어는 RH 25 · SE 71 · OM 16 · DB 34 �
 
 ### 2.2 학습 곡선
 
-검증을 떼지 않았으므로 남는 곡선은 학습 loss 하나다 (`figures/<run>/v6/full/curve.csv`). P0 와 같은 모양으로 내려간다.
+검증을 떼지 않았으므로 남는 곡선은 학습 loss 하나다 (`experiments/segmentation/v6_diva/figures/<run>/v6/full/curve.csv`). P0 와 같은 모양으로 내려간다.
 
 | step | 500 | 1,000 | 2,500 | 5,000 | 7,500 | 마지막 2,000 step 평균 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -258,14 +258,14 @@ Copy-Paste 에 조각을 대는 레이어는 RH 25 · SE 71 · OM 16 · DB 34 �
 
 ### 3.2 그림
 
-폴더: `figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/`
+폴더: `experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/`
 
-- [overview.png](../../../figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/overview.png) — 먼저 볼 한 장. 빌드마다 한 레이어다
+- [overview.png](figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/overview.png) — 먼저 볼 한 장. 빌드마다 한 레이어다
   (뽑힌 20개 가운데 v6 의 결함 화소 비율이 중앙값인 레이어 — 골라 낸 예가 아니다: B1 1349, B2 1403, B3 2601, B4 1425, B5 2715).
-- [pages/](../../../figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/pages/) — 100 레이어 전부. 한 쪽에 5 레이어 × [용융 직후 사진 · 도포 직후 사진 · DSCNN · v4 · v5 · v6].
+- [pages/](figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/pages/) — 100 레이어 전부. 한 쪽에 5 레이어 × [용융 직후 사진 · 도포 직후 사진 · DSCNN · v4 · v5 · v6].
   1–4쪽 B1, 5–8쪽 B2, 9–12쪽 B3, 13–16쪽 B4, 17–20쪽 B5.
-- [summary.png](../../../figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/summary.png) — 클래스별 예측 면적, v6 와의 일치, CAD 파트 마스크와의 겹침.
-- [summary.md](../../../figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/summary.md) — 아래 표의 전체 (빌드별 표 포함).
+- [summary.png](figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/summary.png) — 클래스별 예측 면적, v6 와의 일치, CAD 파트 마스크와의 겹침.
+- [summary.md](figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/summary.md) — 아래 표의 전체 (빌드별 표 포함).
 
 그림을 읽을 때 알아 둘 것: 예측 타일은 원본의 3×3 칸마다 클래스 하나를 보인다 (분말이 아닌 화소가 3개 이상이면 그 가운데 가장 많은 클래스).
 **PS (보라) 를 낸 모델은 없다.** 그림을 줄여 보면 얇은 고리가 보라로 보이는데, Printed (파랑) 와 Spatter (자홍) 가 한 화소씩 붙어 있어서다.
@@ -341,7 +341,7 @@ CAD 마스크는 설계상의 단면이라 벽이 몇 화소뿐인 고리에서�
      - **v6 는 줄이 보이는 구간을 낸다.** 사진에서 그 행이 위아래 행보다 얼마나 어두운지를 재면, v6 와 DSCNN 이 함께 낸 화소의 72% 에서 줄이 잡음 위로 보인다 (잡음의 2배 이상).
        v6 가 놓친 DSCNN 선 화소에서는 42% 다 — 58% 는 줄이 잡음과 구별되지 않는 자리다. DSCNN 은 보이는 줄을 판 끝까지 이어 긋는다. 다만 놓친 것의 16% 는 줄이 뚜렷한 자리라, v6 가 실제로 놓치는 구간도 있다.
      - **사람 주석이 그렇게 생겼다.** L21 (ORNL 빌드와 같은 기종) 의 RS 주석은 굵기가 1842² 기준 3.2 px 이고, 줄이 있는 행에서 행 폭의 0.24 만 칠해져 있다. v6 의 출력 (굵기 4 px, 행 폭의 0.14 — 빌드에 따라 0.09–0.23) 은 배운 주석을 닮았다. DSCNN 의 선은 6 px 다.
-     - 근거 그림: [why_bold_faint_B5_0891.png](../../../figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/why_bold_faint_B5_0891.png) (B5 891 의 한 조각 — 사진, 줄의 세기, 네 모델의 예측, v4 · v5 · v6 의 RS 확률).
+     - 근거 그림: [why_bold_faint_B5_0891.png](figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/ornl_random100_last/why_bold_faint_B5_0891.png) (B5 891 의 한 조각 — 사진, 줄의 세기, 네 모델의 예측, v4 · v5 · v6 의 RS 확률).
 3. **v4 의 굵은 띠가 v6 에는 없다.**
    - v4 는 19 레이어에서 IS 를 띠 모양으로 냈다 (1,000 화소 넘게 낸 레이어 수. 모두 273 K px, 주로 B3). v6 는 그 화소의 97% 를 Powder 로 낸다. B3 3046 을 잘라 보면 그 자리에는 가는 줄 하나가 지나가고, v6 · v5 는 그 줄을 RS 로 가늘게 냈다.
    - v4 의 RS 는 v6 의 3.6배 넓이다 (2.92% / 0.81%). B3 의 앞쪽 레이어에서는 분말 위에 덩어리 모양으로도 나온다 (9쪽).
@@ -376,7 +376,7 @@ CAD 마스크는 설계상의 단면이라 벽이 몇 화소뿐인 고리에서�
 | | 내용 | 권장 |
 |---|---|---|
 | D10 | Soot 가운데 "비어 있지 않은 파트 마스크 안쪽" 을 OM 으로 옮기는 규칙 | 미레이블 (−1) 로 바꾼다. OM 학습 화소의 절반이 MS 두 장에 몰려 있고, 검증으로 확인할 수 없고, Debris 와 부딪힌다 (§1.5). MS `0000022` · `0000023` 을 먼저 본다 |
-| D4 | 기존 IS 의 IS / PS 판정 | 사람의 확인이 남았다 (`figures/<run>/dataset_checks/review_sheet_*.png`). D10 과 함께 반영해 한 번에 다시 변환한다 (약 3분) |
+| D4 | 기존 IS 의 IS / PS 판정 | 사람의 확인이 남았다 (`experiments/segmentation/v6_diva/figures/<run>/dataset_checks/review_sheet_*.png`). D10 과 함께 반영해 한 번에 다시 변환한다 (약 3분) |
 | RH | RH 주석 주변의 Powder 를 미레이블로 두는 변형 | P0 의 그림에서도 모델은 띠 전체를 채운다. 아직 정하지 않았다 (계획 §13) |
 | D13 | 배포 후보 ckpt | `last` 유지. `best` 와 결함 mIoU 0.006 차이다 |
 
@@ -394,7 +394,7 @@ ORNL 비교 (§3.4) 에서 새로 나온 것 — 먼저 사람이 그림을 보�
 ## 5. 산출물
 
 ```
-figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/
+experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/
 ├── summary.md · summary.csv · summary.json · curves.png        # fold 요약
 └── inlayer/
     ├── run.json · curve.csv · result.json · class_curves.png   # 설정 · 곡선
@@ -404,7 +404,7 @@ figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/
 checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v6/cv/inlayer/{best.pt, last.pt}
 logs/v6_cv_inlayer_2026-11-17.log                               # P0 의 컨테이너 로그
 
-figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/
+experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/full/
 ├── run.json · curve.csv · result.json                          # 전수 학습의 설정 · 학습 loss
 ├── trainfit_{native,resized}_last/                             # §2.3 — 학습 125 레이어 채점 (metrics.json, 혼동 행렬)
 └── ornl_random100_last/                                        # §3 — ORNL 무작위 100 레이어 비교

@@ -11,7 +11,7 @@
        · "안전 장치 켬" = 실제로 쓸 방식 (통과한 소스만 나눈다),  "안전 장치 끔" = 모든 소스를 나눈다 (지도가 틀린 소스에서 무슨 일이 나는지 본다)
        · 가짜 조명 0% = 원본 사진에서 구한 지도로 나눈 것 (추론할 때만 조명을 걷어낸 것)
 
-출력: figures/v8_check/sz<img>_s<seed>/{results.json, summary.md, curves.png, fake_light.png}
+출력: experiments/segmentation/v8_norm/figures/check/sz<img>_s<seed>/{results.json, summary.md, curves.png, fake_light.png}
 
 사용 (CWD = DefSeg_AM 의 부모 폴더) — 보통은 compose 로 돌린다 (`experiments/segmentation/v8_norm/docker`, DEFSEG_V8_PHASE=check):
     python -m DefSeg_AM.experiments.segmentation.v8_norm.scripts.sensitivity

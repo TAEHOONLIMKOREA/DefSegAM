@@ -13,6 +13,9 @@ from __future__ import annotations
 # IMAGENET_*, N_CLASSES, IGNORE_INDEX, OUTPUT_DIR/CHECKPOINT_DIR/... 등)
 from ....common.config import *  # noqa: F401,F403
 
+# 그림 · 결과 표는 이 실험의 폴더 안에 쌓인다 — experiments/segmentation/v1_12cls/figures/<run 이름>/… (2026-12-11. 전에는 루트의 figures/)
+FIGURE_DIR = experiment_figure_dir("v1_12cls")  # noqa: F405
+
 # === Stage 2 val split (v1 전용; v2 는 8-fold CV 사용) ===
 DSCNN_VAL_SOURCE_NAMES = ["v2022_Maraging"]
 

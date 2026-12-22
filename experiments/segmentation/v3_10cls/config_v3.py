@@ -191,7 +191,7 @@ S2_EVAL_N_LAYERS = 200           # Build 1 layer 균등 샘플링 수
 # ============================================================================
 OUTPUT_DIR = Path(__file__).resolve().parents[3]   # = DefSeg_AM/
 CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
-FIGURE_DIR = OUTPUT_DIR / "figures"
+FIGURE_DIR = Path(__file__).resolve().parent / "figures"   # 이 실험의 폴더 안 (2026-12-11 — 전에는 루트의 figures/)
 CACHE_DIR = OUTPUT_DIR / "cache"
 
 # v3 의 label cache 만 별도 디렉터리 (image 는 v1 그대로 재사용)

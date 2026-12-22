@@ -264,7 +264,7 @@
 | 잡음 증강의 실제 세기 (표준편차 0.5, 평균 −0.5), 평균 147 인 사진의 증강 뒤 범위 (104 – 194, 110 이하 3.8%) | 2026-11-20 에 `augment_v6` · `_gaussian_noise` 를 직접 돌려 잰 것 (1036² 한 장, 증강 4,000번) |
 | 소스별 평균 밝기 · 표준편차 · 결 · 원본 크기 · 장비 | 2026-11-20 에 사람 GT 125 레이어를 1036² 로 줄여 잰 것. 장비 · 공정은 데이터셋의 `index.csv`. ORNL 빌드는 배경 캐시에서 빌드마다 20 레이어 |
 | 증강 연산의 속도 | 2026-11-20, 1036² · CPU 한 코어 · 20번 평균 |
-| 기준선의 결함 mIoU · σ · 놓친 비율 | `figures/v7_compare/sz1036/{inlayer, loso_L21}.md`, [PLAN_v7.md](PLAN_v7.md) 의 "기준선 결과" |
+| 기준선의 결함 mIoU · σ · 놓친 비율 | `experiments/segmentation/v7_aug/figures/compare/sz1036/{inlayer, loso_L21}.md`, [PLAN_v7.md](PLAN_v7.md) 의 "기준선 결과" |
 | 학습한 레이어에서 0.81 (원본 해상도 0.79), v2 가 90° 회전을 쓴 까닭, 방향 규약 | [RESULTS_v6.md](../v6_diva/RESULTS_v6.md) §2.3, `experiments/segmentation/v2_8cls/config_v2.py`, [PLAN_v6.md](../v6_diva/PLAN_v6.md) §4 |
 | 대비를 늘린 입력에서 Printed 의 IoU 0.56 (늘리지 않으면 0.945) | 2026-11-17 의 점검 — v5 의 전수 학습 모델, ORNL Build 1 의 12 레이어 (`scripts/synth_prototype/check_b1_brightness.py`) |
 | 한 레이어를 약 1,500번 본다 | 계산 — 10,000 step × 16장 ÷ 학습 레이어 103 – 105 |

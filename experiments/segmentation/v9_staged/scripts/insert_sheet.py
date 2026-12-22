@@ -15,7 +15,7 @@
     python -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.insert_sheet                 # ins_v1, 10 장
     python -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.insert_sheet --n 20 --rows-per-page 5
 
-결과: figures/v9_checks/<세트>/samples/
+결과: experiments/segmentation/v9_staged/figures/checks/<세트>/samples/
 """
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ def main() -> None:
         raise SystemExit(f"FATAL: 그려 넣기 세트 {root} 없음")
     man = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     picks = pick_layers(man, args.n)
-    out = Path(args.out_dir) if args.out_dir else v6cfg.FIGURE_DIR / "v9_checks" / args.set / "samples"
+    out = Path(args.out_dir) if args.out_dir else v6cfg.experiment_figure_dir("v9_staged") / "checks" / args.set / "samples"
     out.mkdir(parents=True, exist_ok=True)
     for p in sorted(out.glob("full_*.png")):
         p.unlink()

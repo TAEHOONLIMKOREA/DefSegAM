@@ -58,7 +58,7 @@
 
 ## 2. 데이터에서 잰 것 (2026-11-24)
 
-사람 GT 125 레이어를 원본 해상도로 쟀다. 그림은 `figures/illumination_check/gt_sources_2026-11-24/gt_source_maps.png` 에 있다.
+사람 GT 125 레이어를 원본 해상도로 쟀다. 그림은 `experiments/segmentation/v8_norm/figures/illumination_check/gt_sources_2026-11-24/gt_source_maps.png` 에 있다.
 
 ### 2.1 밝기
 
@@ -162,7 +162,7 @@
 
 ### 4.2 견줄 기준선 — 이미 있다
 
-걷어내지 않고 학습한 모델이 두 fold 에 seed 셋씩 있다 (2026-11-19, `figures/v7_compare/sz1036/`). 새로 돌리지 않는다. 원본 해상도, `last.pt`.
+걷어내지 않고 학습한 모델이 두 fold 에 seed 셋씩 있다 (2026-11-19, `experiments/segmentation/v7_aug/figures/compare/sz1036/`). 새로 돌리지 않는다. 원본 해상도, `last.pt`.
 
 | | `inlayer` | `loso_L21` |
 |---|---|---|
@@ -205,7 +205,7 @@
 |---|---|
 | `experiments/segmentation/v8_norm/config_v8.py` | 기준 밝기 115, 격자 96, 안전 장치의 문턱, 보정 세트가 놓이는 곳, run 이름 (`…_10cls_v8-<꼬리표>-s<seed>`) |
 | `experiments/segmentation/v8_norm/data/photo_norm.py` | 핵심 — 사진 묶음에서 대표 밝기와 조명 지도를 구하고 (§3), 사진 한 장에 건다 (§1). numpy · PIL 만 쓴다. **라벨을 받지 않는다.** 사람 GT 가 아닌 폴더 (새 장비의 사진) 에도 그대로 쓴다 |
-| `experiments/segmentation/v8_norm/data/build_norm_set.py` | 사람 GT 를 보정해 **보정 세트**로 저장한다 — `cache/v8_norm/<이름>/` 에 원본 데이터셋과 같은 구성 (`visible/{0,1}/{id}.png`, `annotations` (원본 폴더로 가는 상대 링크), `index.csv`, `classes.json`) + `norm.json` (소스마다의 값 · 지도 · 안전 장치의 결과 · 잘린 화소). 점검 표와 시트 (§3.4) 는 `figures/v8_norm/<이름>/` 에 쓴다 |
+| `experiments/segmentation/v8_norm/data/build_norm_set.py` | 사람 GT 를 보정해 **보정 세트**로 저장한다 — `cache/v8_norm/<이름>/` 에 원본 데이터셋과 같은 구성 (`visible/{0,1}/{id}.png`, `annotations` (원본 폴더로 가는 상대 링크), `index.csv`, `classes.json`) + `norm.json` (소스마다의 값 · 지도 · 안전 장치의 결과 · 잘린 화소). 점검 표와 시트 (§3.4) 는 `experiments/segmentation/v8_norm/figures/norm_sets/<이름>/` 에 쓴다 |
 | `experiments/segmentation/v8_norm/data/norm_set.py` | 보정 세트를 v6 의 로더가 읽게 한다 (이 프로세스 안에서만 v6 설정의 `LEGACY_PBF_ROOT` 를 바꾼다), 실행의 그림 폴더에 어느 세트로 학습했는지 남긴다 — 두 껍데기가 함께 쓴다 |
 | `experiments/segmentation/v8_norm/scripts/sensitivity.py` | 0단계 (§4.1) |
 | `experiments/segmentation/v8_norm/training/train.py` | 얇은 껍데기 — 데이터셋의 자리 (v6 설정의 `LEGACY_PBF_ROOT`) 를 실행 중에 보정 세트로 바꿔 놓고 v7 의 학습 (`--variant N`, 생성 세트 없음) 을 그대로 부른다 |
@@ -282,11 +282,11 @@
 
 - **보정 세트 셋을 만들어 두었다** — `cache/v8_norm/{b115, bl115, raw}/` (각 437 MB). `raw` 는 화소가 원본과 같은 세트로, 껍데기를 확인하는 스모크에만 쓴다.
   라벨은 복사하지 않고 원본의 `annotations` 폴더로 가는 상대 링크다 (1.1 GB 를 세트마다 복사하지 않으려는 것). 원본 데이터셋을 다시 변환하면 세트도 다시 만든다 — 옛 세트면 학습 · 채점이 FATAL 로 멈춘다.
-- **점검 표 · 시트는 `figures/v8_norm/<세트>/` 에 있다** (`check.md`, `maps.png`, `sheet_<소스>.png`).
+- **점검 표 · 시트는 `experiments/segmentation/v8_norm/figures/norm_sets/<세트>/` 에 있다** (`check.md`, `maps.png`, `sheet_<소스>.png`).
 - **"면이 칸 지도를 설명하는 정도" 의 값이 처음 적은 것과 조금 다르다** (§2.2 의 표를 고쳤다). 통과하는 소스는 그대로 L21 · BJ21 이다.
 - **0단계에 조건 둘을 더했다**: 0-1b (다시 학습하지 않은 모델에 소스마다 밝기를 맞춘 사진을 넣는다), 0-3 의 "안전 장치 끔" (모든 소스를 나눈다 — 지도가 틀린 소스에서 무슨 일이 나는지 본다).
 
-보정 세트 `bl115` 에서 확인한 것 (`figures/v8_norm/bl115/check.md`): 보정 뒤 분말의 밝기가 여덟 소스 모두 113 – 120 이다 (MS 가 118 – 120 으로 가장 멀다 — 중앙값 55 가 분말 58 – 60 보다 낮다).
+보정 세트 `bl115` 에서 확인한 것 (`experiments/segmentation/v8_norm/figures/norm_sets/bl115/check.md`): 보정 뒤 분말의 밝기가 여덟 소스 모두 113 – 120 이다 (MS 가 118 – 120 으로 가장 멀다 — 중앙값 55 가 분말 58 – 60 보다 낮다).
 지도로 나눈 두 소스에서 분말 칸의 넓은 얼룩이 L21 2.8 / 1.9 단계 → 0.9 / 0.2 단계, BJ21 1.3 / 1.3 → 0.2 / 0.1 단계로 줄었다. 나머지 여섯 소스는 그대로다. 잘린 화소는 0.52% 이하다.
 
 ### 9.2 스모크에서 확인한 것
@@ -303,7 +303,7 @@
 
 ### 9.3 0단계의 결과
 
-`figures/v8_check/sz1036_s42/{summary.md, curves.png, results.json}`. 기준선 모델은 seed 42, `last.pt`, 원본 해상도. 값은 결함 mIoU 이고 괄호는 사진을 바꾸지 않았을 때와의 차다.
+`experiments/segmentation/v8_norm/figures/check/sz1036_s42/{summary.md, curves.png, results.json}`. 기준선 모델은 seed 42, `last.pt`, 원본 해상도. 값은 결함 mIoU 이고 괄호는 사진을 바꾸지 않았을 때와의 차다.
 seed 사이의 σ 는 `inlayer` 0.0035 · `loso_L21` 0.0069 — 그 두 배 (0.007 · 0.014) 안쪽의 차는 seed 의 흔들림과 가를 수 없다.
 
 **0-1 밝기를 통째로 옮긴 것**
@@ -351,7 +351,7 @@ seed 사이의 σ 는 `inlayer` 0.0035 · `loso_L21` 0.0069 — 그 두 배 (0.0
 
 ### 9.5 `B` 의 결과 (2026-11-26)
 
-사용자가 `B` (밝기 맞춤만) 를 두 fold · seed 42 로 돌렸다 (GPU 4대, 119분 + 118분. 사람 GT 만 학습). 표는 `figures/v8_compare/sz1036/{inlayer, loso_L21}.md`, 로그는 `logs/v8_cv_B_s42_2026-11-26.log`.
+사용자가 `B` (밝기 맞춤만) 를 두 fold · seed 42 로 돌렸다 (GPU 4대, 119분 + 118분. 사람 GT 만 학습). 표는 `experiments/segmentation/v8_norm/figures/compare/sz1036/{inlayer, loso_L21}.md`, 로그는 `logs/v8_cv_B_s42_2026-11-26.log`.
 값은 결함 mIoU (원본 해상도, `last.pt`) 이고, 보정 세트 `b115` 의 사진으로 학습하고 같은 사진으로 채점했다.
 
 | | 기준선 N (seed 42 · 43 · 44 의 평균, σ) | `B` (seed 42) | 차 | 효과라고 보는 값 | 판정 |
@@ -383,15 +383,15 @@ seed 사이의 σ 는 `inlayer` 0.0035 · `loso_L21` 0.0069 — 그 두 배 (0.0
 
 | 수치 | 출처 |
 |---|---|
-| 소스별 대표 밝기 · 평균 · 분말의 밝기 · 레이어마다의 범위 · 옮기는 값 · 잘리는 화소 (§2.1) | 2026-11-24, 사람 GT 125 레이어 (`Data/ORNL/DSCNN_Dataset_pbf-2026.11`) 를 원본 해상도로 잰 것. 값은 `figures/illumination_check/gt_sources_2026-11-24/{stats.json, numbers.json}` |
+| 소스별 대표 밝기 · 평균 · 분말의 밝기 · 레이어마다의 범위 · 옮기는 값 · 잘리는 화소 (§2.1) | 2026-11-24, 사람 GT 125 레이어 (`Data/ORNL/DSCNN_Dataset_pbf-2026.11`) 를 원본 해상도로 잰 것. 값은 `experiments/segmentation/v8_norm/figures/illumination_check/gt_sources_2026-11-24/{stats.json, numbers.json}` |
 | 조명 얼룩의 크기 · 상관 · 설명하는 정도 · 나눈 뒤 남는 얼룩 (§2.2) | 같은 측정. 그림은 같은 폴더의 `gt_source_maps.png`. "그림을 보고 읽은 것" 은 그 그림에 대한 해석이다 |
-| ORNL 빌드의 얼룩 1.1 – 1.4% | 2026-11-23 의 측정 — `figures/illumination_check/first10_2026-11-23/` |
-| 기준선의 결함 mIoU · σ · 놓친 비율 (§4.2) | `figures/v7_compare/sz1036/{inlayer, loso_L21}.md` |
+| ORNL 빌드의 얼룩 1.1 – 1.4% | 2026-11-23 의 측정 — `experiments/segmentation/v8_norm/figures/illumination_check/first10_2026-11-23/` |
+| 기준선의 결함 mIoU · σ · 놓친 비율 (§4.2) | `experiments/segmentation/v7_aug/figures/compare/sz1036/{inlayer, loso_L21}.md` |
 | 지금의 밝기 증강의 범위, Printed 0.945 → 0.56 | [PLAN_AUG.md](../v7_aug/PLAN_AUG.md) §1 · §3.1 · 부록 A |
 | 한 번에 약 2시간 | v7 의 실행 (GPU 4대) |
 
-| 0단계의 값 (§9.3) | `figures/v8_check/sz1036_s42/{summary.md, results.json}` (2026-11-25, `DEFSEG_V8_PHASE=check`) |
-| `B` 의 결과 (§9.5) | `figures/v8_compare/sz1036/{inlayer, loso_L21}.md`, 각 실행의 `figures/<run>/v6/cv/<fold>/eval_{native,resized}_last/{metrics.json, confusion_counts.npy}` · `curve.csv` |
-| 보정 세트의 점검 값 (§9.1) | `figures/v8_norm/{b115, bl115, raw}/check.md` (2026-11-25, `DEFSEG_V8_PHASE=norm`) |
+| 0단계의 값 (§9.3) | `experiments/segmentation/v8_norm/figures/check/sz1036_s42/{summary.md, results.json}` (2026-11-25, `DEFSEG_V8_PHASE=check`) |
+| `B` 의 결과 (§9.5) | `experiments/segmentation/v8_norm/figures/compare/sz1036/{inlayer, loso_L21}.md`, 각 실행의 `experiments/segmentation/v8_norm/figures/<run>/v6/cv/<fold>/eval_{native,resized}_last/{metrics.json, confusion_counts.npy}` · `curve.csv` |
+| 보정 세트의 점검 값 (§9.1) | `experiments/segmentation/v8_norm/figures/norm_sets/{b115, bl115, raw}/check.md` (2026-11-25, `DEFSEG_V8_PHASE=norm`) |
 
 2026-11-24 의 측정에 쓴 스크립트는 저장소에 넣지 않았다. `experiments/segmentation/v8_norm/data/photo_norm.py` 와 `build_norm_set.py` 가 같은 계산을 한다 (대표 밝기와 얼룩의 크기가 그때의 값과 같게 나오는 것을 확인했다).

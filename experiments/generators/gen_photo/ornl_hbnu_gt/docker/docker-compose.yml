@@ -1,0 +1,231 @@
+# DefSeg-AM gen_photo/ornl_hbnu_gt — 결함 맵 → 사진을 그리는 생성 모델 가운데 HBNU 사람 GT 까지 학습하는 판 (모델 fill_w256_cond_gtall)
+#
+# experiments/generators/gen_photo/only_ornl_gt/ (기존 GT 만 학습한 모델 fill_w256) 를 2026-12-11 에 복사해 가른 것이다. phase 는 그쪽과 같고,
+# 달라진 것은 이름 (프로젝트 · 서비스 · 환경변수 · 산출물 폴더) 과 학습의 기본값 (holdout gt_all · 장비 · 밝기 입력 켬 · run 이름 fill_w256_cond_gtall) 이다.
+#
+# 사용 예 (.env 또는 인라인 환경변수):
+#
+#   cd DefSeg_AM/experiments/generators/gen_photo/ornl_hbnu_gt/docker
+#   echo "UID_GID=$(id -u):$(id -g)" > .env        # 최초 1회
+#
+#   # 1) 생성 모델 학습 (기본 GPU 2 · 3, 2대 — 100,000 step, 약 8시간 반) — 사람 GT 전부 (기존 GT 125 + HBNU 199) + 주석 없는 ORNL 배경,
+#   #    장비 · 밝기 입력을 넣는다. 인자 없이 돌리면 2026-12-03 의 풀런 fill_w256_cond_gtall 과 같은 설정이다
+#   GEN_PHOTO_HBNU_PHASE=train docker compose up -d --build
+#   docker compose logs -f
+#   GEN_PHOTO_HBNU_PHASE=train GEN_PHOTO_HBNU_EXTRA=--resume docker compose up -d --build      # 끊긴 실행을 이어 돌린다
+#
+#   # 1') v9 의 fold 0 검증 레이어를 빼고 (기존 GT 87 + HBNU 156) — fold 0 의 비교에 쓸 수 있는 모델. run 이름을 달리 준다
+#   GEN_PHOTO_HBNU_PHASE=train GEN_PHOTO_HBNU_EXTRA="--holdout hbnu_f0 --run-name fill_w256_cond_hbnuf0" docker compose up -d --build
+#
+#   # 2) 표본 시트를 다시 (학습 뒤)
+#   GEN_PHOTO_HBNU_PHASE=sample NVIDIA_VISIBLE_DEVICES=2 GEN_PHOTO_HBNU_EXTRA="--per-class 4 --seed 7" docker compose up --build
+#
+#   # 스모크 (1 GPU, 작은 모델, 64 창, 30 step)
+#   GEN_PHOTO_HBNU_PHASE=train NPROC=1 NVIDIA_VISIBLE_DEVICES=2 GEN_PHOTO_HBNU_EXTRA=--quick docker compose up --build
+#   GEN_PHOTO_HBNU_PHASE=selftest docker compose up --build                                    # 배선 점검 (CPU, 1–2분)
+#
+# canvas · q0 · synth · insert · check 는 gen_photo/only_ornl_gt 에서 그대로 가져온 phase 다 (README 의 "가져온 phase"):
+#   canvas · q0     공용 배경 캐시와 그 점검 시트 — 이미 만들어 두었다 (캐시는 gen_photo/only_ornl_gt 와 함께 쓴다, 시트는 gen_photo/only_ornl_gt/figures/q0/)
+#   synth · insert  세트 만들기 — **아직 옛 방식** (진짜 사진의 가장자리 5% 를 받아 안쪽만 그린다) 이다. 가장자리 없이 그리는 세트의 코드는 아직 없다.
+#                   세트는 cache/gen_photo_hbnu/sets/ 에 놓인다 (v7 · v9 가 이름으로 찾는 곳은 gen_photo/only_ornl_gt 의 cache/genaug/sets/ 다)
+#   check           세트의 점검 K1–K6 — 세트가 있어야 돈다 (지금은 없다)
+#
+# GPU 선택 (default 2,3 — GPU 0 · 1 에는 서빙 컨테이너가 있다):
+#   NVIDIA_VISIBLE_DEVICES=0,1,2,3 NPROC=4 docker compose up -d --build
+#
+# gen_photo/only_ornl_gt 의 학습과 함께 띄우지 않는다 (둘 다 GPU 2 · 3 에 한 대당 24 GB).
+# 프로젝트 이름을 따로 준다 — vN/docker 들은 폴더 이름이 같아 (docker) 한 프로젝트로 묶이고, 서로를 orphan 으로 본다.
+name: defseg-photo-hbnu
+services:
+  defseg-am-photo-hbnu:
+    build:
+      context: .              # 이 폴더 — Dockerfile 은 아무것도 COPY 하지 않는다 (venv · 데이터 · 소스는 전부 bind mount)
+      dockerfile: Dockerfile
+    image: defseg-am-photo-hbnu:gpu
+    runtime: nvidia
+    user: "${UID_GID:-1000:1000}"
+    restart: "no"
+    # 프로젝트 전용 네트워크를 만들지 않고 docker 기본 bridge 를 쓴다 (v5 · v6 와 같은 까닭 — 호스트의 주소 풀이 찼다).
+    network_mode: bridge
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-2,3}
+      - PYTHONPATH=/workspace
+      - HOME=/tmp
+      - HDF5_USE_FILE_LOCKING=FALSE
+      - OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
+      # 실행 제어
+      - GEN_PHOTO_HBNU_PHASE=${GEN_PHOTO_HBNU_PHASE:-}           # canvas|q0|selftest|train|sample|synth|insert|check
+      - GEN_PHOTO_HBNU_EXTRA=${GEN_PHOTO_HBNU_EXTRA:-}
+      - GEN_PHOTO_HBNU_SET=${GEN_PHOTO_HBNU_SET:-w600_v1}        # check phase 가 볼 합성 세트 (synth phase 의 이름은 GEN_PHOTO_HBNU_EXTRA 의 --name)
+      - NPROC=${NPROC:-2}
+    volumes:
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
+      # host venv (DefSeg_AM/venv) - read-only
+      - ../../../../../venv:/workspace/DefSeg_AM/venv:ro
+      # repo 안의 Data/ORNL (변환한 Peregrine 데이터셋) - read-only. rw 인 repo 마운트 위에 덮는다
+      - ../../../../../Data/ORNL:/workspace/DefSeg_AM/Data/ORNL:ro
+      # repo 안의 Data/HBNU (HBNU 사람 GT) - read-only. 이 폴더의 모델이 읽는다 (holdout gt_all · hbnu_f0 · hbnu_all)
+      - ../../../../../Data/HBNU:/workspace/DefSeg_AM/Data/HBNU:ro
+      # 형제 프로젝트 3DP_VPPM 의 ORNL_Data (Co-Registered 원본 HDF5 — 배경 캐시의 원본) - 언제나 read-only
+      - ../../../../../../3DP_VPPM/ORNL_Data:/workspace/3DP_VPPM/ORNL_Data:ro
+      # DefSeg_AM 소스 + 산출물 - rw
+      - ../../../../..:/workspace/DefSeg_AM:rw
+      # 호스트 torch hub cache (check phase 가 분할 모델의 backbone 을 읽는다) - rw. 컨테이너 안에서는 HOME=/tmp
+      - ${HOME}/.cache/torch:/tmp/.cache/torch:rw
+    shm_size: "16gb"
+    working_dir: /workspace
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        VENV_PY=/workspace/DefSeg_AM/venv/bin/python
+        if [ ! -x "$$VENV_PY" ]; then
+          echo "[photo-hbnu] FATAL: $$VENV_PY 없음 — host venv 마운트 확인" >&2
+          exit 1
+        fi
+        if [ ! -d /workspace/DefSeg_AM/Data/ORNL ]; then
+          echo "[photo-hbnu] FATAL: Data/ORNL 마운트 실패" >&2; exit 1
+        fi
+        OUT=/workspace/DefSeg_AM
+        if ! touch "$$OUT/.photo_hbnu_write_test" 2>/dev/null; then
+          echo "[photo-hbnu] FATAL: $$OUT 쓰기 실패 — UID/권한 확인 (docker/.env 의 UID_GID)" >&2; exit 1
+        fi
+        rm -f "$$OUT/.photo_hbnu_write_test"
+
+        usage() {
+          echo "[photo-hbnu] GEN_PHOTO_HBNU_PHASE 를 지정할 것:"
+          echo "       selftest  배선 점검 (CPU, 1–2분, 학습 없음)"
+          echo "       train     생성 모델 학습 (GPU NPROC 대). 인자 없이 = 풀런 fill_w256_cond_gtall 의 설정 (사람 GT 전부 · 장비 · 밝기 입력)."
+          echo "                 GEN_PHOTO_HBNU_EXTRA 예: --quick, --resume, '--holdout hbnu_f0 --run-name fill_w256_cond_hbnuf0', --no-cond"
+          echo "       sample    학습된 모델로 표본 시트 (GPU 1대). GEN_PHOTO_HBNU_EXTRA 예: '--per-class 4 --seed 7 --guidance 3'"
+          echo "     gen_photo/only_ornl_gt 에서 그대로 가져온 phase (README 의 '가져온 phase'):"
+          echo "       canvas    공용 배경 캐시를 만든다 (ORNL HDF5 → 원본 밝기 사진 + CAD 마스크. CPU, 약 10 GB). 이미 있는 빌드는 건너뛴다 — gen_photo/only_ornl_gt 와 함께 쓴다"
+          echo "       q0        배경 점검 시트 (사람이 본다. CPU) → experiments/generators/gen_photo/ornl_hbnu_gt/figures/q0/"
+          echo "       synth     세트 — 라벨 맵으로 그린 레이어 (보이는 GPU 전부, 아직 옛 방식 — 가장자리 5% 는 진짜 화소). GEN_PHOTO_HBNU_EXTRA 예: --quick, '--name <이름> --n-layers 2000'"
+          echo "       insert    그려 넣기 세트 — 진짜 ORNL 사진 (B2 – B5) 에 SE · DB · RH 만 그려 넣는다 (보이는 GPU 전부). GEN_PHOTO_HBNU_EXTRA 예: --quick, '--n-layers 400'"
+          echo "       check     세트의 점검 K1–K6 (GPU 1대). 세트는 GEN_PHOTO_HBNU_SET (기본 w600_v1 — cache/gen_photo_hbnu/sets/ 아래)"
+        }
+        if [ -z "$${GEN_PHOTO_HBNU_PHASE}" ]; then
+          usage >&2; exit 1
+        fi
+
+        $$VENV_PY -c "import torch,sys; print(f'[photo-hbnu] python={sys.version.split()[0]} torch={torch.__version__} cuda={torch.cuda.is_available()} devs={torch.cuda.device_count()}')"
+        echo "[photo-hbnu] phase=$${GEN_PHOTO_HBNU_PHASE} nproc=$${NPROC} extra='$${GEN_PHOTO_HBNU_EXTRA}'"
+
+        DATASET=/workspace/DefSeg_AM/Data/ORNL/DSCNN_Dataset_pbf-2026.11
+        HDF5_DIR="/workspace/3DP_VPPM/ORNL_Data/Co-Registered In-Situ and Ex-Situ Dataset/[baseline] (Peregrine v2023-11)"
+        CANVAS=$$OUT/cache/ornl_canvas_sz1036
+
+        # ── 사전조건 ──
+        need_gt() {
+          if [ ! -f "$$DATASET/index.csv" ] || [ ! -f "$$DATASET/classes.json" ]; then
+            echo "[photo-hbnu] FATAL: $$DATASET 없음 — Peregrine 주석을 pbf-2026.11 로 변환한 데이터셋." >&2
+            echo "[photo-hbnu]        v6 의 convert phase 로 만든다 (DefSeg_AM/experiments/segmentation/v6_diva/docker/README.md)" >&2
+            exit 1
+          fi
+          # 이 폴더의 모델은 HBNU 사람 GT 를 읽는다 (기본 holdout 이 gt_all 이다). 기존 GT 만 읽는 종류 (both · inlayer) 를 준 때만 건너뛴다
+          case " $${GEN_PHOTO_HBNU_EXTRA} " in
+            *" --holdout both "*|*" --holdout inlayer "*) ;;
+            *)
+              if [ ! -f "/workspace/DefSeg_AM/Data/HBNU/HBNU_Dataset_pbf-2026.11/index.csv" ]; then
+                echo "[photo-hbnu] FATAL: /workspace/DefSeg_AM/Data/HBNU/HBNU_Dataset_pbf-2026.11 없음 — HBNU 사람 GT. 호스트에서 python -m DefSeg_AM.experiments.segmentation.v9_staged.data.convert_diva 로 만든다" >&2
+                exit 1
+              fi ;;
+          esac
+        }
+        need_hdf5() {
+          if ! ls "$$HDF5_DIR"/*.hdf5 >/dev/null 2>&1; then
+            echo "[photo-hbnu] FATAL: $$HDF5_DIR 에 HDF5 가 없다 — 배경 캐시의 원본" >&2; exit 1
+          fi
+        }
+        need_canvas() {   # 학습에 쓰는 빌드 가운데 하나라도 캐시가 없으면 멈춘다 (--train-builds none 이면 검사하지 않는다)
+          case " $${GEN_PHOTO_HBNU_EXTRA} " in *" --train-builds none "*) return 0 ;; esac
+          for b in B3 B4 B5; do
+            if [ ! -f "$$CANVAS/$$b/meta.npz" ]; then
+              echo "[photo-hbnu] FATAL: 배경 캐시 $$CANVAS/$$b 없음 — GEN_PHOTO_HBNU_PHASE=canvas 를 먼저 실행 (CPU, 빌드당 몇 분)" >&2
+              echo "[photo-hbnu]        다른 빌드를 쓰려면 GEN_PHOTO_HBNU_EXTRA 의 --train-builds 로 지정하고 그 빌드의 캐시를 만든다" >&2
+              exit 1
+            fi
+          done
+        }
+        need_ckpt() {
+          case " $${GEN_PHOTO_HBNU_EXTRA} " in *" --ckpt "*|*" --run-name "*) return 0 ;; esac
+          if [ ! -f "$$OUT/checkpoints/gen_photo_hbnu/fill_w256_cond_gtall/last.pt" ]; then
+            echo "[photo-hbnu] FATAL: $$OUT/checkpoints/gen_photo_hbnu/fill_w256_cond_gtall/last.pt 없음 — GEN_PHOTO_HBNU_PHASE=train 을 먼저 실행" >&2; exit 1
+          fi
+        }
+
+        ddp() {
+          $$VENV_PY -u -m torch.distributed.run \
+            --nproc_per_node=$${NPROC} --standalone "$$@"
+        }
+
+        case "$${GEN_PHOTO_HBNU_PHASE}" in
+          canvas)
+            need_hdf5
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.data.build_canvas_cache --workers 16 $${GEN_PHOTO_HBNU_EXTRA}
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.data.build_canvas_cache --verify 3
+            ;;
+          q0)
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.checks.q0_sheet $${GEN_PHOTO_HBNU_EXTRA}
+            ;;
+          selftest)
+            need_gt; need_canvas
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.checks.selftest
+            ;;
+          train)
+            need_gt; need_canvas
+            if [ "$${NPROC}" = 1 ]; then
+              $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.training.train_fill $${GEN_PHOTO_HBNU_EXTRA}
+            else
+              ddp -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.training.train_fill $${GEN_PHOTO_HBNU_EXTRA}
+            fi
+            ;;
+          sample)
+            need_gt; need_ckpt
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.sampling.sample_sheet $${GEN_PHOTO_HBNU_EXTRA}
+            ;;
+          synth)
+            need_gt; need_canvas; need_ckpt
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.synth.write_set $${GEN_PHOTO_HBNU_EXTRA}
+            ;;
+          insert)
+            # 그려 넣기 세트 (v9) — 진짜 ORNL 사진 (B2 – B5) 에 SE · DB · RH 만 그려 넣는다. 끊기면 같은 명령을 다시 준다 (다 만든 장은 건너뛴다)
+            need_gt; need_canvas; need_ckpt
+            if [ ! -f "$$CANVAS/B2/meta.npz" ]; then
+              echo "[photo-hbnu] FATAL: 배경 캐시 $$CANVAS/B2 없음 — GEN_PHOTO_HBNU_PHASE=canvas 를 먼저 실행" >&2; exit 1
+            fi
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.synth.write_insert_set $${GEN_PHOTO_HBNU_EXTRA}
+            ;;
+          check)
+            need_gt; need_canvas
+            SET_DIR=$$OUT/cache/gen_photo_hbnu/sets/$${GEN_PHOTO_HBNU_SET}
+            if [ ! -f "$$SET_DIR/manifest.json" ]; then
+              echo "[photo-hbnu] FATAL: 합성 세트 $$SET_DIR 없음 (manifest.json) — GEN_PHOTO_HBNU_PHASE=synth 를 먼저 실행" >&2; exit 1
+            fi
+            RUN6=vitb14_reg_dpt_dual_sz1036_10cls_v6
+            P0=$$OUT/checkpoints/$$RUN6/cv/inlayer/last.pt
+            # 기준선 가운데 L21 장비를 본 적 없는 모델 (v7 의 loso_L21 기준선, seed 42) — 있으면 함께 잰다 (K6)
+            LO=$$OUT/checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v7-N-s42/cv/loso_L21/last.pt
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.checks.synth_sheet --set $${GEN_PHOTO_HBNU_SET}
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.checks.seam --set $${GEN_PHOTO_HBNU_SET}
+            if [ -f "$$P0" ]; then
+              MODELS="p0_inlayer=$$P0"
+              if [ -f "$$LO" ]; then MODELS="$$MODELS lo_n_s42=$$LO"; fi
+              $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.checks.recognition --set $${GEN_PHOTO_HBNU_SET} --models $$MODELS $${GEN_PHOTO_HBNU_EXTRA}
+            else
+              echo "[photo-hbnu] 주의: $$P0 없음 — 인식률 (K2 · K3 · K6) 은 건너뛴다"
+            fi
+            $$VENV_PY -u -m DefSeg_AM.experiments.generators.gen_photo.ornl_hbnu_gt.checks.probe --set $${GEN_PHOTO_HBNU_SET}
+            ;;
+          *)
+            echo "[photo-hbnu] FATAL: unknown GEN_PHOTO_HBNU_PHASE=$${GEN_PHOTO_HBNU_PHASE}" >&2
+            usage >&2
+            exit 1
+            ;;
+        esac
+        echo "[photo-hbnu] phase=$${GEN_PHOTO_HBNU_PHASE} done."
+    # GPU 는 `runtime: nvidia` + NVIDIA_VISIBLE_DEVICES 로만 고른다 (v5 · v6 와 같다).
+    # `deploy.resources.reservations.devices (count: all)` 블록은 넣지 않는다 — 넣으면 NVIDIA_VISIBLE_DEVICES 가 먹지 않는다.

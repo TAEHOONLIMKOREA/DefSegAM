@@ -75,7 +75,7 @@ DefSeg_AM/
 │   ├── stage1_best.pt
 │   ├── stage2_best_fold{0..7}_<src>.pt
 │   └── cv_summary.json
-├── figures/vits14_dpt_dual_sz1036_8cls_v2/
+├── experiments/segmentation/v2_8cls/figures/vits14_dpt_dual_sz1036_8cls_v2/
 └── experiments/segmentation/v2_8cls/
     ├── build_cache_v2.log
     ├── stage1_v2.log

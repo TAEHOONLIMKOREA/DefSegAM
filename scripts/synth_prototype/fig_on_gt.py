@@ -4,7 +4,7 @@
 
 실행 (CWD = DefSeg_AM 의 부모 폴더, DefSeg_AM/venv):
     python -m DefSeg_AM.scripts.synth_prototype.fig_on_gt DefSeg_AM/cache/synth_prototype/eval_gt \
-        DefSeg_AM/figures/synth_prototype/fig_se_sources.png se_sources      # | new_sources | swelling | loso
+        DefSeg_AM/experiments/generators/figures/synth_prototype/fig_se_sources.png se_sources      # | new_sources | swelling | loso
 """
 import sys
 from pathlib import Path

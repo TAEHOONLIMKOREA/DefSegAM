@@ -10,7 +10,7 @@
 - **단계 (S1 · S2 · S3)** — 학습을 세 번 이어서 한다. 앞 단계가 끝난 모델이 다음 단계의 출발점이다.
 - **step** — 가중치를 한 번 고치는 것. 단계마다 10,000 step (GPU 4대로 약 2시간).
 - **EMA** — 학습 중 가중치의 이동 평균. 저장하는 모델 (`last.pt`) 은 이 평균이다.
-- **그려 넣기 세트** — 진짜 ORNL 사진에 결함 (SE · DB · RH) 만 생성 모델로 그려 넣은 사진들. `gen_photo` 가 만든다.
+- **그려 넣기 세트** — 진짜 ORNL 사진에 결함 (SE · DB · RH) 만 생성 모델로 그려 넣은 사진들. `gen_photo/only_ornl_gt` 가 만든다.
 - **DSCNN 라벨** — ORNL 이 사진과 함께 배포한 DSCNN 의 예측. S1 에서 그려 넣지 않은 화소의 라벨로 쓴다.
 
 ## 세 단계
@@ -30,8 +30,8 @@
 ## 순서
 
 ```bash
-# 0) 그려 넣기 세트 — gen_photo 의 compose. 학습이 아니다 (이미 학습된 생성 모델로 그린다)
-cd DefSeg_AM/experiments/generators/gen_photo/docker
+# 0) 그려 넣기 세트 — gen_photo/only_ornl_gt 의 compose. 학습이 아니다 (이미 학습된 생성 모델로 그린다)
+cd DefSeg_AM/experiments/generators/gen_photo/only_ornl_gt/docker
 GENAUG_PHASE=insert docker compose up -d --build        # GPU 2 · 3 으로 약 2시간 40분 → cache/genaug/sets/ins_v1/
 docker compose logs -f
 #   GPU 4대로 하려면 앞에 NVIDIA_VISIBLE_DEVICES=0,1,2,3 (약 1시간 20분 — GPU 0 · 1 · 2 의 서빙 컨테이너와 함께 쓴다)
@@ -46,7 +46,7 @@ docker compose logs -f
 
 `train` 이 알아서 하는 일:
 1. S1 의 데이터셋이 없으면 만든다 (CPU, 몇 분 — 세트의 라벨에서 빈 화소를 DSCNN 라벨로 채운다 → `cache/v9_s1/ins_v1__dscnn/`).
-2. 세트의 점검을 한 번 돈다 (GPU 1대, 1 – 2분 → `figures/v9_checks/ins_v1/insert_check.md`). 경고만 하고 멈추지 않는다.
+2. 세트의 점검을 한 번 돈다 (GPU 1대, 1 – 2분 → `experiments/segmentation/v9_staged/figures/checks/ins_v1/insert_check.md`). 경고만 하고 멈추지 않는다.
 3. S1 → S2 → S3 을 차례로 학습한다. **끝난 단계는 건너뛴다** — 끊겼으면 같은 명령을 다시 준다 (단계의 중간부터 잇지는 못한다. 그 단계를 처음부터 다시 돈다).
 
 배포할 모델: `checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S3/full/last.pt`
@@ -77,7 +77,7 @@ cd DefSeg_AM/experiments/segmentation/v9_staged/docker
 # fold 0 에서 세 구성 (GPU 4대, 약 8시간): J 2시간 + S 2시간 + GS 4시간
 DEFSEG_V9_PHASE=cv docker compose up -d --build
 docker compose logs -f
-#   → figures/v9_compare/sz1036/cv_compare.md   (fold 가 끝날 때마다 다시 쓴다)
+#   → experiments/segmentation/v9_staged/figures/compare/sz1036/cv_compare.md   (fold 가 끝날 때마다 다시 쓴다)
 
 # 나머지 fold — fold 마다 약 10시간 (J 2 + S 4 + GS 4)
 DEFSEG_V9_PHASE=cv DEFSEG_V9_FOLDS="1 2 3 4" docker compose up -d --build
@@ -122,7 +122,7 @@ HBNU 의 클래스별 IoU: J — IS 0.50 · PS 0.44 · RS 0.16 · SE 0.38 · SP 
 - S3 학습 중의 HBNU 검증 점수 (1036²) 는 1,000 step 에 0.18 에 닿은 뒤 10,000 step 까지 그대로다 (가장 높던 때 0.197 @ 4,500 · 0.190 @ 4,000). 더 오래 배워서 오르지 않는다 — 모자란 것은 학습 길이가 아니라 본 공정의 수다.
 - fold 0 의 HBNU 검증에는 RH 가 한 레이어 (PR-41-130 — HBNU 의 RH 화소 대부분이 여기 있어 학습에 거의 없다), DB 가 2 레이어 39 화소뿐이다. 이 둘의 IoU (0.00 – 0.07) 는 읽지 않는다 — 그래서 6 클래스 평균을 함께 본다.
 
-표 전체 (1036² · 앞 단계의 모델 · 클래스별 차) 는 `figures/v9_compare/sz1036/cv_compare.md`, 로그는 `logs/v9/cv_f0_J-S-GS_2026-11-30.log`.
+표 전체 (1036² · 앞 단계의 모델 · 클래스별 차) 는 `experiments/segmentation/v9_staged/figures/compare/sz1036/cv_compare.md`, 로그는 `logs/v9/cv_f0_J-S-GS_2026-11-30.log`.
 
 **J 로 배포할 모델을 만들려면** (두 사람 GT 전부 — 기존 125 + HBNU 199 레이어, 10,000 step, GPU 4대 약 2시간. 생성 데이터는 쓰지 않는다. 2026-12-01 에 스모크 확인):
 
@@ -192,7 +192,7 @@ compose 프로젝트 이름은 `defseg-v9` 다. 이 compose 는 `Data/HBNU` 를 
 ## 산출물
 
 ```
-cache/genaug/sets/ins_v1/                         그려 넣기 세트 (gen_photo)
+cache/genaug/sets/ins_v1/                         그려 넣기 세트 (gen_photo/only_ornl_gt)
     visible/{0,1}/{id}.png                          사진 — 다시 그린 자리 밖은 원본과 값이 같다
     annotations/{id}.npy                            넣은 것만 적은 라벨 (나머지 -1)
     touched/{id}.npz                                다시 그린 화소
@@ -200,16 +200,16 @@ cache/genaug/sets/ins_v1/                         그려 넣기 세트 (gen_phot
 cache/v9_s1/ins_v1__dscnn/                        S1 의 학습용 데이터셋 (v6 의 로더가 읽는 구성)
     visible → 세트의 사진 (링크) · annotations/ · index.csv · classes.json
     s1_labels.json                                  대응표 · 클래스별 화소 · 점검 I4
-figures/v9_checks/ins_v1/insert_check.{md,json}   세트의 점검 I2 · I3
+experiments/segmentation/v9_staged/figures/checks/ins_v1/insert_check.{md,json}   세트의 점검 I2 · I3
 checkpoints/<run>-S1|S2|S3/full/{last.pt, last_raw.pt}
-figures/<run>-S1|S2|S3/v6/full/{run.json, curve.csv, result.json, stage.json}
-figures/<run>-S3/v6/full/fit-{hbnu,legacy}_{native,resized}_last/     fit phase
+experiments/segmentation/v9_staged/figures/<run>-S1|S2|S3/v6/full/{run.json, curve.csv, result.json, stage.json}
+experiments/segmentation/v9_staged/figures/<run>-S3/v6/full/fit-{hbnu,legacy}_{native,resized}_last/     fit phase
 
 교차검증 (`<cfg>` = J · S · GS, `<단계>` = J | S2 · S3 | S1 · S2 · S3, k = fold):
 checkpoints/…_v9-<cfg>-s42-<단계>/cv/f<k>/{last.pt, last_raw.pt, best.pt}      (GS 의 S1 은 full/ 의 것을 쓴다)
-figures/…_v9-<cfg>-s42-<단계>/v6/cv/f<k>/{run.json, curve.csv, result.json, stage.json}
-figures/…_v9-<cfg>-s42-<단계>/v6/cv/f<k>/val-f<k>-{hbnu,legacy}_{native,resized}_last/   검증 몫의 채점 (v6 의 채점과 같은 형식)
-figures/v9_compare/sz1036/cv_compare.{md,json}                               비교 표와 판정
+experiments/segmentation/v9_staged/figures/…_v9-<cfg>-s42-<단계>/v6/cv/f<k>/{run.json, curve.csv, result.json, stage.json}
+experiments/segmentation/v9_staged/figures/…_v9-<cfg>-s42-<단계>/v6/cv/f<k>/val-f<k>-{hbnu,legacy}_{native,resized}_last/   검증 몫의 채점 (v6 의 채점과 같은 형식)
+experiments/segmentation/v9_staged/figures/compare/sz1036/cv_compare.{md,json}                               비교 표와 판정
 experiments/segmentation/v9_staged/splits/cv5_v1/{legacy,hbnu,joint}_f<k>.json                        fold 의 검증 목록 (`data/fold_lists.py`)
 ```
 
@@ -225,7 +225,7 @@ experiments/segmentation/v9_staged/splits/cv5_v1/{legacy,hbnu,joint}_f<k>.json  
 | I4 | DSCNN 의 Printed 가 CAD 파트 안에 있는가 — 사진과 라벨의 층 · 좌표가 맞게 짝지어졌는가 (기준 0.95, 못 미치면 멈춘다) | `s1data` |
 | I5 | 다시 그린 자리 밖의 화소가 원본과 같은가 (다르면 멈춘다) | 세트를 만들 때 |
 
-I1 (사람이 보는 시트) 은 2026-12-01 에 만들었다 — `python -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.insert_sheet [--n 10]` (CPU 몇 초) → `figures/v9_checks/ins_v1/samples/{full_01, full_02, zoom}.png`.
+I1 (사람이 보는 시트) 은 2026-12-01 에 만들었다 — `python -m DefSeg_AM.experiments.segmentation.v9_staged.scripts.insert_sheet [--n 10]` (CPU 몇 초) → `experiments/segmentation/v9_staged/figures/checks/ins_v1/samples/{full_01, full_02, zoom}.png`.
 라벨 맵 | 원본 (용융 직후) | 생성 (용융 직후) | 원본 (도포 직후) | 생성 (도포 직후) 를 나란히 놓는다 (`full` = 레이어 전체, `zoom` = 넣은 객체 하나씩 확대). 레이어는 규칙으로 고른다 (빌드 · 클래스를 번갈아, 넣은 화소 수가 중앙값인 장). 사용자의 확인 전이다.
 
 ### 세트 `ins_v1` 의 결과 (2026-11-28)
@@ -245,7 +245,7 @@ I1 (사람이 보는 시트) 은 2026-12-01 에 만들었다 — `python -m DefS
 - 빈 그리기는 결함으로 더 읽히지 않는다 (그리기 전보다 낮다) — 다시 그린 자리의 매끈한 자국이 결함처럼 보이지는 않는다는 뜻이다.
 - S1 데이터셋의 클래스별 화소: Pow 84.96% · Prt 3.86% · RS 1.29% · RH 0.52% · SE 0.05% · SP 4.51% · OM 0.003% · DB 0.17% · 미레이블 4.65%.
   RH · SE 는 거의 전부, DB 는 대부분이 넣은 것이고 RS · SP · OM 은 DSCNN 라벨에서 온다. IS · PS 는 없다.
-- 기록: `figures/v9_checks/ins_v1/insert_check.{md,json}`, `cache/v9_s1/ins_v1__dscnn/s1_labels.json`, 컨테이너 로그 `logs/v9/`.
+- 기록: `experiments/segmentation/v9_staged/figures/checks/ins_v1/insert_check.{md,json}`, `cache/v9_s1/ins_v1__dscnn/s1_labels.json`, 컨테이너 로그 `logs/v9/`.
 
 ## 스모크 (2026-11-27)
 
@@ -260,7 +260,7 @@ I1 (사람이 보는 시트) 은 2026-12-01 에 만들었다 — `python -m DefS
 스모크를 다시 하려면 (GPU 한 대):
 
 ```bash
-cd DefSeg_AM/experiments/generators/gen_photo/docker && GENAUG_PHASE=insert NVIDIA_VISIBLE_DEVICES=3 GENAUG_EXTRA=--quick docker compose up --build
+cd DefSeg_AM/experiments/generators/gen_photo/only_ornl_gt/docker && GENAUG_PHASE=insert NVIDIA_VISIBLE_DEVICES=3 GENAUG_EXTRA=--quick docker compose up --build
 cd .
 DEFSEG_V9_PHASE=train NPROC=1 NVIDIA_VISIBLE_DEVICES=3 DEFSEG_V9_SET=ins_v1_quick DEFSEG_V9_VARIANT=smoke DEFSEG_V9_EXTRA=--quick \
   docker compose -p defseg-v9-smoke up --build --exit-code-from defseg-am-v9
@@ -302,7 +302,7 @@ DEFSEG_V9_PHASE=train NPROC=1 NVIDIA_VISIBLE_DEVICES=3 DEFSEG_V9_SET=ins_v1_quic
   학습한 레이어에서도 RS 0.65 · SP 0.50 은 낮다.
 
 만든 법: S3 의 두 칸은 `fit` phase (GPU 한 대, 93초). 나머지는 같은 채점 껍데기를 run 이름과 꼬리표만 바꿔 불렀다 (`--run-name <run> --data hbnu|legacy --tag-prefix unseen-hbnu|fit-legacy|nogt-legacy`, 한 번에 40 – 50초).
-결과는 `figures/<run>/v6/full/<꼬리표>_{native,resized}_last/metrics.json` (v6 전수의 기존 GT 칸은 그 run 의 `trainfit_*`). 1036² 의 값은 원본 해상도와 0.02 안에서 같다. 학습 · 채점 로그는 `logs/v9/`.
+결과는 `experiments/segmentation/v9_staged/figures/<run>/v6/full/<꼬리표>_{native,resized}_last/metrics.json` (v6 전수의 기존 GT 칸은 그 run 의 `trainfit_*`). 1036² 의 값은 원본 해상도와 0.02 안에서 같다. 학습 · 채점 로그는 `logs/v9/`.
 
 ## 알아둘 것
 

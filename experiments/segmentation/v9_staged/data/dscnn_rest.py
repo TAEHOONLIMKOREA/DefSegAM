@@ -4,7 +4,7 @@
     DefSeg_AM/venv/bin/python -m DefSeg_AM.experiments.segmentation.v9_staged.data.dscnn_rest                 # ins_v1 → cache/v9_s1/ins_v1__dscnn/
     DefSeg_AM/venv/bin/python -m DefSeg_AM.experiments.segmentation.v9_staged.data.dscnn_rest --rest none     # 나머지를 미레이블로 둔 것 (GS-U)
 
-그려 넣기 세트 (`cache/genaug/sets/<세트>/`, gen_photo 가 만든다) 에는 **넣은 것만** 라벨이 있다. 여기서 한 장의 라벨을 이렇게 만든다:
+그려 넣기 세트 (`cache/genaug/sets/<세트>/`, gen_photo/only_ornl_gt 가 만든다) 에는 **넣은 것만** 라벨이 있다. 여기서 한 장의 라벨을 이렇게 만든다:
 
     다시 그리지 않은 화소   ORNL 이 배포한 DSCNN 예측 (v1 캐시의 label.npy) 을 새 번호로 옮긴 값 (`config_v9.ORNL12_TO_NEW`)
     다시 그린 화소          세트의 라벨 그대로 — 넣은 결함은 그 클래스, 빈 그리기의 안쪽은 정상, 둘레의 띠는 미레이블 (-1)
@@ -119,7 +119,7 @@ def main() -> None:
 
     src = cfg.INSERT_SETS_DIR / args.set
     if not (src / "manifest.json").is_file():
-        raise SystemExit(f"FATAL: 그려 넣기 세트 {src} 없음 (또는 만드는 중 — manifest.json 이 없다). gen_photo 의 insert phase 로 만든다")
+        raise SystemExit(f"FATAL: 그려 넣기 세트 {src} 없음 (또는 만드는 중 — manifest.json 이 없다). gen_photo/only_ornl_gt 의 insert phase 로 만든다")
     man = json.loads((src / "manifest.json").read_text(encoding="utf-8"))
     if man.get("kind") != "insert":
         raise SystemExit(f"FATAL: {src} 는 그려 넣기 세트가 아니다 (kind={man.get('kind')!r}) — 레이어를 통째로 그린 세트에는 DSCNN 라벨을 채울 수 없다")

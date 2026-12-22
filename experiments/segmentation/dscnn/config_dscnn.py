@@ -1,6 +1,6 @@
 """DSCNN 재구현 — 사람 GT 만으로 학습해 DefSeg-AM (v4 – v7) 과 같은 검증 레이어에서 견준다.
 
-버전이 아니다 (`experiments/generators/gen_photo/` 처럼 따로 둔 실험 폴더). 클래스 · 데이터셋 · fold · 채점은 **v6 의 것을 임포트해** 그대로 쓴다
+버전이 아니다 (`experiments/generators/gen_photo/only_ornl_gt/` 처럼 따로 둔 실험 폴더). 클래스 · 데이터셋 · fold · 채점은 **v6 의 것을 임포트해** 그대로 쓴다
 (`pbf-2026.11` 10-class, `Data/ORNL/DSCNN_Dataset_pbf-2026.11`, `inlayer` 22 레이어, v6 의 confusion matrix 채점).
 달라지는 것은 모델과 그 모델의 학습 방식뿐이다.
 
@@ -50,6 +50,20 @@ TILE_SIZE: dict[str, int] = {
 TILE_SIZE_ORNL = 178
 
 
+# 위의 표에 없는 장비 (HBNU · 생성 데이터): 225 px @ 1834 px (베드의 12%) 를 사진의 긴 변에 맞춰 옮긴다 (정함 — scripts/compare_gt_all.py 의 hbnu 와 같은 규칙)
+NEW_SOURCE_TILE = (225, 1834)
+
+# 생성 데이터 (--synth-set, 2026-12-15 사용자 요청). 사람 GT 학습에 생성 레이어의 타일을 섞는다 — v7 과 같은 뜻의 몫: 뽑는 타일의 30% 가 생성 데이터다
+SYNTH_SHARE = 0.3
+# 생성 사진은 HBNU 사진 틀 (가로 1726 × 세로 1706 — gen_dataset 의 FRAME) 을 1036² 로 줄여 그린 것이다. DSCNN 은 원본 해상도로 보므로 그 틀로 되돌려 키워
+# HBNU 사진과 배율을 맞춘다 (정함 — 사진 bilinear, 라벨 nearest)
+SYNTH_FRAME_WH = (1726, 1706)
+
+
+def tile_size_new_source(hw: tuple[int, int]) -> int:
+    return int(round(NEW_SOURCE_TILE[0] * max(hw) / NEW_SOURCE_TILE[1]))
+
+
 def tile_size_for(group: str) -> int:
     if group not in TILE_SIZE:
         raise KeyError(f"FATAL: 소스 {group!r} 의 타일 크기가 config_dscnn.TILE_SIZE 에 없다")
@@ -94,7 +108,7 @@ INFER_PIXEL_BUDGET = 24 * 450 * 450
 # ============================================================================
 OUTPUT_DIR = Path(__file__).resolve().parents[3]
 CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
-FIGURE_DIR = OUTPUT_DIR / "figures"
+FIGURE_DIR = Path(__file__).resolve().parent / "figures"   # 이 실험의 폴더 안 (2026-12-11 — 전에는 루트의 figures/)
 
 
 def default_run_name(seed: int = RANDOM_SEED, tag: str = "") -> str:

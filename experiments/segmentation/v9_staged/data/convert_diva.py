@@ -1,7 +1,7 @@
 """DIVA 내보내기 (zip 을 푼 폴더) → v6 로더가 그대로 읽는 구성의 데이터셋.
 
     cd <DefSeg_AM 의 부모 폴더>
-    DefSeg_AM/venv/bin/python -m DefSeg_AM.experiments.segmentation.v9_staged.data.convert_diva            # Data/HBNU/diva_labels_* 전부
+    DefSeg_AM/venv/bin/python -m DefSeg_AM.experiments.segmentation.v9_staged.data.convert_diva            # Data/HBNU/HBNU_Dataset_raw* (· diva_labels_*) 전부
     DefSeg_AM/venv/bin/python -m DefSeg_AM.experiments.segmentation.v9_staged.data.convert_diva --overwrite
 
 내보내기를 그대로는 학습에 넣을 수 없는 까닭과 여기서 하는 일:
@@ -172,7 +172,7 @@ def _git_stamp() -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description="DIVA 내보내기 → v6 로더가 읽는 구성의 데이터셋")
     ap.add_argument("--src", type=Path, default=cfg.HBNU_DATA_DIR, help="내보내기를 푼 폴더들이 있는 곳")
-    ap.add_argument("--exports", nargs="*", default=None, help="쓸 내보내기 폴더 이름 (기본: --src 아래 diva_labels_* 전부)")
+    ap.add_argument("--exports", nargs="*", default=None, help="쓸 내보내기 폴더 이름 (기본: --src 아래 HBNU_Dataset_raw* · diva_labels_* 전부)")
     ap.add_argument("--out", type=Path, default=cfg.HBNU_PBF_ROOT)
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--workers", type=int, default=16)
@@ -181,9 +181,9 @@ def main() -> None:
     if args.exports:
         exports = [args.src / e for e in args.exports]
     else:
-        exports = sorted(p for p in args.src.glob(cfg.HBNU_EXPORT_GLOB) if p.is_dir() and (p / "index.csv").is_file())
+        exports = sorted({p for g in cfg.HBNU_EXPORT_GLOBS for p in args.src.glob(g) if p.is_dir() and (p / "index.csv").is_file()})
     if not exports:
-        raise SystemExit(f"FATAL: {args.src} 에 내보내기 폴더 ({cfg.HBNU_EXPORT_GLOB}) 가 없다")
+        raise SystemExit(f"FATAL: {args.src} 에 내보내기 폴더 ({' · '.join(cfg.HBNU_EXPORT_GLOBS)}) 가 없다")
     out: Path = args.out
     if out.exists():
         if not args.overwrite:

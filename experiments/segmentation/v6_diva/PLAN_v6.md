@@ -349,7 +349,7 @@ L21 · 17-4 · GP 의 16 레이어는 같은 날 사용자가 준 규칙대로 �
 
 합계는 **IS 9 레이어 (native 3.65 M px), PS 33 레이어 (55.09 M px), 미레이블 3 레이어 (243 px)** 다 (영역을 채운 뒤의 값. 기존 IS 화소 57.38 M 가운데 95% 가 PS 로 갔다).
 확신이 "중간" 이하인 것은 15 레이어다 — IS 화소의 23% (L21 `0000004` · `0000006` · `0000013` 과 BJ21 2 레이어), PS 화소의 9.6% (L21 4, 17-4 2, BJ21 2, H13 2 레이어).
-판정 결과를 색으로 겹친 그림은 `figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/dataset_checks/old_is_decisions_*.png` 에, 레이어별 화소 수와 파일 경로는 같은 폴더의 `old_is_layers.csv` 에 있다.
+판정 결과를 색으로 겹친 그림은 `experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/dataset_checks/old_is_decisions_*.png` 에, 레이어별 화소 수와 파일 경로는 같은 폴더의 `old_is_layers.csv` 에 있다.
 
 알아 둘 것.
 
@@ -411,7 +411,7 @@ v6 의 로더는 Peregrine 주석과 DIVA 내보내기를 같은 방법으로 �
   OM 78 K (그중 파트 마스크 안쪽의 Soot 65 K), DB 0.84 M, IS 3.65 M, PS 55.09 M. 미레이블 24.6 M = 원본의 미레이블 23.6 M + 대응이 없는 클래스 1.05 M (판정에서 미레이블로 둔 기존 IS 는 243 px 뿐이다).
 - 검증 (2026-11-17, 부록 B): 이미지 250장이 원본 tif 와 화소 단위로 같다. 라벨 125장이 변환 코드와 따로 짠 구현의 결과와 화소 단위로 같다.
   `classes.json` 이 DIVA 의 스키마에서 만든 것과 같다. native 화소 수가 §2.3 의 표와, 1036² 로 줄인 레이어별 화소 수가 §7.1 의 표와 같다.
-- 눈으로 확인하는 그림 (소스마다 한 레이어): `figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/dataset_checks/`.
+- 눈으로 확인하는 그림 (소스마다 한 레이어): `experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/dataset_checks/`.
 
 ### 3.2 DIVA 내보내기
 
@@ -772,7 +772,7 @@ Copy-Paste 의 위치 규칙 (§5.5) 둘뿐이다. DIVA 데이터도 캐시도 �
 | R2 v5 `inlayer` 모델 | v5 의 `cv/inlayer/last.pt` 의 11-class 예측을 `V4_TO_NEW` 로 옮겨 (Swelling → SE, Under Melting → 대응 없음) 새 매핑의 정답으로 채점 | Powder 0.904, Printed 0.895, IS 0.008, PS 0, RS 0.423, RH 0.355, SE 0.737, SP 0.001, OM 0.568, DB 0.425 — 결함 mIoU 0.315 (1036²). 원본 해상도: Powder 0.922, Printed 0.909, RS 0.260, RH 0.356, SE 0.734, OM 0.298, DB 0.444 — 0.263. IS ∪ PS 0.742 / 0.844 |
 | R3 v4 | `stage2_best.pt` 를 같은 방법으로. v4 는 이 22 레이어를 학습에 썼다 — 참고만 | Powder 0.852, Printed 0.544, IS 0, PS 0, RS 0.061, RH 0, SE 0.134, SP 0.200, OM 0.013, DB 0.002 — 결함 mIoU 0.051 (1036²). 원본 해상도: Printed 0.413, 결함 mIoU 0.031. IS ∪ PS 0.063 (원본 해상도) |
 
-R2 · R3 는 2026-11-17 에 채점한 값이다 (compose 의 `baselines` phase. 결과는 `figures/<run>/v6/cv/inlayer/ref_*/`).
+R2 · R3 는 2026-11-17 에 채점한 값이다 (compose 의 `baselines` phase. 결과는 `experiments/segmentation/v6_diva/figures/<run>/v6/cv/inlayer/ref_*/`).
 
 R2 를 읽는 법.
 - **정답이 그대로인 클래스** (Printed · RS · RH · DB): 맞은 화소 수가 v5 자신의 채점과 한 화소까지 같다 — 같은 경로로 채점했다는 확인이다.
@@ -804,7 +804,7 @@ R2 를 읽는 법.
 
 **P0 결과** (2026-11-17, 풀런 1회 · seed 42. 10,000 step 에 118.6분, 1.46 step/s, 오류 없음) — 같은 내용을 표와 함께 정리한 문서는 `RESULTS_v6.md` §1 이다.
 
-산출물은 `figures/<run>/v6/cv/` 의 `summary.md` · `curves.png` · `inlayer/` 이고, 로그는 `logs/v6_cv_inlayer_2026-11-17.log` 다.
+산출물은 `experiments/segmentation/v6_diva/figures/<run>/v6/cv/` 의 `summary.md` · `curves.png` · `inlayer/` 이고, 로그는 `logs/v6_cv_inlayer_2026-11-17.log` 다.
 
 | | Pow | Prt | IS | PS | RS | RH | SE | SP | OM | DB | 결함 mIoU |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -942,7 +942,7 @@ DefSeg_AM/experiments/segmentation/v6_diva/
 - **캐시**: P0 는 캐시 없이 돈다 — v5 의 `GTPool` 처럼 시작할 때 125 레이어를 1036² 로 줄여 RAM 에 둔다 (v5 에서 16초).
   캐시는 DIVA 내보내기가 들어오는 P1 부터 만든다: `cache/v6_sz1036/{legacy/<소스>, diva/<mc_id>_<pp_id>}/{visible_0, visible_1, label}.npy` + `pix_per_sample.npy` + `manifest.json`.
   캐시로 옮길 때 Peregrine 쪽 클래스 화소표가 P0 의 `run.json` 과 같은지 대조한다. v1 이미지 캐시와 ORNL HDF5 에 의존하지 않는다.
-- **run-name**: `vitb14_reg_dpt_dual_sz1036_10cls_v6`. 산출물 배치는 v5 와 같다 — fold 실행 (P0 · P1) 은 `checkpoints/<run-name>/cv/<fold>/{best, last}.pt` 와 `figures/<run-name>/v6/cv/<fold>/…`,
+- **run-name**: `vitb14_reg_dpt_dual_sz1036_10cls_v6`. 산출물 배치는 v5 와 같다 — fold 실행 (P0 · P1) 은 `checkpoints/<run-name>/cv/<fold>/{best, last}.pt` 와 `experiments/segmentation/v6_diva/figures/<run-name>/v6/cv/<fold>/…`,
   그 밖의 실행은 `checkpoints/<run-name>/<ID>/{best, last, last_raw}.pt` (예: `M0_s42`, `A1`).
 - **compose** (`experiments/segmentation/v6_diva/docker/`, 사용법은 그 폴더의 README): `DEFSEG_V6_PHASE = cv | summarize | eval | baselines | review | train | trainfit | infer | ornl_compare | convert`.
   `build_cache` · `split` 은 DIVA 내보내기가 온 뒤 P1 에서 더한다 (지금 주면 FATAL 로 알려 준다).
@@ -967,13 +967,13 @@ DefSeg_AM/experiments/segmentation/v6_diva/
      compose 의 phase 를 모두 `--quick` (224², 6 step) 으로 돌렸다 — fold 세 종류 (고정 목록 · 소스 안 · 소스 통째), GPU 2장 DDP, TTA · 후처리, ORNL 추론, 변환.
    - 확인하지 못한 것: 실제 길이의 학습 (1036², 10,000 step, GPU 4장) 은 돌리지 않았다. 속도 · 메모리는 v5 에서 잰 값으로 어림한 것이다 (모델 구조와 데이터 크기가 같다).
 3. **(실행 — 사용자) 끝났다 (2026-11-17).** **P0** (118.6분): `cd DefSeg_AM/experiments/segmentation/v6_diva/docker && DEFSEG_V6_PHASE=cv DEFSEG_V6_FOLDS=inlayer docker compose up -d --build`.
-   `배선 확인` 은 "같다" 였고, `figures/<run>/v6/cv/summary.md` 를 §7.1 의 순서로 읽은 것을 §7.1 끝의 "P0 결과" 에 적었다 (정리한 문서는 `RESULTS_v6.md` §1).
+   `배선 확인` 은 "같다" 였고, `experiments/segmentation/v6_diva/figures/<run>/v6/cv/summary.md` 를 §7.1 의 순서로 읽은 것을 §7.1 끝의 "P0 결과" 에 적었다 (정리한 문서는 `RESULTS_v6.md` §1).
    - **전수 학습 · ORNL 비교 — 끝났다 (2026-11-18).** 사용자의 요청으로 계획의 순서보다 먼저 했다 (계획에서는 합격 뒤의 일이다).
      `DEFSEG_V6_PHASE=train` (125 레이어 전부, 검증 없음, 114.4분 — 이번에는 요청에 학습이 들어 있어 Claude 가 띄웠다) → `full/last.pt`,
      `DEFSEG_V6_PHASE=ornl_compare` (ORNL 5 빌드의 무작위 100 레이어에서 DSCNN · v4 · v5 · v6, §6.5). 결과는 `RESULTS_v6.md` §2 · §3.
      이 모델은 D10 · D4 를 반영하기 전의 데이터셋으로 배운 것이다. 판정이나 규칙을 바꿔 다시 변환하면 전수 학습도 다시 해야 한다.
 4. **(사용자 — P0 와 나란히 해도 된다)** 기존 IS 의 판정 확인 (D4). `legacy_review.csv` 는 2026-11-17 에 Claude 가 채웠다 (§2.4).
-   검토 시트 (`figures/<run>/dataset_checks/review_sheet_*.png` — 레이어마다 두 사진과 지금 들어간 라벨. compose 의 `review` phase 가 만든다) 를 보고
+   검토 시트 (`experiments/segmentation/v6_diva/figures/<run>/dataset_checks/review_sheet_*.png` — 레이어마다 두 사진과 지금 들어간 라벨. compose 의 `review` phase 가 만든다) 를 보고
    고칠 곳이 있으면 `decision` 을 고쳐 다시 변환한다 (`convert` phase). 먼저 볼 것은 확신이 중간 이하인 15 레이어다 (`review_sheet_uncertain_*.png`) — 그 가운데서도 경사 띠를 읽어 PS 로 보낸 L21 의 4 레이어.
    표본 점검: Swelling 을 SE 로 읽어도 되는지, L21 · 17-4 의 Soot 가 파트 위에 얼마나 있는지, BJ21 의 세로형 RS, MS 의 RH 에서 모델이 선 사이를 채운 것이 맞는지 (§1.1-13).
    판정을 고쳤으면 P0 를 한 번 더 돌린다 (§7.1 의 "넓히기").
@@ -1087,7 +1087,7 @@ DEFAULT_CV_FOLDS = ("inlayer",)
 - **DIVA 쪽 사실**: 안내서, 그리고 이 서버의 DIVA 사본 `/home/taehoon/3DPX_DIVA_SAM` (2026-11-09 판) 의 `schema_pbf_2026_11.json` 과 내보내기 코드
   (`backend/FlaskServer/FlaskServer_partial_LB.py`). 스키마 내용은 안내서와 같다.
 - **예시 덱의 공정 수** (§3.2): `docs/DEFECT_EXAMPLE_PROCESSES.md` §1.
-- **v5 의 결과** (§1.1): `figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/cv/` 의 `summary.md` 와 fold 폴더 (`loso_L21/`, `inlayer/`) 의 `{curve.csv, result.json, run.json}`,
+- **v5 의 결과** (§1.1): `experiments/segmentation/v5_gtonly/figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/cv/` 의 `summary.md` 와 fold 폴더 (`loso_L21/`, `inlayer/`) 의 `{curve.csv, result.json, run.json}`,
   `{eval_native_last, ref_v4}/{per_class_metrics.csv, confusion_matrix.csv, metrics.json}`. 소스별 값은 `metrics.json` 의 `by_source` 다. `loso_L21` 의 학습 로그는 `logs/v5_cv_loso_L21_2026-11-17.log`.
   놓친 비율 · 잘못 짚은 비율과 "Swelling 을 합친 SE" 는 두 폴더의 `confusion_counts.npy` 에서 다시 계산했다.
 - **변환한 데이터셋의 검증** (§3.1): 2026-11-17 에 변환 코드를 임포트하지 않는 스크립트로 산출물의 파일만 읽어 대조했다. 라벨은 위의 통계 스크립트가 쓰던 매핑 구현으로 원본에서
@@ -1102,7 +1102,7 @@ DEFAULT_CV_FOLDS = ("inlayer",)
 - **RH · RS 주석의 굵기, 소스별 검증 화소의 몫** (§1.1-13 – 15): 2026-11-17 에 125 레이어의 주석을 native 해상도에서 연결 성분 (8방향) 으로 나눠 계산했다.
   굵기는 성분의 면적 ÷ 긴 변이고, 소스마다 면적으로 가중한 중앙값을 1036² 배율로 옮겼다. MS 의 RH 주석 모양은 `0000009` · `0000014` · `0000024` 를 그려 본 것이다.
   `0000014` · `0000024` 는 RH 가 가장 많은 420 px 창을 원본 해상도로 확대해 봤다 (각 1곳 — 전수 검토가 아니다).
-  그림은 `figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/annotation_checks/` 에 있다.
+  그림은 `experiments/segmentation/v5_gtonly/figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/annotation_checks/` 에 있다.
 - **새 매핑의 1036² 통계, inlayer 분할, sampler, class weight, Copy-Paste 가능 성분** (§2.3, §2.4, §5.4–5.6, §7.1): 2026-11-17 에 125 레이어를 v5 의 `GTPool` 과 같은 방법
   (라벨 NEAREST) 으로 줄여 계산했다. 같은 스크립트로 v5 매핑의 값을 내어 v5 `inlayer` 의 `run.json` (`class_train_px` · `class_val_px`) 과 한 화소까지 같음을 확인했다.
   스크립트는 repo 에 두지 않았다 — P0 의 `run.json` 과 로그가 같은 수치를 다시 낸다.
@@ -1111,6 +1111,6 @@ DEFAULT_CV_FOLDS = ("inlayer",)
 - **Soot 의 모양** (§2.3): 17-4 `0000004`, L21 `0000015`, MS `0000019` 세 레이어를 그려 본 것이다. 전수 검토가 아니다.
 - **구현의 확인과 기준선** (§5.5, §7.1, §11-2): 2026-11-17. Copy-Paste 가 붙는 비율은 P0 의 학습 103 레이어에서 sampler 분포대로 1,500번 뽑아
   `CopyPasteSampler` 를 확률 1 로 불러 센 것이다 (스크립트는 repo 에 두지 않았다). R1–R3 는 compose 의 `baselines` phase (GPU 1장, 51초) 로 냈고
-  결과는 `figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/inlayer/ref_{copy_resized, v5_native, v5_resized, v4_native, v4_resized}/` 에 있다.
+  결과는 `experiments/segmentation/v6_diva/figures/vitb14_reg_dpt_dual_sz1036_10cls_v6/v6/cv/inlayer/ref_{copy_resized, v5_native, v5_resized, v4_native, v4_resized}/` 에 있다.
   R2 의 맞은 화소 수는 v5 의 `cv/inlayer/eval_native_last/confusion_counts.npy` 와 대조했다 — Printed 9,950,589 · RS 32,691 · RH 1,086,422 · DB 76,907 px 가 같고,
   SE 와 Swelling 을 합친 315,997 px 도 같다 (원본 해상도). 스모크는 GPU 2 · 3 에서 `--quick` 으로 돌렸고 산출물 (`…sz224…`) 은 지웠다.

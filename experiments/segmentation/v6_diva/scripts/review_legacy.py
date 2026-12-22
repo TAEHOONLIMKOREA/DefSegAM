@@ -10,7 +10,7 @@ PS 는 "그림자 + 경사면이 두 사진에 다 보인다" 가 기준이라 �
 판정을 고치려면: `experiments/segmentation/v6_diva/legacy_review.csv` 의 decision (IS / PS / ignore) · fill (yes / 빈칸) 을 고치고,
 호스트에서 `python -m DefSeg_AM.experiments.segmentation.v6_diva.data.convert_legacy --overwrite` 로 다시 변환한 뒤 (약 3분) 이 시트를 다시 만든다.
 
-출력: figures/<run>/dataset_checks/review_sheet_<n>_<소스>.png
+출력: experiments/segmentation/v6_diva/figures/<run>/dataset_checks/review_sheet_<n>_<소스>.png
 
 사용 (CWD = DefSeg_AM 의 부모 폴더):
     python -m DefSeg_AM.experiments.segmentation.v6_diva.scripts.review_legacy                     # 45 레이어 전부

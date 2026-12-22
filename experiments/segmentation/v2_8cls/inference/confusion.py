@@ -10,7 +10,7 @@ experiments/segmentation/v2_8cls/inference/infer.py 처럼 이 파일 안에 sel
   - --stage 2 --cv       : 8 fold 각각을 자기 held-out source 에 평가 → fold별 + 통합 행렬
                            (= 진짜 leave-one-source-out cross-val confusion)
 
-출력 (기본 figures/<run>/v2/<tag>/confusion/):
+출력 (기본 experiments/segmentation/v2_8cls/figures/<run>/v2/<tag>/confusion/):
     confusion_counts.npy          : (8, 8) int64 — rows=GT, cols=Pred
     confusion_matrix.csv          : 위 행렬 + class 이름 헤더
     per_class_metrics.csv         : support / IoU / precision / recall / top-confusion

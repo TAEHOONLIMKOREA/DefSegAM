@@ -19,7 +19,7 @@ old — 옛 11-class 모델 (R2 = v5, R3 · B0 = v4, B1 = v5 전수 학습)
       - 옛 모델은 Soot 를 미레이블로 두고 배웠다. 새 정답의 SP (대부분 Soot) 에서는 낮게 나오는 것이 정상이다
     행렬은 "대응 없음" 열을 하나 더 둔 11 × 11 이다 (정답 쪽 11번째 행은 비어 있다).
 
-출력 (figures/<run>/v6/<full | cv/<fold>>/):
+출력 (experiments/segmentation/v6_diva/figures/<run>/v6/<full | cv/<fold>>/):
     ref_copy_resized/                                copy
     <tag-prefix>[_swnone]_<native|resized>/          old
   파일 구성은 evaluate.py 와 같다 (metrics.json, confusion_*.{npy,csv,png}, per_class_metrics.csv).

@@ -1,12 +1,12 @@
 """v5 검증 fold 요약 — 곡선을 모아 표 · 그림 · 권장 길이를 낸다 (학습 없음, GPU 불필요). PLAN_v5 §6.1.
 
 읽는 것 (fold 마다, 학습이 남긴 파일):
-    figures/<run>/v5/cv/<fold>/curve.csv        step 별 검증 지표 (학습용 가중치 · EMA 사본)
-    figures/<run>/v5/cv/<fold>/run.json         학습 · 검증 표본, 채점 클래스
-    figures/<run>/v5/cv/<fold>/eval_native_last/metrics.json   (있으면) native 해상도 채점
-    figures/<run>/v5/cv/<fold>/ref_v4/metrics.json             (있으면) 같은 표본에서의 v4
+    experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/<fold>/curve.csv        step 별 검증 지표 (학습용 가중치 · EMA 사본)
+    experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/<fold>/run.json         학습 · 검증 표본, 채점 클래스
+    experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/<fold>/eval_native_last/metrics.json   (있으면) native 해상도 채점
+    experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/<fold>/ref_v4/metrics.json             (있으면) 같은 표본에서의 v4
 
-쓰는 것 (figures/<run>/v5/cv/):
+쓰는 것 (experiments/segmentation/v5_gtonly/figures/<run>/v5/cv/):
     summary.csv, summary.md, summary.json, curves.png
 
 권장 길이: loso fold 들 (둘 이상) 의 EMA 결함 mIoU 를 step 별로 평균한 곡선의 최고점 P 를 찾는다.

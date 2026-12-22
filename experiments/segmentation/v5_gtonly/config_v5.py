@@ -227,7 +227,7 @@ REF_EVAL_BUILD = "2021-07-13 TCR Phase 1 Build 1"
 # ============================================================================
 OUTPUT_DIR = Path(__file__).resolve().parents[3]
 CHECKPOINT_DIR = OUTPUT_DIR / "checkpoints"
-FIGURE_DIR = OUTPUT_DIR / "figures"
+FIGURE_DIR = Path(__file__).resolve().parent / "figures"   # 이 실험의 폴더 안 (2026-12-11 — 전에는 루트의 figures/)
 CACHE_DIR = OUTPUT_DIR / "cache"
 
 # 참고 평가 (confusion phase) 만 캐시를 읽는다: 이미지는 v1, 라벨은 v4 캐시 (클래스 공간이 같다).

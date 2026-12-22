@@ -99,14 +99,14 @@ Build 1 의 layer 8 개 (10%-90% 구간 균등) 에서 모든 버전의 predicti
 
 | Layer | Figure |
 |---:|---|
-| 357 | [layer0357.png](../../../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer0357.png) |
-| 765 | [layer0765.png](../../../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer0765.png) |
-| 1174 | [layer1174.png](../../../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer1174.png) |
-| 1582 | [layer1582.png](../../../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer1582.png) |
-| 1991 | [layer1991.png](../../../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer1991.png) |
-| 2399 | [layer2399.png](../../../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer2399.png) |
-| 2808 | [layer2808.png](../../../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer2808.png) |
-| 3217 | [layer3217.png](../../../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer3217.png) |
+| 357 | [layer0357.png](../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer0357.png) |
+| 765 | [layer0765.png](../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer0765.png) |
+| 1174 | [layer1174.png](../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer1174.png) |
+| 1582 | [layer1582.png](../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer1582.png) |
+| 1991 | [layer1991.png](../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer1991.png) |
+| 2399 | [layer2399.png](../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer2399.png) |
+| 2808 | [layer2808.png](../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer2808.png) |
+| 3217 | [layer3217.png](../figures/comparison_v1_v2_v3/2021-07-13_TCR_Phase_1_Build_1/comparison/layer3217.png) |
 
 ---
 
@@ -200,5 +200,5 @@ PYTHONPATH=. ./DefSeg_AM/venv/bin/python -m DefSeg_AM.scripts.compare_v1_v2_v3 \
 ```
 
 산출물:
-- `DefSeg_AM/figures/comparison_v1_v2_v3/<build>/comparison/layer*.png` — 정성 비교 figure 8개
-- `DefSeg_AM/figures/comparison_v1_v2_v3/<build>/comparison_metrics.json` — confusion matrix + per-class IoU + mIoU
+- `DefSeg_AM/experiments/segmentation/figures/comparison_v1_v2_v3/<build>/comparison/layer*.png` — 정성 비교 figure 8개
+- `DefSeg_AM/experiments/segmentation/figures/comparison_v1_v2_v3/<build>/comparison_metrics.json` — confusion matrix + per-class IoU + mIoU

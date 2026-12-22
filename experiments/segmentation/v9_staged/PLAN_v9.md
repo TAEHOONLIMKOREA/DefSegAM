@@ -1,7 +1,7 @@
 # DefSeg-AM v9 계획 — 생성 데이터 → 기존 GT → HBNU GT 의 세 단계 학습 (PLAN_v9)
 
 > **상태 (2026-11-27 밤): 전부 학습 (배포할 모델) 을 돌릴 수 있다.** 사용자의 결정 — 시간이 없어 사람 GT 를 전부 학습한 모델을 먼저 만들고, 기준선 · 교차검증은 나중에 따로 한다.
-> 구성은 요청하신 그대로다 (생성 → 기존 GT → HBNU). 만든 것: 그려 넣기 세트를 만드는 코드 (`experiments/generators/gen_photo/synth/insert.py` · `write_insert_set.py`), S1 의 라벨 (`data/dscnn_rest.py`),
+> 구성은 요청하신 그대로다 (생성 → 기존 GT → HBNU). 만든 것: 그려 넣기 세트를 만드는 코드 (`experiments/generators/gen_photo/only_ornl_gt/synth/insert.py` · `write_insert_set.py`), S1 의 라벨 (`data/dscnn_rest.py`),
 > 학습 껍데기 (`training/train.py`), 채점 껍데기, 세트 점검, compose. 스모크까지 확인했다 — 실행법과 스모크의 결과는 [docker/README.md](docker/README.md).
 > **2026-11-28 새벽**: 그려 넣기 세트 `ins_v1` 을 만들었고 (GPU 4대 72분, 2,523 장) S1 의 데이터셋과 세트 점검도 끝났다 — 관문의 결과는 §3.8. 세 단계 학습의 풀런은 사용자가 띄운다 (첫 시도는 GitHub 의 504 로 백본을 읽다가 멈췄다 — 고쳤다).
 > **2026-11-28 아침 — 세 단계 학습의 풀런이 끝났다** (GS · seed 42, 단계마다 114분). 배포할 모델은 `checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v9-GS-s42-S3/full/last.pt`.
@@ -137,7 +137,7 @@ ORNL 사진은 기존 GT 의 한 소스 (L21) 와 같은 장비 (ConceptLaser M2
 
 ### 3.3 넣는 규칙
 
-`w600_v1` 을 만들 때 사람 GT 를 재서 정한 규칙을 그대로 쓴다 (`experiments/generators/gen_photo/synth/label_map.py`).
+`w600_v1` 을 만들 때 사람 GT 를 재서 정한 규칙을 그대로 쓴다 (`experiments/generators/gen_photo/only_ornl_gt/synth/label_map.py`).
 
 - **SE** — 부품 가장자리에 걸쳐 놓는다 (진짜 SE 의 98% 가 부품 경계 3 px 안에 있다). 부품 자리는 CAD 마스크로 안다.
 - **DB · RH** — 분말 위에만 놓는다. RH 는 평행한 여러 줄의 묶음으로 넣는다.
@@ -171,7 +171,7 @@ ORNL 사진은 기존 GT 의 한 소스 (L21) 와 같은 장비 (ConceptLaser M2
 
 겹치는 곳은 그려 넣은 결함과 그 둘레 띠가 DSCNN 라벨을 덮는다.
 
-**라벨은 세트 안에 따로 둔다.** 생성 세트에는 "어디에 무엇을 넣었는가" 만 저장하고, DSCNN 라벨을 채우는 일은 v9 쪽에서 한다. 까닭은 둘이다: `experiments/generators/gen_photo/` 가 DSCNN 예측을 읽지 않는다는 규칙을 지킬 수 있고, **"나머지는 라벨 없음"** 으로 바꾼 실험을 사진을 다시 그리지 않고 돌릴 수 있다 (§6 의 선택 실행 GS-U).
+**라벨은 세트 안에 따로 둔다.** 생성 세트에는 "어디에 무엇을 넣었는가" 만 저장하고, DSCNN 라벨을 채우는 일은 v9 쪽에서 한다. 까닭은 둘이다: `experiments/generators/gen_photo/only_ornl_gt/` 가 DSCNN 예측을 읽지 않는다는 규칙을 지킬 수 있고, **"나머지는 라벨 없음"** 으로 바꾼 실험을 사진을 다시 그리지 않고 돌릴 수 있다 (§6 의 선택 실행 GS-U).
 
 DSCNN 라벨의 알려진 성질 (v6 의 ORNL 비교, `experiments/segmentation/v6_diva/RESULTS_v6.md` §3):
 - 사람 GT 로 배운 v6 와 화소의 95.2% 가 같다. Spatter 의 넓이도 비슷하다 (4.3% 대 4.9%).
@@ -187,7 +187,7 @@ DSCNN 라벨의 알려진 성질 (v6 의 ORNL 비교, `experiments/segmentation/
 ### 3.7 누출 규칙
 
 - HBNU 는 생성 (모양 · 생성 모델) 에 쓰지 않는다 (§3.6). 학습 단계는 그 fold 의 검증 공정을 읽지 않는다. 그래서 **HBNU 의 점수 (주 지표) 는 모든 fold 에서 깨끗하다.**
-- 생성 모델과 모양 은행은 기존 GT 의 `inlayer` 검증 22 레이어와 L21 의 20 레이어를 본 적이 없다 (`experiments/generators/gen_photo/splits/holdout_v1.json`). 그대로 둔다.
+- 생성 모델과 모양 은행은 기존 GT 의 `inlayer` 검증 22 레이어와 L21 의 20 레이어를 본 적이 없다 (`experiments/generators/gen_photo/only_ornl_gt/splits/holdout_v1.json`). 그대로 둔다.
   이 22 레이어가 v9 의 fold 0 의 기존 GT 검증 몫이다 (§4.3). **fold 1 – 4 의 기존 GT 검증 레이어는 생성 모델이 학습 때 본 사진이다** — 구성 GS 의 fold 1 – 4 에서 기존 GT 의 점수 (보조 지표) 는 조금 낙관적일 수 있다. J 와 S 는 생성 모델을 쓰지 않으므로 해당이 없다. 기존 GT 에서 GS 와 S 를 견줄 때는 fold 0 의 값을 먼저 본다.
 - S1 에 ORNL 의 M2 장비 사진이 들어가므로, **`loso_L21` 은 더 이상 "본 적 없는 장비" 의 시험이 아니다.** v9 에서는 쓰지 않는다 (§7).
 
@@ -221,7 +221,7 @@ B4 의 DB 는 경고로 남기고 학습을 그대로 돌린다 (점검은 멈�
 ### 3.9 지운 것 (2026-11-27)
 
 - `cache/genaug/sets/w600_v1` (600 장, 1.1 GB) 와 `smoke24_v0` (24 장) 을 지웠다.
-- 만든 설정은 `figures/genaug/sets/w600_v1/deleted_set_{config,manifest}.json` 에 남겼다 (같은 명령이면 같은 세트가 다시 나온다, GPU 2대 70분).
+- 만든 설정은 `experiments/generators/gen_photo/only_ornl_gt/figures/sets/w600_v1/deleted_set_{config,manifest}.json` 에 남겼다 (같은 명령이면 같은 세트가 다시 나온다, GPU 2대 70분).
 - 생성 모델의 가중치 (`checkpoints/genaug/fill_w256/`), v7 의 W 실행 결과와 점검 그림은 그대로 있다. **v7 의 W 명령은 세트가 없어 이제 돌지 않는다.**
 
 ---
@@ -230,7 +230,7 @@ B4 의 DB 는 경고로 남기고 학습을 그대로 돌린다 (점검은 멈�
 
 ### 4.1 변환 (끝남)
 
-`Data/HBNU/diva_labels_20261127_180054_9c20df/` (내보내기를 푼 것, 200 레이어) → `Data/HBNU/HBNU_Dataset_pbf-2026.11/` (199 레이어). 스크립트는 `experiments/segmentation/v9_staged/data/convert_diva.py` 다.
+`Data/HBNU/HBNU_Dataset_raw(diva)/` (내보내기를 푼 것, 200 레이어 — 2026-12-13 까지의 이름은 `diva_labels_20261127_180054_9c20df`) → `Data/HBNU/HBNU_Dataset_pbf-2026.11/` (199 레이어). 스크립트는 `experiments/segmentation/v9_staged/data/convert_diva.py` 다.
 
 - 두 사진과 라벨을 시계 방향으로 90° 돌렸다. 내보내기는 리코팅 방향이 세로이고, 모델은 가로로 맞춘 사진으로 배운다. 돌린 뒤 RS 가 전부 가로 줄 (859 만 화소 / 세로 0), RH 가 전부 세로 줄인 것을 확인했다.
 - `index.csv` 에 `recoat_axis = horizontal` 을 적었다. v6 의 로더가 그대로 읽는다 (199 레이어 전부 읽어 확인).
@@ -405,14 +405,14 @@ experiments/segmentation/v9_staged/
 ├── scripts/compare_runs.py   실행들을 한 표로 — 단계별 · 채점 세트별 · fold 별, 그리고 fold 를 합친 값
 └── docker/                   compose (Data/HBNU 를 읽기 전용으로 마운트한다)
 
-experiments/generators/gen_photo/                       [고칠 것] 그려 넣기 방식의 세트
+experiments/generators/gen_photo/only_ornl_gt/                       [고칠 것] 그려 넣기 방식의 세트
 ├── synth/insert.py           배경 사진에 결함 자리를 잡고 창 단위로 그린다 (빈 그리기 포함)
 ├── synth/write_set.py        --mode insert (모양 은행은 기존 GT 의 것만 — §3.6)
 └── checks/insert_*.py        관문 I1 – I5
 ```
 
 - v9 는 v6 · v7 을 임포트한다 (v8 과 같다, D11). v6 · v7 의 코드는 고치지 않는다.
-- 순서: ① fold 확정 (끝남) → ② `gen_photo` 의 그려 넣기 세트 + 관문 → ③ v9 의 데이터 · 학습 코드 + 스모크 (`--quick`) → ④ 세트 만들기 → ⑤ 학습은 직접 실행 → ⑥ 결과 확인.
+- 순서: ① fold 확정 (끝남) → ② `gen_photo/only_ornl_gt` 의 그려 넣기 세트 + 관문 → ③ v9 의 데이터 · 학습 코드 + 스모크 (`--quick`) → ④ 세트 만들기 → ⑤ 학습은 직접 실행 → ⑥ 결과 확인.
 - 스모크는 GPU 3 번에서 돈다. 오늘 GPU 2 번에 5.5 GB 가 올라와 있다 (새 서빙 컨테이너 `diva-embed-service` 로 보인다).
 
 ---
@@ -458,12 +458,12 @@ experiments/generators/gen_photo/                       [고칠 것] 그려 넣�
 |---|---|
 | 클래스별 화소 · 레이어 (§2.2) | 두 데이터셋의 `conversion.json` (2026-11-27 집계) |
 | DSCNN 라벨의 클래스 비율 (§2.2, §3.5) | `cache/resized_sz1036/<build>/label.npy` 를 배경 캐시의 레이어 절반 (빌드마다 297 – 322 장) 에서 센 것, 2026-11-27 |
-| 생성 모델의 클래스별 측정 (§2.3) | `figures/genaug/fill_w256/check_2026-11-18/`, `figures/genaug/sets/w600_v1/` (관문 K2) |
-| v7 의 W 결과 (§1) | `experiments/segmentation/v7_aug/PLAN_v7.md` 의 "주 실험의 결과", `figures/v7_compare/sz1036/` |
-| v4 · v5 · v6 의 GT 검증 점수 (§1) | `figures/…_v7-W-s42/v6/cv/inlayer/gt_val22_last/summary.md` |
+| 생성 모델의 클래스별 측정 (§2.3) | `experiments/generators/gen_photo/only_ornl_gt/figures/fill_w256/code/check_2026-11-18/`, `experiments/generators/gen_photo/only_ornl_gt/figures/sets/w600_v1/` (관문 K2) |
+| v7 의 W 결과 (§1) | `experiments/segmentation/v7_aug/PLAN_v7.md` 의 "주 실험의 결과", `experiments/segmentation/v7_aug/figures/compare/sz1036/` |
+| v4 · v5 · v6 의 GT 검증 점수 (§1) | `experiments/segmentation/v7_aug/figures/…_v7-W-s42/v6/cv/inlayer/gt_val22_last/summary.md` |
 | DSCNN 과 v6 의 일치 · RS 의 행 너비 (§3.5) | `experiments/segmentation/v6_diva/RESULTS_v6.md` §3 |
-| HBNU 변환 · 점검 (§4.1) | `Data/HBNU/HBNU_Dataset_pbf-2026.11/conversion.json`, `Data/HBNU/check_2026-11-27/` |
+| HBNU 변환 · 점검 (§4.1) | `Data/HBNU/HBNU_Dataset_pbf-2026.11/conversion.json`, `Data/HBNU/code/check_report_of_raw(2026-11-27)/` (옛 이름 `check_2026-11-27`) |
 | HBNU 의 fold (§4.2) | `experiments/segmentation/v9_staged/splits/hbnu_cv5_v1.json` (`data/split_hbnu.py`, seed 20261127) |
 | 기존 GT 의 fold (§4.3) | `experiments/segmentation/v6_diva/config_v6.py` 의 `CV_FOLDS` — 다섯 fold 가 125 레이어를 겹치지 않게 나누는 것을 2026-11-27 에 v6 의 `split_by_fold` 로 확인 |
-| 기준선 0.467 · σ 0.0035 (§4.3) | `figures/v7_compare/sz1036/inlayer.md` (seed 42 · 43 · 44) |
+| 기준선 0.467 · σ 0.0035 (§4.3) | `experiments/segmentation/v7_aug/figures/compare/sz1036/inlayer.md` (seed 42 · 43 · 44) |
 | 10,000 step 에 약 2시간 (§5.1) | v6 · v7 · v8 의 실행 기록 (114 – 119분, GPU 4대) |

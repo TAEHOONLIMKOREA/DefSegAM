@@ -1,9 +1,9 @@
 """v8 — 기준선 (보정 없음) 과 v8 의 실행을 fold 마다 한 표로 모으고 PLAN_v8 §4.4 의 판정을 낸다. GPU 를 쓰지 않는다.
 
-읽는 것: figures/<run>/v6/cv/<fold>/eval_<해상도>_<which>/metrics.json   — v6 의 evaluate 가 쓴 것 그대로
+읽는 것: experiments/segmentation/v8_norm/figures/<run>/v6/cv/<fold>/eval_<해상도>_<which>/metrics.json   — v6 의 evaluate 가 쓴 것 그대로
          기준선 = v7 의 꼬리표 `N` 실행 (`…_10cls_v7-N-s<seed>`. `inlayer` seed 42 는 v6 의 실행) — v7 의 비교 스크립트가 모으는 것과 같다
          v8     = `…_10cls_v8-<꼬리표>-s<seed>`
-쓰는 것: figures/v8_compare/sz<img>/{<fold>.md, summary.json}
+쓰는 것: experiments/segmentation/v8_norm/figures/compare/sz<img>/{<fold>.md, summary.json}
 
 판정 (PLAN_v8 §4.4 — 문턱은 제안값):
   재는 값 = 결함 mIoU (원본 해상도, last.pt)
@@ -67,7 +67,7 @@ def collect(fold: str, img_size: int, resolution: str, which: str) -> list[dict]
         m = _load(Path(r["path"]))
         if m is not None:
             runs.append(dict(m, variant=BASE, seed=r["seed"], run=r["run"], norm_set=None))
-    for d in sorted(v6cfg.FIGURE_DIR.glob(f"*_dpt_dual_sz{img_size}_10cls_v8-*-s*")):
+    for d in sorted(cfg.FIG_DIR.glob(f"*_dpt_dual_sz{img_size}_10cls_v8-*-s*")):
         mt = RUN_RE.search(d.name)
         if not mt:
             continue

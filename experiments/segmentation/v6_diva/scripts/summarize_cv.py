@@ -1,17 +1,17 @@
 """v6 검증 fold 요약 — 곡선과 채점 결과를 모아 표 · 그림을 낸다 (학습 없음, GPU 불필요). PLAN_v6 §7.1 의 읽는 순서를 따른다.
 
 읽는 것 (fold 마다):
-    figures/<run>/v6/cv/<fold>/curve.csv                        step 별 검증 지표 (학습용 가중치 · EMA 사본, 학습 해상도)
-    figures/<run>/v6/cv/<fold>/run.json                         학습 · 검증 표본, 클래스별 화소 수, 배선 확인 결과
-    figures/<run>/v6/cv/<fold>/eval_{native,resized}_last/metrics.json      (있으면) v6 `last.pt` 의 채점
-    figures/<run>/v6/cv/<fold>/ref_copy_resized/metrics.json                (있으면) R1 복사 기준선
-    figures/<run>/v6/cv/<fold>/ref_v5_{native,resized}/metrics.json         (있으면) R2 — 같은 fold 의 v5 모델을 새 id 로 옮긴 것
-    figures/<run>/v6/cv/<fold>/ref_v4_{native,resized}/metrics.json         (있으면) R3 — v4 `stage2_best.pt` 를 새 id 로 옮긴 것
-    figures/<v5 run>/v5/cv/<fold>/curve.csv                     (있으면) 같은 이름의 v5 fold 곡선 — 클래스별 곡선 그림의 참고선
+    experiments/segmentation/v6_diva/figures/<run>/v6/cv/<fold>/curve.csv                        step 별 검증 지표 (학습용 가중치 · EMA 사본, 학습 해상도)
+    experiments/segmentation/v6_diva/figures/<run>/v6/cv/<fold>/run.json                         학습 · 검증 표본, 클래스별 화소 수, 배선 확인 결과
+    experiments/segmentation/v6_diva/figures/<run>/v6/cv/<fold>/eval_{native,resized}_last/metrics.json      (있으면) v6 `last.pt` 의 채점
+    experiments/segmentation/v6_diva/figures/<run>/v6/cv/<fold>/ref_copy_resized/metrics.json                (있으면) R1 복사 기준선
+    experiments/segmentation/v6_diva/figures/<run>/v6/cv/<fold>/ref_v5_{native,resized}/metrics.json         (있으면) R2 — 같은 fold 의 v5 모델을 새 id 로 옮긴 것
+    experiments/segmentation/v6_diva/figures/<run>/v6/cv/<fold>/ref_v4_{native,resized}/metrics.json         (있으면) R3 — v4 `stage2_best.pt` 를 새 id 로 옮긴 것
+    experiments/segmentation/v5_gtonly/figures/<v5 run>/v5/cv/<fold>/curve.csv                     (있으면) 같은 이름의 v5 fold 곡선 — 클래스별 곡선 그림의 참고선
 
 쓰는 것:
-    figures/<run>/v6/cv/{summary.md, summary.csv, summary.json, curves.png}
-    figures/<run>/v6/cv/<fold>/class_curves.png                 클래스별 IoU 곡선 (v6 · v5 참고선 · 복사 기준선)
+    experiments/segmentation/v6_diva/figures/<run>/v6/cv/{summary.md, summary.csv, summary.json, curves.png}
+    experiments/segmentation/v6_diva/figures/<run>/v6/cv/<fold>/class_curves.png                 클래스별 IoU 곡선 (v6 · v5 참고선 · 복사 기준선)
 
 권장 길이는 v5 와 같은 규칙이다: loso fold 들 (둘 이상) 의 EMA 결함 mIoU 를 step 별로 평균한 곡선의 최고점 P 를 찾는다.
   - 최고점이 마지막 10% 구간에 있으면 아직 오르는 중일 수 있으므로 줄이지 않는다.
@@ -106,7 +106,7 @@ def load_fold(fold_dir: Path) -> dict | None:
         if p.exists():
             out["evals"][key] = json.loads(p.read_text())
     # 같은 이름의 v5 fold 곡선 (참고선). 학습 해상도가 같을 때만 견줄 수 있다
-    v5_dir = cfg.FIGURE_DIR / cfg.V5_RUN_NAME / "v5" / "cv" / fold_dir.name
+    v5_dir = cfg.run_figure_dir(cfg.V5_RUN_NAME) / "v5" / "cv" / fold_dir.name
     if (v5_dir / "curve.csv").exists() and (v5_dir / "run.json").exists():
         v5_meta = json.loads((v5_dir / "run.json").read_text())
         same_val = sorted(v5_meta.get("val_samples", [])) == sorted(meta.get("val_samples", []))
@@ -677,7 +677,7 @@ def main():
     args = ap.parse_args()
 
     run_name = args.run_name or cfg.default_run_name(args.backbone, args.img_size)
-    cv_dir = cfg.FIGURE_DIR / run_name / "v6" / "cv"
+    cv_dir = cfg.run_figure_dir(run_name) / "v6" / "cv"
     if not cv_dir.is_dir():
         ap.error(f"검증 fold 결과가 없다: {cv_dir}")
 

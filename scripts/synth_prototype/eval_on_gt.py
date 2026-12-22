@@ -30,7 +30,7 @@ torch.set_num_threads(int(sys.argv[2]) if len(sys.argv) > 2 else 16)
 dev = torch.device("cpu")
 IMG = cfg.IMG_SIZE
 A = cfg.CLASS_ABBRS_V5
-run_dir = Path("DefSeg_AM/figures") / cfg.default_run_name() / "v5" / "cv"
+run_dir = Path("DefSeg_AM/experiments/segmentation/v5_gtonly/figures") / cfg.default_run_name() / "v5" / "cv"
 val_keys = json.loads((run_dir / "inlayer" / "run.json").read_text())["val_samples"]
 
 samples = enumerate_samples_v5()

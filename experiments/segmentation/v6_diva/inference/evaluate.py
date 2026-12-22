@@ -9,7 +9,7 @@
 그래서 그룹 (소스) 별 표를 함께 낸다.
 
 채점할 표본:
-  --fold <name>       그 fold 가 떼어 둔 표본. 학습이 남긴 figures/<run>/v6/cv/<fold>/run.json 의 목록을 읽고, 없으면 fold 정의로 다시 계산한다
+  --fold <name>       그 fold 가 떼어 둔 표본. 학습이 남긴 experiments/segmentation/v6_diva/figures/<run>/v6/cv/<fold>/run.json 의 목록을 읽고, 없으면 fold 정의로 다시 계산한다
   --groups a b ...    그룹 (Peregrine 소스) 이름으로 직접 지정
   (둘 다 없으면 125 레이어 전부 — 전수 학습 모델에게는 학습 데이터 자체이므로 일반화 지표가 아니다)
 
@@ -18,7 +18,7 @@
   --which             last (기본 — 배포 후보) | best | last_raw
   --checkpoint PATH   임의의 v6 (10-class) ckpt. 옛 11-class 모델은 inference/baselines.py 로 채점한다
 
-출력 (figures/<run>/v6/<full | cv/<fold>>/<tag>/, tag = <prefix>_<native|resized>_<which>[_tta][_pp], 기본 prefix 는 eval):
+출력 (experiments/segmentation/v6_diva/figures/<run>/v6/<full | cv/<fold>>/<tag>/, tag = <prefix>_<native|resized>_<which>[_tta][_pp], 기본 prefix 는 eval):
     confusion_counts.npy, confusion_matrix.csv, per_class_metrics.csv, confusion_row_normalized.png,
     metrics.json (클래스별 IoU · 정밀도 · 재현율, 놓침 · 잘못 짚음, 혼동 쌍, IS ∪ PS, 그룹별 표), (옵션) panels/*.png
 

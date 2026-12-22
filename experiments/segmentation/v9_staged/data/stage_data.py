@@ -46,7 +46,7 @@ def stage_root(stage: str, set_name: str = cfg.INSERT_SET, rest: str = "dscnn") 
         root = cfg.s1_root(set_name, rest)
         rec = root / cfg.S1_RECORD
         if not rec.is_file():
-            raise SystemExit(f"FATAL: S1 의 데이터셋 {root} 없음 — 그려 넣기 세트를 만든 뒤 (gen_photo 의 insert phase) "
+            raise SystemExit(f"FATAL: S1 의 데이터셋 {root} 없음 — 그려 넣기 세트를 만든 뒤 (gen_photo/only_ornl_gt 의 insert phase) "
                              f"`DEFSEG_V9_PHASE=s1data` 로 만든다 (python -m DefSeg_AM.experiments.segmentation.v9_staged.data.dscnn_rest)")
         doc = json.loads(rec.read_text(encoding="utf-8"))
         if not (root / "visible" / "0").is_dir():

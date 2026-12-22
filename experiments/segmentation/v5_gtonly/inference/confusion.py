@@ -2,11 +2,11 @@
 
 **이 수치는 정답 대비 성능이 아니다.** ORNL HDF5 의 `segmentation_results` 는 DSCNN 의 예측이고,
 v5 는 이것을 학습에도 길이 · ckpt 선정에도 쓰지 않는다. v1–v4 가 모두 Build 1 에서 같은 표를 냈으므로
-나란히 볼 수 있게 같은 형식으로 낸다 (v4: figures/<v4 run>/v4/stage2/confusion/).
+나란히 볼 수 있게 같은 형식으로 낸다 (v4: experiments/segmentation/v4_11cls/figures/<v4 run>/v4/stage2/confusion/).
 
 클래스 공간이 v4 와 같아 v4 의 라벨 캐시 (cache/resized_sz1036_v4) 를 그대로 읽는다.
 
-출력 (기본 figures/<run>/v5/full/build1_vs_dscnn/):
+출력 (기본 experiments/segmentation/v5_gtonly/figures/<run>/v5/full/build1_vs_dscnn/):
     confusion_counts.npy, confusion_matrix.csv, per_class_metrics.csv, confusion_row_normalized.png
 
 사용 (CWD = DefSeg_AM 의 부모 폴더):

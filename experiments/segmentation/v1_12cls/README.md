@@ -72,7 +72,8 @@ DefSeg_AM/
 │
 ├── experiments/segmentation/v2_8cls/                   # 8-class + cross-val + DSCNN aug 변종
 │
-├── cache/ checkpoints/ figures/ logs/   # (gitignore) v1·v2 공유 출력 (run-name 으로 구분)
+├── cache/ checkpoints/ logs/   # 공유 출력 (run-name 으로 구분. cache · checkpoints 는 gitignore)
+│                               # 그림 · 결과 표는 각 실험 폴더의 figures/ 안 (2026-12-11 — v1 은 experiments/segmentation/v1_12cls/figures/<run>/)
 └── paper/ requirements.txt
 ```
 
@@ -134,7 +135,7 @@ bash DefSeg_AM/experiments/segmentation/v1_12cls/scripts/run_stage2.sh   # 동�
 ```bash
 ./DefSeg_AM/venv/bin/python -m DefSeg_AM.experiments.segmentation.v1_12cls.inference.infer \
     --run-name vits14_dpt_dual_sz1036_1gpu_nanfix --stage 2
-# → figures/<run_name>/stage2/inference/<build>/layerXXXX.png
+# → experiments/segmentation/v1_12cls/figures/<run_name>/stage2/inference/<build>/layerXXXX.png
 #   (visible/0, visible/1, DSCNN pred, our prediction 4-panel)
 ```
 

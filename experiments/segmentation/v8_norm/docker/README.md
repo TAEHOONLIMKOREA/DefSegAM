@@ -37,7 +37,7 @@
 - NVIDIA driver + nvidia-container-toolkit (host), Docker / docker compose v2, `DefSeg_AM/venv`
 - `Data/ORNL/DSCNN_Dataset_pbf-2026.11` — 사람 GT (v6 의 `convert` phase 가 만든다)
 - `check` phase 만: 기준선의 ckpt — `checkpoints/vitb14_reg_dpt_dual_sz1036_10cls_v6/cv/inlayer/last.pt`, `checkpoints/…_v7-N-s42/cv/loso_L21/last.pt`
-- `compare` phase 만: 기준선의 채점 결과 (`figures/<기준선 run>/v6/cv/<fold>/eval_native_last/metrics.json`) — 2026-11-19 에 만든 것이 있다
+- `compare` phase 만: 기준선의 채점 결과 (`experiments/segmentation/v7_aug/figures/<기준선 run>/v6/cv/<fold>/eval_native_last/metrics.json` — 기준선은 v7 의 `N` 실행이라 v7 의 폴더에 있다) — 2026-11-19 에 만든 것이 있다
 - 호스트 UID/GID 매칭용 `.env`
 
 ```bash
@@ -50,10 +50,10 @@ echo "UID_GID=$(id -u):$(id -g)" > .env
 ```bash
 cd DefSeg_AM/experiments/segmentation/v8_norm/docker
 
-# 1) 보정 세트 (CPU, 세트 하나에 약 4분) → cache/v8_norm/{b115, bl115}/ , 점검은 figures/v8_norm/<세트>/
+# 1) 보정 세트 (CPU, 세트 하나에 약 4분) → cache/v8_norm/{b115, bl115}/ , 점검은 experiments/segmentation/v8_norm/figures/norm_sets/<세트>/
 DEFSEG_V8_PHASE=norm docker compose up --build
 
-# 2) 0단계 — 학습 없는 민감도 점검 (GPU 1대) → figures/v8_check/sz1036_s42/
+# 2) 0단계 — 학습 없는 민감도 점검 (GPU 1대) → experiments/segmentation/v8_norm/figures/check/sz1036_s42/
 DEFSEG_V8_PHASE=check NVIDIA_VISIBLE_DEVICES=2 docker compose up --build
 
 # 3) 학습 — 판정 fold 둘을 seed 42 로. 2회, 약 4시간 (GPU 4대). 사람 GT 만 학습한다 (생성 데이터 없음)
@@ -62,7 +62,7 @@ docker compose logs -f
 #    조명 제거까지 (꼬리표 BL) — 역시 2회, 약 4시간. 사람 GT 만 학습한다
 DEFSEG_V8_PHASE=cv DEFSEG_V8_VARIANT=BL DEFSEG_V8_RUNS="42:inlayer 42:loso_L21" docker compose up -d --build
 
-# 4) 기준선과 한 표로 모으고 판정 (GPU 불필요) → figures/v8_compare/sz1036/{inlayer, loso_L21}.md
+# 4) 기준선과 한 표로 모으고 판정 (GPU 불필요) → experiments/segmentation/v8_norm/figures/compare/sz1036/{inlayer, loso_L21}.md
 DEFSEG_V8_PHASE=compare docker compose up --build
 
 docker compose down
@@ -71,7 +71,7 @@ docker compose down
 - 두 명령을 동시에 띄우지 않는다 — 같은 서비스라 뒤의 `up` 이 앞의 컨테이너를 바꿔 버린다. 한 줄에 seed 와 fold 를 여럿 주거나, 앞의 것이 끝난 뒤에 띄운다.
   (꼭 함께 돌려야 하면 `docker compose -p defseg-v8-b …` 로 프로젝트 이름을 달리 준다.)
 - **끝난 실행은 건너뛴다** (`checkpoints/<run>/cv/<fold>/last.pt` 가 있으면). 다시 돌리려면 `DEFSEG_V8_FORCE=1`. 학습 도중에 끊긴 실행은 처음부터 다시 돈다.
-- 보정 세트가 없으면 `cv` · `eval` 은 FATAL 로 멈춘다. 세트를 만든 뒤 학습 전에 `figures/v8_norm/<세트>/` 의 `check.md` 와 `sheet_<소스>.png` 를 본다.
+- 보정 세트가 없으면 `cv` · `eval` 은 FATAL 로 멈춘다. 세트를 만든 뒤 학습 전에 `experiments/segmentation/v8_norm/figures/norm_sets/<세트>/` 의 `check.md` 와 `sheet_<소스>.png` 를 본다.
 
 ## Phase
 
@@ -105,12 +105,12 @@ docker compose down
 ```
 cache/v8_norm/<세트>/                       보정 세트 — visible/{0,1}/{id}.png (보정한 사진), annotations (원본으로 가는 상대 링크),
                                             index.csv · classes.json · conversion.json (원본의 것), norm.json (소스마다의 값 · 지도 · 안전 장치)
-figures/v8_norm/<세트>/                     check.md · check.json (점검 표), maps.png (소스마다의 지도), sheet_<소스>.png (보정 전 · 후)
-figures/v8_check/sz1036_s42/                0단계 — summary.md, results.json, curves.png, fake_light.png
+experiments/segmentation/v8_norm/figures/norm_sets/<세트>/                     check.md · check.json (점검 표), maps.png (소스마다의 지도), sheet_<소스>.png (보정 전 · 후)
+experiments/segmentation/v8_norm/figures/check/sz1036_s42/                0단계 — summary.md, results.json, curves.png, fake_light.png
 checkpoints/<run>/cv/<fold>/{best, last}.pt run = vitb14_reg_dpt_dual_sz1036_10cls_v8-<꼬리표>-s<seed>
-figures/<run>/v6/cv/<fold>/                 run.json · curve.csv · result.json (v7 의 학습이 쓴다), norm_set.json (어느 보정 세트로 학습했는가),
+experiments/segmentation/v8_norm/figures/<run>/v6/cv/<fold>/                 run.json · curve.csv · result.json (v7 의 학습이 쓴다), norm_set.json (어느 보정 세트로 학습했는가),
                                             eval_{native,resized}_last/ (v6 의 채점)
-figures/v8_compare/sz1036/                  <fold>.md, summary.json
+experiments/segmentation/v8_norm/figures/compare/sz1036/                  <fold>.md, summary.json
 ```
 
 - 그림 쪽 경로에 `v6` 가 들어가는 것은 폴더를 v6 의 함수가 만들기 때문이다 (v7 과 같다).
@@ -121,15 +121,15 @@ figures/v8_compare/sz1036/                  <fold>.md, summary.json
 
 - **보정 세트 셋**: `cache/v8_norm/{b115, bl115, raw}/` (각 437 MB). 소스마다 더한 값은 L21 +17 · 17-4 −39 · GP −14 · I1 −25 · I2 −26 · MS +60 · BJ21 +3 · H13 +15.
   `bl115` 는 거기에 더해 L21 과 BJ21 의 사진을 그 소스의 조명 지도로 나눴다 (안전 장치를 지난 소스가 이 둘뿐이다). `raw` 는 화소가 원본과 같다 — 스모크용이다.
-  보정 뒤 분말의 밝기는 여덟 소스 모두 113 – 120 이다 (`figures/v8_norm/bl115/check.md`).
-- **0단계의 결과**: `figures/v8_check/sz1036_s42/` (GPU 1대로 3분 30초). 읽은 것은 [../PLAN_v8.md](../PLAN_v8.md) §9.3 에 있다. 줄이면:
+  보정 뒤 분말의 밝기는 여덟 소스 모두 113 – 120 이다 (`experiments/segmentation/v8_norm/figures/norm_sets/bl115/check.md`).
+- **0단계의 결과**: `experiments/segmentation/v8_norm/figures/check/sz1036_s42/` (GPU 1대로 3분 30초). 읽은 것은 [../PLAN_v8.md](../PLAN_v8.md) §9.3 에 있다. 줄이면:
   - `loso_L21` 은 밝기를 −40 … +60 단계 옮겨도 결함 mIoU 가 0.157 – 0.177 로, seed 의 흔들림 안에서만 움직인다 — L21 의 점수가 낮은 까닭은 밝기 차이가 아니다.
   - `inlayer` 는 밝게 하면 +0.018 까지 오르는데 거의 OM 한 클래스다 (검증 화소가 가장 적다).
   - 가짜 조명은 최대 − 최소 10% 까지 두 fold 모두 점수를 움직이지 않는다. 이 데이터의 진짜 조명을 걷어내도 점수가 그대로다 → 미리 정한 규칙대로면 `BL` 은 돌리지 않는다.
   - 조명 제거는 얹은 지도를 상관 0.95 로 되찾지만 크기의 1/3 쯤이 남는다 (2차식 면의 한계). 모든 소스를 나누면 GP 가 크게 떨어진다 — 안전 장치는 필요하다.
 - **`B` 의 풀런이 2026-11-26 에 끝났다** (seed 42, 두 fold, 119분 + 118분 — `…_10cls_v8-B-s42`). 결함 mIoU 는 `inlayer` 0.467 → 0.477, `loso_L21` 0.169 → 0.161 로 둘 다 문턱 (0.487 · 0.189) 아래다 — **밝기를 맞춰도 오르지 않았다.**
   `inlayer` 의 +0.011 은 OM 이 오르고 (0.181 → 0.348 — 잘못 짚는 화소가 절반으로) DB 가 내린 (0.466 → 0.379 — BJ21 에서 PS 와 헷갈린다) 합이고, 1036² 에서는 차이가 없다 (0.541, 기준선 0.533 – 0.545).
-  표는 `figures/v8_compare/sz1036/`, 읽은 것은 [../PLAN_v8.md](../PLAN_v8.md) §9.5, 로그는 `logs/v8_cv_B_s42_2026-11-26.log`. `BL` 과 seed 43 은 돌리지 않았다.
+  표는 `experiments/segmentation/v8_norm/figures/compare/sz1036/`, 읽은 것은 [../PLAN_v8.md](../PLAN_v8.md) §9.5, 로그는 `logs/v8_cv_B_s42_2026-11-26.log`. `BL` 과 seed 43 은 돌리지 않았다.
 
 ## 스모크에서 확인한 것 (2026-11-25)
 
@@ -149,7 +149,7 @@ DEFSEG_V8_PHASE=norm DEFSEG_V8_NORM_MODES=raw docker compose up --build         
 DEFSEG_V8_PHASE=cv NPROC=1 NVIDIA_VISIBLE_DEVICES=2 DEFSEG_V8_VARIANT=smokeraw DEFSEG_V8_NORM_SET=raw \
   DEFSEG_V8_RUNS="42:inlayer" DEFSEG_V8_EXTRA="--total-steps 30 --eval-every 15 --log-every 5" docker compose up --build
 # 로그의 loss (step 1 · 5 · 10 · 15 · 20 · 25 · 30) 가 2.3343 · 2.2285 · 2.0149 · 1.6454 · 1.4867 · 1.1849 · 1.2533 이면 같다.
-# 끝나면 checkpoints/…_v8-smokeraw-s42 와 figures/…_v8-smokeraw-s42 를 지운다 (비교 표에 끼지 않게).
+# 끝나면 checkpoints/…_v8-smokeraw-s42 와 experiments/segmentation/v8_norm/figures/…_v8-smokeraw-s42 를 지운다 (비교 표에 끼지 않게).
 ```
 
 `--quick` 과 30 step 의 점수에는 뜻이 없다. 스모크의 ckpt 와 그림은 지웠고 로그만 남겼다 (`logs/v8_*_2026-11-25.log`).
