@@ -12,7 +12,7 @@ v6 와 달라지는 곳에는 `[v7]` 표시를 했다.
 
 산출물 (폴더는 v6 의 함수로 만든다 — 그림 쪽 경로에 `v6` 가 들어가는 것은 그 때문이다):
     checkpoints/<run>/cv/<fold>/{best.pt, last.pt}   또는   checkpoints/<run>/full/{last.pt, last_raw.pt}
-    figures/<run>/v6/<full | cv/<fold>>/{run.json, curve.csv, result.json, domain_curve.csv}
+    experiments/segmentation/v7_aug/figures/<run>/v6/<full | cv/<fold>>/{run.json, curve.csv, result.json, domain_curve.csv}
     run 이름: `<backbone>_dpt_dual_sz<img>_10cls_v7-<꼬리표>-s<seed>`
 
 사용 (CWD = DefSeg_AM 의 부모 폴더) — 풀런은 compose 로 돌린다 (docker/README.md):
@@ -95,6 +95,9 @@ def parse_args() -> argparse.Namespace:
                     help="합성 세트의 이름 (cache/genaug/sets/ 아래) 또는 폴더 경로. 생략하면 v6 와 같은 학습이다")
     ap.add_argument("--synth-share", type=float, default=cfg.SYNTH_SHARE,
                     help="표본 추출에서 합성 도메인의 몫 (합성 세트를 줬을 때만 쓴다)")
+    ap.add_argument("--allow-leak", action="store_true",
+                    help="세트의 생성 모델이 이 fold 의 검증 레이어를 봤어도 멈추지 않는다 — 빠른 확인용. "
+                         "점수가 올라도 증거가 아니다 (검증이 새어 들어간 값). run.json 의 synth.leaky_fold 에 남는다")
     return ap.parse_args()
 
 
@@ -184,11 +187,16 @@ def main():
         synth_info = synth_set_info(synth_root, len(synth))
         # [v7] 누출 막기 — 세트의 생성 모델이 이 fold 의 검증 레이어를 봤으면 멈춘다 (PLAN_v7 §2.4). 전수 학습 (fold 없음) 은 막지 않는다
         vf = synth_info.get("valid_folds")
-        if args.fold is not None and vf is not None and args.fold not in vf:
+        leaky_fold = args.fold is not None and vf is not None and args.fold not in vf
+        synth_info["leaky_fold"] = leaky_fold
+        if leaky_fold and not args.allow_leak:
             raise SystemExit(
                 f"FATAL: 합성 세트 {synth_info['name']} 는 fold '{args.fold}' 에 쓸 수 없다 — 이 세트를 그린 생성 모델이 그 fold 의 "
                 f"검증 레이어를 봤다 (쓸 수 있는 fold: {vf})"
             )
+        if leaky_fold and is_main(rank):
+            log.warning(f"누출을 알고 돌린다 (--allow-leak): 합성 세트 {synth_info['name']} 를 그린 생성 모델이 fold '{args.fold}' 의 검증 레이어를 봤다 — "
+                        "이 실행의 점수가 기준선보다 높아도 증거가 아니다")
         if args.fold is not None and vf is None and is_main(rank):
             log.warning(f"합성 세트 {synth_info['name']} 의 manifest 에 valid_folds 가 없다 — 누출 여부를 확인하지 못했다")
         if args.quick:

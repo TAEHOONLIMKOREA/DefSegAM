@@ -11,11 +11,13 @@
 v6 의 채점은 실행의 `run.json` 에서 검증 표본을 읽는데, 여기서는 **다른 데이터의 검증 몫** 도 재야 하므로 `splits/cv5_v1/<데이터>_f<k>.json` 에서 읽는다.
 학습이 뗀 레이어가 그 목록과 같은지도 확인한다 (그 실행의 `run.json` — 다르면 멈춘다).
 
-결과: figures/<run>/v6/<full | cv/f<k>>/val-f<k>-<hbnu | legacy>_{native,resized}_last/{metrics.json, confusion_counts.npy, …}  (v6 의 채점과 같은 형식)
+결과: experiments/segmentation/v9_staged/figures/<run>/v6/<full | cv/f<k>>/val-f<k>-<hbnu | legacy>_{native,resized}_last/{metrics.json, confusion_counts.npy, …}  (v6 의 채점과 같은 형식)
 
 사용 (CWD = DefSeg_AM 의 부모 폴더, GPU 한 대 · 1 – 2분):
     python -m DefSeg_AM.experiments.segmentation.v9_staged.inference.evaluate_cv --variant GS --stage S3 --fold 0
     python -m DefSeg_AM.experiments.segmentation.v9_staged.inference.evaluate_cv --variant GS --stage S1 --fold 0          # S1 은 full/last.pt 를 fold 0 의 검증 몫에서
+    # v6 · v7 의 fold 실행 (기존 GT 만 학습한 것) 을 HBNU 의 검증 몫에서 — fold 0 의 기존 GT 쪽이 v6 의 inlayer 다 (2026-12-15)
+    python -m DefSeg_AM.experiments.segmentation.v9_staged.inference.evaluate_cv --run-name vitb14_reg_dpt_dual_sz1036_10cls_v7-N-s43 --fold 0 --data hbnu
 """
 from __future__ import annotations
 
@@ -44,8 +46,10 @@ def eval_dir(run_fig_dir: Path, fold: int, data: str, resolution: str) -> Path:
 
 def main():
     ap = argparse.ArgumentParser(description="v9 교차검증 — 한 구성 · 단계 · fold 의 모델을 그 fold 의 검증 몫 (HBNU · 기존 GT) 에서 채점")
-    ap.add_argument("--variant", type=str, required=True, help="구성 (꼬리표): GS · S · J")
-    ap.add_argument("--stage", type=str, required=True, choices=cfg.STAGES)
+    ap.add_argument("--variant", type=str, default=None, help="구성 (꼬리표): GS · S · J")
+    ap.add_argument("--stage", type=str, default=None, choices=cfg.STAGES)
+    ap.add_argument("--run-name", type=str, default=None,
+                    help="v9 의 구성 대신 v6 · v7 의 실행을 채점한다 (--variant · --stage 를 주지 않는다). 기존 GT 의 같은 fold 로 배운 ckpt 를 읽는다")
     ap.add_argument("--fold", type=int, required=True, choices=list(range(cfg.CV_K)))
     ap.add_argument("--data", type=str, nargs="+", default=list(EVAL_DATA), choices=list(EVAL_DATA))
     ap.add_argument("--seed", type=int, default=v6cfg.RANDOM_SEED)
@@ -57,8 +61,16 @@ def main():
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     img_size = round_to_patch(args.img_size, 14)
-    run_name = cfg.default_run_name(args.backbone, img_size, args.variant, args.seed, args.stage)
-    fold_dir = cfg.stage_fold(args.stage, args.fold)
+    if args.run_name:                                   # v6 · v7 의 실행 — 기존 GT 만 배웠으므로 단계 S2 와 같은 자리다
+        if args.variant or args.stage:
+            ap.error("--run-name 은 --variant · --stage 와 함께 주지 않는다")
+        run_name, args.stage = args.run_name, "S2"
+        fold_dir = cfg.LEGACY_CV_FOLDS[args.fold]
+    else:
+        if not (args.variant and args.stage):
+            ap.error("--variant 와 --stage (또는 --run-name) 를 준다")
+        run_name = cfg.default_run_name(args.backbone, img_size, args.variant, args.seed, args.stage)
+        fold_dir = cfg.stage_fold(args.stage, args.fold)
     ckpt_path = v6cfg.run_ckpt_dir(run_name, fold_dir) / "last.pt"
     fig_dir = v6cfg.run_fig_dir(run_name, fold_dir)
     if not ckpt_path.is_file():
@@ -100,7 +112,7 @@ def main():
                 "data": data, "tag": f"{tag}_{r}_last", "img_size": img_size, "tta": False, "postprocess": False, "resolution": r,
                 "n_layers": len(samples), "samples": [s.key for s in samples],
             }
-            print(f"\n################ {args.variant} {args.stage} · fold {args.fold} · {data} · {'원본 해상도' if r == 'native' else f'{img_size}²'} ################")
+            print(f"\n################ {args.variant or run_name} {args.stage} · fold {args.fold} · {data} · {'원본 해상도' if r == 'native' else f'{img_size}²'} ################")
             dump_scores(res[r]["total"], res[r]["by_group"], eval_dir(fig_dir, args.fold, data, r), list(v6cfg.CLASS_NAMES_V6), None, meta,
                         title=f"{run_name} {v6cfg.run_tag(fold_dir)} / {tag} (human GT, {r})")
 

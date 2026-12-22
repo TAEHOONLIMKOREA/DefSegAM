@@ -1,0 +1,48 @@
+{
+ "run_name": "vitb14_reg_dpt_dual_sz1036_10cls_v7-gen500leak-s42",
+ "folds": [
+  {
+   "fold": "inlayer",
+   "val_groups": [
+    "v2021_BJ",
+    "v2021_LPBF",
+    "v2022_17-4PH",
+    "v2022_BJ_H13",
+    "v2022_GammaPrint",
+    "v2022_Inc718_1",
+    "v2022_Inc718_2",
+    "v2022_Maraging"
+   ],
+   "n_train": 103,
+   "n_val": 22,
+   "defect_classes": [
+    "IS",
+    "PS",
+    "RS",
+    "RH",
+    "SE",
+    "SP",
+    "OM",
+    "DB"
+   ],
+   "wiring_match": true,
+   "total_steps": 10000,
+   "best_step": 9500,
+   "best_ema_defect_miou": 0.560922137145778,
+   "final_ema_defect_miou": 0.5605372301414199,
+   "final_raw_defect_miou": 0.560011045579481,
+   "final_ema_miou": 0.6317115482299992,
+   "final_ema_acc": 0.9359738546270938,
+   "native_defect_miou": 0.48242352492407026,
+   "native_miou": 0.5702824011557462,
+   "resized_defect_miou": 0.5605377039293729,
+   "copy_resized_defect_miou": null,
+   "v5_native_defect_miou": null,
+   "v5_resized_defect_miou": null,
+   "v4_native_defect_miou": null,
+   "v4_resized_defect_miou": null
+  }
+ ],
+ "loso_mean": null,
+ "recommendation": null
+}

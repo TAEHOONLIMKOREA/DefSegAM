@@ -19,7 +19,7 @@
 
 - NVIDIA driver + nvidia-container-toolkit (host), Docker / docker compose v2, `DefSeg_AM/venv`
 - `Data/ORNL/DSCNN_Dataset_pbf-2026.11` — 사람 GT (v6 의 `convert` phase 가 만든다)
-- 합성 실행만: `cache/genaug/sets/<이름>/` — 합성 세트 (gen_photo 의 `synth` phase 가 만든다 — [../../../experiments/generators/gen_photo/docker/README.md](../../../experiments/generators/gen_photo/docker/README.md). 아래 "지금 있는 것")
+- 합성 실행만: `cache/genaug/sets/<이름>/` — 합성 세트 (gen_photo/only_ornl_gt 의 `synth` phase 가 만든다 — [../../../generators/gen_photo/only_ornl_gt/docker/README.md](../../../generators/gen_photo/only_ornl_gt/docker/README.md). 아래 "지금 있는 것")
 - 호스트 UID/GID 매칭용 `.env`
 
 ```bash
@@ -41,7 +41,7 @@ docker compose logs -f
 DEFSEG_V7_PHASE=cv DEFSEG_V7_VARIANT=W DEFSEG_V7_SYNTH_SET=w600_v1 DEFSEG_V7_RUNS="42:inlayer 42:loso_L21" docker compose up -d --build
 #    목록 대신 seed 만 줘도 된다 (fold 의 기본값이 판정 fold 둘이다): DEFSEG_V7_SEEDS="42"
 
-# 3) 실행들을 한 표로 모으고 판정 (GPU 불필요) → figures/v7_compare/sz1036/{inlayer, loso_L21}.md
+# 3) 실행들을 한 표로 모으고 판정 (GPU 불필요) → experiments/segmentation/v7_aug/figures/compare/sz1036/{inlayer, loso_L21}.md
 DEFSEG_V7_PHASE=compare docker compose up --build
 
 docker compose down
@@ -61,8 +61,8 @@ docker compose down
 | `eval` | 채점만 다시 → 요약 → 비교 표 | 1대 |
 | `summarize` | 요약만 다시 | – |
 | `compare` | 실행 여럿을 fold 마다 한 표로 모으고 PLAN_v7 §4.3 의 판정을 낸다 | – |
-| `gt_compare` | 사람 GT 의 검증 레이어 (그 fold 가 떼어 둔 것 전부) 에서 **정답** 과 v4 · v5 · v6 · v7 의 예측을 나란히 그린다. DSCNN 의 열은 없다 (DSCNN 의 예측은 ORNL 빌드에만 있다). v5 는 Soot 를 Spatter 로 배운 실행이 있으면 그것을 쓴다. 예측 칸에 레이어마다 맞힌 비율 · 잘못 짚은 비율을 적는다. 예: `DEFSEG_V7_PHASE=gt_compare DEFSEG_V7_VARIANT=W NVIDIA_VISIBLE_DEVICES=2 DEFSEG_V7_EXTRA="--fold inlayer"` → `figures/<run>/v6/cv/<fold>/gt_val<N>_last/` (22 레이어에 20초) | 1대 |
-| `ornl_compare` | ORNL 다섯 빌드의 무작위 레이어에서 DSCNN · v4 · v5 · v6 · v7 의 예측을 나란히 그린다 (사람 GT 가 없어 점수가 아니다 — 참고용). v6 열은 같은 fold · 같은 seed 의 기준선이다. 예: `DEFSEG_V7_PHASE=ornl_compare DEFSEG_V7_VARIANT=W NVIDIA_VISIBLE_DEVICES=2 DEFSEG_V7_EXTRA="--fold inlayer --n-per-build 4"` → `figures/<run>/v6/cv/<fold>/ornl_random<N>_last/` (20 레이어에 1분 30초) | 1대 |
+| `gt_compare` | 사람 GT 의 검증 레이어 (그 fold 가 떼어 둔 것 전부) 에서 **정답** 과 v4 · v5 · v6 · v7 의 예측을 나란히 그린다. DSCNN 의 열은 없다 (DSCNN 의 예측은 ORNL 빌드에만 있다). v5 는 Soot 를 Spatter 로 배운 실행이 있으면 그것을 쓴다. 예측 칸에 레이어마다 맞힌 비율 · 잘못 짚은 비율을 적는다. 예: `DEFSEG_V7_PHASE=gt_compare DEFSEG_V7_VARIANT=W NVIDIA_VISIBLE_DEVICES=2 DEFSEG_V7_EXTRA="--fold inlayer"` → `experiments/segmentation/v7_aug/figures/<run>/v6/cv/<fold>/gt_val<N>_last/` (22 레이어에 20초) | 1대 |
+| `ornl_compare` | ORNL 다섯 빌드의 무작위 레이어에서 DSCNN · v4 · v5 · v6 · v7 의 예측을 나란히 그린다 (사람 GT 가 없어 점수가 아니다 — 참고용). v6 열은 같은 fold · 같은 seed 의 기준선이다. 예: `DEFSEG_V7_PHASE=ornl_compare DEFSEG_V7_VARIANT=W NVIDIA_VISIBLE_DEVICES=2 DEFSEG_V7_EXTRA="--fold inlayer --n-per-build 4"` → `experiments/segmentation/v7_aug/figures/<run>/v6/cv/<fold>/ornl_random<N>_last/` (20 레이어에 1분 30초) | 1대 |
 
 ## 환경변수
 
@@ -73,7 +73,7 @@ docker compose down
 | `DEFSEG_V7_SEEDS` | `42` | seed. 여럿이면 공백으로: `"42 43 44"` |
 | `DEFSEG_V7_RUNS` | (없음) | `seed:fold` 의 목록. 주면 `SEEDS × FOLDS` 대신 이 목록대로, 적은 순서로 돈다: `"42:inlayer 42:loso_L21"` |
 | `DEFSEG_V7_VARIANT` | `N` | 꼬리표. `N` 은 합성 없는 기준선에만 쓴다 (합성 세트와 함께 주면 멈춘다) |
-| `DEFSEG_V7_SYNTH_SET` | (없음) | 합성 세트의 이름 (`cache/genaug/sets/` 아래). 비우면 v6 와 같은 학습이다 |
+| `DEFSEG_V7_SYNTH_SET` | (없음) | 합성 세트의 이름 (`cache/genaug/sets/` 아래) 또는 repo 안의 폴더 경로 (`Data/Generated/<데이터셋>` — `/` 가 있으면 경로로 읽는다, 2026-12-15). 비우면 v6 와 같은 학습이다 |
 | `DEFSEG_V7_SYNTH_SHARE` | `0.3` | 합성 도메인의 몫 |
 | `DEFSEG_V7_FORCE` | `0` | `1` 이면 끝난 실행도 다시 돈다 |
 | `DEFSEG_V7_EXTRA` | (없음) | 학습 스크립트에 그대로 넘기는 인자 (`--quick`, `--total-steps 60`, `--no-copy-paste` …) |
@@ -87,10 +87,10 @@ run 이름은 `vitb14_reg_dpt_dual_sz1036_10cls_v7-<꼬리표>-s<seed>` 다 (예
 | 경로 | 내용 |
 |---|---|
 | `checkpoints/<run>/cv/<fold>/{best.pt, last.pt}` | fold 모델 (EMA 사본). 채점하는 것은 `last.pt` 다 |
-| `figures/<run>/v6/cv/<fold>/` | `run.json` (설정, 사람 GT 표본, 합성 표본 `synth_samples`), `curve.csv`, `result.json`, `eval_{native,resized}_last/metrics.json` |
-| `figures/<run>/v6/cv/<fold>/domain_curve.csv` | 합성 실행만 — 검증 사이 구간마다 사람 GT 쪽과 합성 쪽의 loss, 뽑힌 표본 수 (rank 0 이 본 배치) |
-| `figures/<run>/v6/cv/summary.md` | v6 의 요약 (run 하나의 fold 들) |
-| `figures/v7_compare/sz1036/<fold>.md` | 실행 여럿을 모은 표와 판정 |
+| `experiments/segmentation/v7_aug/figures/<run>/v6/cv/<fold>/` | `run.json` (설정, 사람 GT 표본, 합성 표본 `synth_samples`), `curve.csv`, `result.json`, `eval_{native,resized}_last/metrics.json` |
+| `experiments/segmentation/v7_aug/figures/<run>/v6/cv/<fold>/domain_curve.csv` | 합성 실행만 — 검증 사이 구간마다 사람 GT 쪽과 합성 쪽의 loss, 뽑힌 표본 수 (rank 0 이 본 배치) |
+| `experiments/segmentation/v7_aug/figures/<run>/v6/cv/summary.md` | v6 의 요약 (run 하나의 fold 들) |
+| `experiments/segmentation/v7_aug/figures/compare/sz1036/<fold>.md` | 실행 여럿을 모은 표와 판정 |
 
 그림 폴더 경로에 `v6` 가 들어가는 것은 폴더를 v6 의 함수로 만들기 때문이다 (v6 의 채점 · 요약 스크립트가 그대로 찾게).
 
@@ -100,12 +100,12 @@ run 이름은 `vitb14_reg_dpt_dual_sz1036_10cls_v7-<꼬리표>-s<seed>` 다 (예
 
 ## 지금 있는 것 (2026-11-19)
 
-- **기준선 다섯 번이 끝났다** (합성 없음): `inlayer` 의 T 0.453 (σ 0.0042) → 효과의 문턱 0.483, `loso_L21` 의 T 0.173 (σ 0.0149) → 문턱 0.203. 표는 `figures/v7_compare/sz1036/`.
-- **합성 세트 `w600_v1` 이 있다** — `cache/genaug/sets/w600_v1/` (600 장, 1.1 GB. gen_photo 의 `synth` phase 로 만들었다). 관문 K2 – K4 를 통과했고 K1 (사람이 시트를 본다) 이 남았다.
-  점검은 `figures/genaug/sets/w600_v1/`, 요약은 PLAN_v7 의 "구현 상태 → 합성 세트 `w600_v1`".
+- **기준선 다섯 번이 끝났다** (합성 없음): `inlayer` 의 T 0.453 (σ 0.0042) → 효과의 문턱 0.483, `loso_L21` 의 T 0.173 (σ 0.0149) → 문턱 0.203. 표는 `experiments/segmentation/v7_aug/figures/compare/sz1036/`.
+- **합성 세트 `w600_v1` 이 있다** — `cache/genaug/sets/w600_v1/` (600 장, 1.1 GB. gen_photo/only_ornl_gt 의 `synth` phase 로 만들었다). 관문 K2 – K4 를 통과했고 K1 (사람이 시트를 본다) 이 남았다.
+  점검은 `experiments/generators/gen_photo/only_ornl_gt/figures/sets/w600_v1/`, 요약은 PLAN_v7 의 "구현 상태 → 합성 세트 `w600_v1`".
   `smoke24_v0` (24 장) 은 그 전에 스모크용으로 만든 것이다 — 실험에 쓰지 않는다.
 - **합성을 넣은 실행 (꼬리표 W, seed 42) 이 두 fold 에서 끝났다** (2026-11-19): `inlayer` 는 T 0.453 → 0.447 로 차이 없음 (RS 0.260 → 0.306, DB 0.466 → 0.419),
-  `loso_L21` 은 T 0.173 → 0.171 이고 SP 가 0.196 → 0.064 로 내려가 부작용 판정이다. 표는 `figures/v7_compare/sz1036/`, 읽은 것은 PLAN_v7 의 "구현 상태 → 주 실험의 결과".
+  `loso_L21` 은 T 0.173 → 0.171 이고 SP 가 0.196 → 0.064 로 내려가 부작용 판정이다. 표는 `experiments/segmentation/v7_aug/figures/compare/sz1036/`, 읽은 것은 PLAN_v7 의 "구현 상태 → 주 실험의 결과".
 - 전수 학습 모델을 v6 와 ORNL 사진에서 나란히 보는 것 (PLAN_v7 §4.4) 은 아직 없다.
 
 ## 스모크에서 확인한 것 (2026-11-18 · 19)
@@ -123,7 +123,7 @@ run 이름은 `vitb14_reg_dpt_dual_sz1036_10cls_v7-<꼬리표>-s<seed>` 다 (예
 
 `--quick` 과 40 · 60 step 의 점수에는 뜻이 없다. 스모크의 ckpt 와 그림은 지웠고 로그만 남겼다 (`logs/v7_smoke_*.log`).
 GPU 4대 · 10,000 step 의 실행은 2026-11-19 의 기준선 다섯 번이 처음이다 (`inlayer` seed 43 · 44, `loso_L21` seed 42 · 43 · 44. 한 번에 118 – 119분).
-결과는 PLAN_v7 의 "구현 상태 → 기준선 결과" 와 `figures/v7_compare/sz1036/` 에 있다.
+결과는 PLAN_v7 의 "구현 상태 → 기준선 결과" 와 `experiments/segmentation/v7_aug/figures/compare/sz1036/` 에 있다.
 
 ## 주의
 
@@ -131,4 +131,5 @@ GPU 4대 · 10,000 step 의 실행은 2026-11-19 의 기준선 다섯 번이 처
 - **GPU 4대를 2시간씩 쓴다.** GPU 0 · 1 에는 서빙 컨테이너가 있고 (각 3–4 GB), 학습은 GPU 당 약 23.6 GB 를 쓴다. 스모크는 GPU 2 · 3 에서 돌린다.
 - **누출.** 지금의 생성 모델은 판정 fold 둘의 검증 레이어 (`inlayer` 의 22 + L21 의 20, 4장이 겹친다) 를 보지 않았다. 그 밖의 fold 에 합성 세트를 넣으면 검증 레이어를 본 생성 모델의 그림으로 학습하는 것이 된다 (PLAN_v7 §2.4).
   학습 스크립트가 세트의 `manifest.json` 의 `valid_folds` 를 보고, 거기 없는 fold 면 FATAL 로 멈춘다 (전수 학습은 막지 않는다).
+  `DEFSEG_V7_EXTRA=--allow-leak` 을 주면 경고만 하고 돈다 (2026-12-15) — 빠른 확인용이고, 그 점수는 올라도 증거가 아니다. 그런 실행은 꼬리표에 `leak` 을 넣는다 (예: `gen500leak`).
 - **DSCNN 예측을 읽지 않는다.** v6 와 같다.

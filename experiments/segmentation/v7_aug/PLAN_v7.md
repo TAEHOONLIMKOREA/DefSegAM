@@ -5,7 +5,7 @@
 > **결과: 대상 클래스의 평균 (T) 은 두 fold 모두 기준선과 같다. `inlayer` 에서는 RS 가 올랐고 (0.260 → 0.306) DB 가 내렸으며, `loso_L21` 에서는 SP 를 잃었다 (0.196 → 0.064 — 부작용).**
 > 2026-11-19 에 판정 fold 를 `inlayer` 하나에서 `inlayer` · `loso_L21` 둘로 되돌렸다 (§7 의 V12 — 이미 돌아간 `loso_L21` 기준선 세 번을 쓴다).
 > v7 = **v6 의 모델 · 클래스 (10개) · 학습 방식 · 채점을 그대로 두고, 학습 데이터에 "합성 레이어" 를 한 도메인으로 더한 것**이다.
-> 합성 레이어는 GenAug 의 생성 모델 ([PLAN_GENAUG.md](../../experiments/generators/gen_photo/PLAN_GENAUG.md), `checkpoints/genaug/fill_w256/`) 이 라벨 맵을 보고 그린 사진 두 장이다.
+> 합성 레이어는 GenAug 의 생성 모델 ([PLAN_GENAUG.md](../../generators/gen_photo/only_ornl_gt/PLAN_GENAUG.md), `checkpoints/genaug/fill_w256/`) 이 라벨 맵을 보고 그린 사진 두 장이다.
 > 원칙은 v5 · v6 와 같다 — DSCNN 예측은 학습 · 길이 · 선정 어디에도 쓰지 않는다. 합성 데이터는 학습에만 쓰고, **판정은 떼어 둔 진짜 사람 GT 로만** 한다.
 > "제안값" · "추정" 이라고 적은 수치는 재지 않은 값이다. 그 밖의 수치는 v6 결과 문서와 2026-11-18 의 점검에서 잰 것이고 출처는 부록 A 에 있다.
 > 이 문서는 PLAN_GENAUG 의 §3.8 (섞는 법) · §5 (분할 모델 실험) · §6 의 S3–S6 을 대신한다. 달라진 곳은 부록 B 에 모았다.
@@ -13,7 +13,7 @@
 **한눈에**
 
 1. **v7 폴더로 하되, v6 의 코드는 복사하지 않고 그대로 불러 쓴다 (§0).** `experiments/segmentation/v7_aug/` 에는 더하는 것만 둔다 — 합성 세트를 읽는 쪽과 학습 스크립트 하나다.
-   v6 의 코드와 결과는 건드리지 않는다. `experiments/generators/gen_photo/` 는 합성 데이터를 만들고 `experiments/segmentation/v7_aug/` 은 그것을 읽어 분할 모델을 학습시킨다.
+   v6 의 코드와 결과는 건드리지 않는다. `experiments/generators/gen_photo/only_ornl_gt/` 는 합성 데이터를 만들고 `experiments/segmentation/v7_aug/` 은 그것을 읽어 분할 모델을 학습시킨다.
 2. **더하는 것은 하나다 — 라벨 맵으로 그린 합성 레이어 (§2).** ORNL 빌드의 CAD 파트 배치 위에 결함을 규칙대로 얹은 라벨 맵을 만들고, 생성 모델이 그 라벨 맵대로 1036² 사진 두 장을 그린다.
    진짜 화소는 사진 가장자리 5% 뿐이고 (그 장비의 밝기를 맞추는 기준이다), 안쪽의 모든 화소에 정확한 라벨이 있다.
 3. **분할 모델의 클래스는 10개 그대로다. 합성 레이어에 넣는 결함은 RS · DB · SE · RH 넷이다 (§1.3).** 결함 여덟 가지를 모두 그려 보고, v6 모델이 그 클래스로 읽는 것만 남겼다.
@@ -54,7 +54,7 @@
 | T0 결정 | **끝** | V1 – V3 · V12 (§7). V3 의 읽기는 확인이 남았다 |
 | T1 `experiments/segmentation/v7_aug/` 코드 · 스모크 | **끝** | `config_v7.py`, `data/synth_domain.py`, `training/train.py`, `scripts/compare_runs.py`, `docker/`. 쓰는 법은 [docker/README.md](docker/README.md) |
 | T2 기준선 5회 | **끝 (2026-11-19)** | `inlayer` seed 43 · 44 (seed 42 는 v6 의 P0), `loso_L21` seed 42 · 43 · 44 — 아래 "기준선 결과" |
-| T3 `experiments/generators/gen_photo/synth` · `checks` | **끝 (2026-11-19)** | 라벨 맵 규칙, 레이어 그리기, 세트 저장, 점검 넷 (§5.1). compose 의 `synth` · `check` phase ([../../experiments/generators/gen_photo/docker/README.md](../../experiments/generators/gen_photo/docker/README.md)) |
+| T3 `experiments/generators/gen_photo/only_ornl_gt/synth` · `checks` | **끝 (2026-11-19)** | 라벨 맵 규칙, 레이어 그리기, 세트 저장, 점검 넷 (§5.1). compose 의 `synth` · `check` phase ([../../experiments/generators/gen_photo/only_ornl_gt/docker/README.md](../../generators/gen_photo/only_ornl_gt/docker/README.md)) |
 | T4 합성 세트 `w600_v1` | **끝 (2026-11-19)** | 600 장 — 아래 "합성 세트 `w600_v1`". 관문 K1 의 사용자 확인이 남았다 |
 | T5 주 실험 (IN-W · LO-W) | **끝 (2026-11-19)** | `inlayer` 는 차이 없음 (T 0.453 → 0.447. RS 는 올랐고 DB 는 내렸다), `loso_L21` 은 부작용 (SP 0.196 → 0.064) — 아래 "주 실험의 결과" |
 | T6 다음 실행 | **정해야 한다** | §4.3 대로면 몫 0.15 로 한 번. 다른 길은 "주 실험의 결과" 의 끝에 적었다 |
@@ -69,7 +69,7 @@
 - 학습 → 채점 (v6 의 `evaluate`) → 요약 (v6 의 `summarize_cv`) → 비교 표가 compose 로 끝까지 돈다.
 - 스모크의 점수 (6 step, 60 step) 에는 뜻이 없다. GPU 4대 · 10,000 step 의 실행은 기준선 다섯 번이 처음이다 (아래).
 
-**기준선 결과 (2026-11-19, 합성 없음 · GPU 4대 · 10,000 step · `last.pt` · 원본 해상도)** — 표는 `figures/v7_compare/sz1036/{inlayer, loso_L21}.md`
+**기준선 결과 (2026-11-19, 합성 없음 · GPU 4대 · 10,000 step · `last.pt` · 원본 해상도)** — 표는 `experiments/segmentation/v7_aug/figures/compare/sz1036/{inlayer, loso_L21}.md`
 
 - 다섯 번 모두 끝까지 돌았다 (한 번에 118 – 119분, 초당 1.45 step — v6 의 P0 와 같다). loss 에 NaN 은 없다.
 - **`inlayer` 에서 seed 에 따른 흔들림은 작다.** seed 42 · 43 · 44 의 T = 0.452 · 0.458 · 0.450 → 평균 **0.453**, σ **0.0042** (2σ = 0.0085).
@@ -84,7 +84,7 @@
   클래스별 IoU 는 IS 0.000 · RS 0.05 · DB 0.21 · SP 0.20 · SE 0.26 · PS 0.30 이다 (RH · OM 은 그 장비에 정답이 없다). 부작용 문턱은 IS 0.03 · PS 0.043 · SP 0.039 (2σ 가 바닥값보다 큰 곳).
   여기서는 실행 하나의 차이가 크다 — DB 0.18 – 0.24, SE 0.24 – 0.30.
 
-**합성 세트 `w600_v1` (2026-11-19)** — `cache/genaug/sets/w600_v1/` (1.1 GB). 점검의 그림과 수치는 `figures/genaug/sets/w600_v1/`, 로그는 `logs/genaug_check_w600_v1_2026-11-19.log`
+**합성 세트 `w600_v1` (2026-11-19)** — `cache/genaug/sets/w600_v1/` (1.1 GB). 점검의 그림과 수치는 `experiments/generators/gen_photo/only_ornl_gt/figures/sets/w600_v1/`, 로그는 `logs/genaug_check_w600_v1_2026-11-19.log`
 
 - **만든 것**: 600 장 (B3 · B4 · B5 200 장씩, 배경 레이어는 빌드 안에서 겹치지 않는다). GPU 2 · 3 으로 74분.
   설정은 50 단계 (잡음이 적은 구간에 몬 배치) · guidance 2 · 창 25개 (바깥에서 안쪽으로) · 가장자리 52 px 가 진짜 화소다.
@@ -108,7 +108,7 @@
 - **K4 · K5 가 말하는 것.** 합성 레이어는 분할 모델의 눈에 진짜와 구별된다. 다만 그 차이는 같은 장비의 두 빌드 사이보다 작고, 결함의 자리와 상관이 없다. 판정은 진짜 사진으로만 한다.
 - 인식률로 레이어를 고르지 않았다 — 600 장을 모두 쓴다 (§2.4).
 
-**주 실험의 결과 (2026-11-19, IN-W · LO-W — 합성 세트 `w600_v1`, 몫 0.3, seed 42, GPU 4대 · 10,000 step · 한 번에 119분)** — 표는 `figures/v7_compare/sz1036/{inlayer, loso_L21}.md`, 로그는 `logs/v7_cv_W_w600_v1_s42_2026-11-19.log`
+**주 실험의 결과 (2026-11-19, IN-W · LO-W — 합성 세트 `w600_v1`, 몫 0.3, seed 42, GPU 4대 · 10,000 step · 한 번에 119분)** — 표는 `experiments/segmentation/v7_aug/figures/compare/sz1036/{inlayer, loso_L21}.md`, 로그는 `logs/v7_cv_W_w600_v1_s42_2026-11-19.log`
 
 | | `inlayer` | `loso_L21` |
 |---|---|---|
@@ -134,7 +134,7 @@
   위의 읽기가 맞으면 SP 의 손실이 사라져야 한다.
 - 실행 하나 (seed 42) 의 결과다. `inlayer` 의 RS (+0.047) 와 `loso_L21` 의 SP (−0.133) 는 seed σ (0.002 · 0.020) 보다 훨씬 크다. `inlayer` 의 DB (−0.047, σ 0.019) 는 seed 를 하나 더 봐야 확실하다.
 - **참고 — ORNL 사진에서 (2026-11-20, 사람 GT 가 없어 점수가 아니다).** `inlayer` 의 W 모델과 같은 fold · seed 의 기준선 (v6 의 P0) 을 ORNL 다섯 빌드의 무작위 20 레이어 (빌드마다 4) 에서 DSCNN · v4 · v5 와 나란히 놓았다
-  (`figures/…_v7-W-s42/v6/cv/inlayer/ornl_random20_last/` — `pages/` 5쪽, `summary.md`. compose 의 `ornl_compare` phase.
+  (`experiments/segmentation/v7_aug/figures/…_v7-W-s42/v6/cv/inlayer/ornl_random20_last/` — `pages/` 5쪽, `summary.md`. compose 의 `ornl_compare` phase.
   2026-11-23 부터 이 폴더의 v5 열은 Soot 를 Spatter 로 다시 학습한 v5 다 — 옛 v5 로 그린 것은 지웠다. 아래의 v6 · v7 수치는 두 그림에서 같다).
   W 모델은 기준선보다 **SP 와 RS 를 훨씬 적게 낸다** — 화소의 비율로 SP 3.79% → 1.30% (B3 2.15 → 0.07, B4 8.60 → 2.10, B5 1.31 → 0.20, 합성의 배경으로 쓰지 않은 B1 · B2 에서도 1.93 → 0.80 · 4.94 → 3.32),
   RS 0.86% → 0.35% (줄이 많은 B5 에서 2.92 → 0.27). RS 가 있는 행에서 덮은 폭도 0.198 → 0.111 로 짧아졌다. SE 는 조금 늘었다 (0.16 → 0.27). 파트는 그대로다 (CAD 와의 IoU 0.740 → 0.756).
@@ -165,9 +165,9 @@ v7 로 두면 v6 는 손대지 않은 기준선으로 남고, 실행은 `…_10c
 - **학습 스크립트만은 사본이 필요하다.** v6 의 `training/train.py` 는 처음부터 끝까지 한 함수 (`main`) 라서 밖에서 끼워 넣을 자리가 없다.
   합성 도메인이 손대는 곳이 그 함수 안의 여섯 군데다 — 표본 읽기, fold 나누기, 통계 (class weight · 채점 클래스 목록), Copy-Paste 의 조각 목록, 추출 가중, 기록.
   v6 를 고치지 않으려면 이 파일 하나는 v7 의 것을 따로 둔다. 데이터 읽기 · 증강 · Copy-Paste · 손실 · 채점 · 요약은 v6 의 것을 그대로 부른다.
-- 채점과 요약은 v6 의 스크립트에 run 이름만 바꿔 준다 (`--run-name`). 그래서 v7 실행의 그림 폴더도 `figures/<run>/v6/…` 로 쌓인다 (v6 코드가 그 이름을 쓴다).
-- **역할을 나눈다.** `experiments/generators/gen_photo/` = 합성 데이터를 만든다 (생성 모델, 레이어 그리기, 세트 저장, 점검). `experiments/segmentation/v7_aug/` = 그것을 읽어 분할 모델을 학습시킨다.
-  v7 은 `gen_photo` 를 임포트하지 않고 세트 폴더만 읽는다. 그래서 규칙으로 만든 세트 ([PLAN_RULESYNTH.md](../../../docs/PLAN_RULESYNTH.md)) 도 같은 구성이면 v7 에 그대로 넣을 수 있다.
+- 채점과 요약은 v6 의 스크립트에 run 이름만 바꿔 준다 (`--run-name`). 그래서 v7 실행의 그림 폴더도 `experiments/segmentation/v7_aug/figures/<run>/v6/…` 로 쌓인다 (v6 코드가 그 이름을 쓴다).
+- **역할을 나눈다.** `experiments/generators/gen_photo/only_ornl_gt/` = 합성 데이터를 만든다 (생성 모델, 레이어 그리기, 세트 저장, 점검). `experiments/segmentation/v7_aug/` = 그것을 읽어 분할 모델을 학습시킨다.
+  v7 은 `gen_photo/only_ornl_gt` 를 임포트하지 않고 세트 폴더만 읽는다. 그래서 규칙으로 만든 세트 ([PLAN_RULESYNTH.md](../../../docs/PLAN_RULESYNTH.md)) 도 같은 구성이면 v7 에 그대로 넣을 수 있다.
 - **v7 은 실험의 이름이지 "v6 보다 나은 모델" 이라는 뜻이 아니다.** §4.3 의 판정을 넘지 못하면 서빙 후보는 v6 그대로이고, v7 은 "합성 레이어는 듣지 않았다" 는 기록으로 남는다.
 
 ---
@@ -230,7 +230,7 @@ v6 의 P0 (`inlayer`, 검증 22 레이어, 원본 해상도 — [RESULTS_v6.md](
 - **라벨을 더 세게 따르게 그리면 (guidance 2 → 4, 같은 레이어 · 같은 라벨 맵) 갈린다.** 넣는 넷은 더 잘 읽힌다 (RS 63–68% · RH 97% · SE 94% · DB 99%).
   OM 은 19% → 51% 로 오르고 (화소 875 개의 작은 표본), PS 는 0% → 40% 로 오르지만 그림은 가장자리가 반듯한 거친 얼룩이라 그 클래스처럼 보이지 않는다.
   IS 는 그대로 1% 이고 63% 가 PS 로 읽힌다. SP 는 더 나빠진다 — 작은 것 3% (Debris 83%), 넓은 것 17% (Debris 51%).
-  곧 **IS · SP 는 설정으로 풀리지 않고, OM 은 후보가 된다** (§7 의 V11). 수치는 `check_2026-11-18/v7_probe/guidance4/` 에 있다.
+  곧 **IS · SP 는 설정으로 풀리지 않고, OM 은 후보가 된다** (§7 의 V11). 수치는 `code/check_2026-11-18/v7_probe/guidance4/` 에 있다.
 - P0 모델은 L21 (ORNL 빌드와 같은 기종) 16 레이어를 학습에서 본 모델이다. 그 장비를 본 적 없는 모델이 이 레이어를 얼마나 읽는지는 `loso_L21` 기준선 모델로 잰다 (§2.6 의 K6).
 
 ### 1.4 그래서
@@ -271,7 +271,7 @@ v6 의 P0 (`inlayer`, 검증 22 레이어, 원본 해상도 — [RESULTS_v6.md](
 
 ---
 
-## 2. 합성 세트 — `experiments/generators/gen_photo/` 가 만든다
+## 2. 합성 세트 — `experiments/generators/gen_photo/only_ornl_gt/` 가 만든다
 
 ### 2.1 한 장을 만드는 순서
 
@@ -282,7 +282,7 @@ v6 의 P0 (`inlayer`, 검증 22 레이어, 원본 해상도 — [RESULTS_v6.md](
 
 ### 2.2 라벨 맵의 규칙
 
-아래는 2026-11-19 에 사람 GT 87 레이어 (생성 모델이 본 레이어) 를 재고 정한 값이다 (`experiments/generators/gen_photo/synth/label_map.py` 의 `Rules`). 처음 적었던 출발값과 달라진 곳은 "근거" 에 적었다.
+아래는 2026-11-19 에 사람 GT 87 레이어 (생성 모델이 본 레이어) 를 재고 정한 값이다 (`experiments/generators/gen_photo/only_ornl_gt/synth/label_map.py` 의 `Rules`). 처음 적었던 출발값과 달라진 곳은 "근거" 에 적었다.
 
 | 클래스 | 모양 | 자리 | 한 장에 (그 결함이 드는 장에서) | 근거 |
 |---|---|---|---|---|
@@ -310,7 +310,7 @@ v6 의 P0 (`inlayer`, 검증 22 레이어, 원본 해상도 — [RESULTS_v6.md](
 
 ### 2.4 누출을 막는 규칙
 
-- 생성 모델은 두 fold 의 검증 레이어 38장 (`inlayer` 의 22 + L21 의 20, 4장이 겹친다) 을 본 적이 없다 (`experiments/generators/gen_photo/splits/holdout_v1.json`).
+- 생성 모델은 두 fold 의 검증 레이어 38장 (`inlayer` 의 22 + L21 의 20, 4장이 겹친다) 을 본 적이 없다 (`experiments/generators/gen_photo/only_ornl_gt/splits/holdout_v1.json`).
   결함의 모양도 나머지 87 레이어에서만 가져온다. 그래서 합성 세트 한 벌을 두 fold 에 그대로 쓴다.
 - **다른 fold 에는 쓸 수 없다.** `loso_MS` 같은 fold 의 검증 레이어는 생성 모델이 본 레이어다. 그런 fold 로 넓히려면 생성 모델을 다시 학습해야 한다.
   세트의 `manifest.json` 에 쓸 수 있는 fold (`valid_folds`) 가 적혀 있고, v7 의 학습 스크립트는 거기 없는 fold 에 그 세트를 넣으면 멈춘다.
@@ -332,7 +332,7 @@ v6 의 P0 (`inlayer`, 검증 22 레이어, 원본 해상도 — [RESULTS_v6.md](
 
 기준은 모두 제안값이다. "첫 측정" 은 §1.3 의 점검에서 잰 것이라 세트가 생기면 전체로 다시 잰다.
 K1 · K2 · K3 · K5 는 PLAN_GENAUG §4 의 Q1 · Q2 · Q6 · Q5 와 같은 시험이고, K4 · K6 은 레이어를 통째로 그리면서 새로 필요해진 것이다.
-세트 `w600_v1` 전체로 잰 값은 "구현 상태" 의 "합성 세트 `w600_v1`" 에 있다. 재는 코드는 `experiments/generators/gen_photo/checks/` 다 (compose 의 `check` phase).
+세트 `w600_v1` 전체로 잰 값은 "구현 상태" 의 "합성 세트 `w600_v1`" 에 있다. 재는 코드는 `experiments/generators/gen_photo/only_ornl_gt/checks/` 다 (compose 의 `check` phase).
 
 | | 보는 것 | 방법 | 기준 | 첫 측정 | 못 넘으면 |
 |---|---|---|---|---|---|
@@ -435,9 +435,9 @@ FULL-W 를 v6 의 `ornl_compare` 와 같은 100 레이어에서 v6 `full` 과 �
 
 ## 5. 구현
 
-### 5.1 `experiments/generators/gen_photo/` 에 더하는 것
+### 5.1 `experiments/generators/gen_photo/only_ornl_gt/` 에 더하는 것
 
-2026-11-19 에 만들었다. 2026-11-18 의 점검에 쓴 스크립트 (`figures/genaug/fill_w256/check_2026-11-18/` 안의 `*.py`) 를 정리해 넣은 것이다.
+2026-11-19 에 만들었다. 2026-11-18 의 점검에 쓴 스크립트 (`experiments/generators/gen_photo/only_ornl_gt/figures/fill_w256/code/check_2026-11-18/` 안의 `*.py`) 를 정리해 넣은 것이다.
 
 | 파일 | 내용 |
 |---|---|
@@ -481,7 +481,7 @@ FULL-W 를 v6 의 `ornl_compare` 와 같은 100 레이어에서 v6 `full` 과 �
 | T0 | §7 의 V1 – V3 을 정한다 | 사용자 | **정했다** (2026-11-18) | — |
 | T1 | `experiments/segmentation/v7_aug/` 코드와 스모크 (§5.3). 스모크에는 점검용 스크립트로 만든 작은 합성 세트를 쓴다 | 구현 | **끝났다** (2026-11-18) | 스모크 |
 | T2 | 기준선 — IN-N (seed 43 · 44), LO-N (42 · 43 · 44) | 사용자 | **끝났다** (2026-11-19. `inlayer` T 0.453 · σ 0.0042, `loso_L21` T 0.173 · σ 0.0149) | — |
-| T3 | `experiments/generators/gen_photo/synth` · `checks` — 단계 배치, 라벨 맵 규칙 (사람 GT 의 객체 수 · 자리, §1.5 의 클래스 구성), 레이어 그리기, 세트 저장, 점검 | 구현 | **끝났다** (2026-11-19) | — |
+| T3 | `experiments/generators/gen_photo/only_ornl_gt/synth` · `checks` — 단계 배치, 라벨 맵 규칙 (사람 GT 의 객체 수 · 자리, §1.5 의 클래스 구성), 레이어 그리기, 세트 저장, 점검 | 구현 | **끝났다** (2026-11-19) | — |
 | T4 | 합성 세트 `w600_v1` 을 만들고 관문 K1 – K6 을 잰다 | 구현 + 사용자 (K1) | **만들고 쟀다** (2026-11-19. GPU 2대로 74분 + 점검 10분). K2 – K4 통과, K1 의 사용자 확인이 남았다 | §2.6 |
 | T5 | 주 실험 — IN-W, LO-W | 사용자 | **끝났다** (2026-11-19. `inlayer` 차이 없음, `loso_L21` 부작용 — SP) | §4.3 |
 | T6 | 판정에 따라 2단계 · 2′ · 3단계 | 사용자 + 구현 | 실행마다 2시간 | — |
@@ -562,17 +562,17 @@ DIVA 내보내기 (v6 의 P1), 서빙 인계, 생성 모델의 재학습 (V9 로
 | 클래스별 학습 화소 (Powder 97.07 M … OM 45 K), 그 결함이 든 레이어 수, class weight | [RESULTS_v6.md](../v6_diva/RESULTS_v6.md) §1.1 · §2.1 · §2.3, [PLAN_v6.md](../v6_diva/PLAN_v6.md) §5.6 |
 | v5 `loso_L21` 0.18, 놓친 비율 74.5% | [PLAN_v6.md](../v6_diva/PLAN_v6.md) §1.1 · §6.2 |
 | L21 의 RS 주석 굵기 1.8 px (1036²), 행 폭의 0.24 | [RESULTS_v6.md](../v6_diva/RESULTS_v6.md) §1.5 · §3.4-2 |
-| 결함 넣기의 띠 0.65 · 0.60 → 0.80 · 0.72, 창 전체의 결 0.65 → 0.77–0.81 | `figures/genaug/fill_w256/check_2026-11-18/{check,grain,halo}.json` |
+| 결함 넣기의 띠 0.65 · 0.60 → 0.80 · 0.72, 창 전체의 결 0.65 → 0.77–0.81 | `experiments/generators/gen_photo/only_ornl_gt/figures/fill_w256/code/check_2026-11-18/{check,grain,halo}.json` |
 | 레이어 한 장 18초, 밝기 +5 · +3 단계, 결 105% · 68%, 가장자리가 없으면 +30 단계 | 같은 폴더의 `labelmap_only/{layer,layer_framed}.json` (B3 의 레이어 한 장씩) |
-| 도형 25개 중 밝게 13 · 검게 7, 글자 · "W" | `figures/genaug/fill_w256/labelmap_samples_novel_2026-11-18/` |
-| §1.3 의 인식률 표, 진짜 사진에서 CAD 분말 · 파트를 읽은 비율 | `figures/genaug/fill_w256/check_2026-11-18/v7_probe/probe.json` (RS · RH · SE · DB · 작은 SP · IS) 과 `v7_probe/more_classes/probe.json` (PS · 넓은 SP · OM · RS). 6 레이어씩. 확대 그림은 `zoom_<클래스>.png` |
-| 생성 모델이 쓸 수 있는 예시 수 (OM 70 · IS 8), 87 레이어 · 검증 38 레이어 | [PLAN_GENAUG.md](../../experiments/generators/gen_photo/PLAN_GENAUG.md) §1.2, `figures/genaug/fill_w256/run.json` |
+| 도형 25개 중 밝게 13 · 검게 7, 글자 · "W" | `experiments/generators/gen_photo/only_ornl_gt/figures/fill_w256/labelmap_samples_novel_2026-11-18/` |
+| §1.3 의 인식률 표, 진짜 사진에서 CAD 분말 · 파트를 읽은 비율 | `experiments/generators/gen_photo/only_ornl_gt/figures/fill_w256/code/check_2026-11-18/v7_probe/probe.json` (RS · RH · SE · DB · 작은 SP · IS) 과 `v7_probe/more_classes/probe.json` (PS · 넓은 SP · OM · RS). 6 레이어씩. 확대 그림은 `zoom_<클래스>.png` |
+| 생성 모델이 쓸 수 있는 예시 수 (OM 70 · IS 8), 87 레이어 · 검증 38 레이어 | [PLAN_GENAUG.md](../../generators/gen_photo/only_ornl_gt/PLAN_GENAUG.md) §1.2, `experiments/generators/gen_photo/only_ornl_gt/figures/fill_w256/run.json` |
 | 한 장을 80번 · 1,100번 본다, RAM 1.9 GB, 점검의 개수로 600 장이면 RS 가 여섯 배 | 계산 — 추출 160,000번 (10,000 step × 16장), 표본당 3.2 MB, 점검 한 장의 RS 4.2 K px |
 | v6 의 학습 스크립트가 한 함수라는 것, 채점 · 요약 스크립트가 `--run-name` 을 받는다는 것 | `experiments/segmentation/v6_diva/training/train.py`, `experiments/segmentation/v6_diva/inference/evaluate.py`, `experiments/segmentation/v6_diva/scripts/summarize_cv.py` (2026-11-18 에 읽었다) |
-| 기준선 다섯 번의 T · σ · 클래스별 IoU · 놓친 비율 | `figures/v7_compare/sz1036/{inlayer, loso_L21}.md`, 각 실행의 `figures/<run>/v6/cv/<fold>/eval_native_last/metrics.json` |
+| 기준선 다섯 번의 T · σ · 클래스별 IoU · 놓친 비율 | `experiments/segmentation/v7_aug/figures/compare/sz1036/{inlayer, loso_L21}.md`, 각 실행의 `experiments/segmentation/v7_aug/figures/<run>/v6/cv/<fold>/eval_native_last/metrics.json` |
 | §2.2 의 근거 — 사람 GT 87 레이어의 객체 수 · 넓이 · 둘레의 라벨 (SE 의 98% 가 가장자리, RS · RH · DB 둘레의 Printed 2.9% · 0.9% · 3.4%) | 2026-11-19 에 `GTPool("both")` 의 객체 표로 잰 것 (30 px 이상, 긴 변 120 px 이하의 객체. 둘레 = 객체에서 2–6 px) |
 | 분말의 결 0.60 (고른 배치 0.45, η 0.5 · 1 에서 0.60 · 0.54), 밝기 +7 · +5, 장당 14초, K4 의 첫 측정 | 2026-11-19, 세트의 레이어 8 장 (번호 1 · 2 · 3 · 4 · 5 · 7 · 8 · 10) 을 설정만 바꿔 그려 잰 것 |
-| 세트 `w600_v1` 의 화소 수 · 장 수 · 관문의 값 | `cache/genaug/sets/w600_v1/manifest.json`, `figures/genaug/sets/w600_v1/{seam, recognition_*, probe}.json` |
+| 세트 `w600_v1` 의 화소 수 · 장 수 · 관문의 값 | `cache/genaug/sets/w600_v1/manifest.json`, `experiments/generators/gen_photo/only_ornl_gt/figures/sets/w600_v1/{seam, recognition_*, probe}.json` |
 
 점검은 Claude 가 2026-11-18 에 따로 쓴 스크립트로 한 것이다 (같은 폴더에 있다). 그림을 본 판단 (K1 의 "그렇게 보인다", §1.3 의 "그 클래스로 보이지 않는다") 은 사람의 확인 전이다.
 
