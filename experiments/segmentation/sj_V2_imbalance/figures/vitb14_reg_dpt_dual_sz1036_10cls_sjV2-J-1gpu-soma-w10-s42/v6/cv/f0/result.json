@@ -1,0 +1,72 @@
+{
+ "run_name": "vitb14_reg_dpt_dual_sz1036_10cls_sjV2-J-1gpu-soma-w10-s42",
+ "fold": "f0",
+ "steps": 10000,
+ "variant": "J-1gpu-soma-w10",
+ "seed": 42,
+ "data": "joint",
+ "soma": {
+  "rank": 16,
+  "first_block": 3,
+  "targets": [
+   "qkv",
+   "proj",
+   "fc1",
+   "fc2"
+  ],
+  "bias": true,
+  "component": "minor",
+  "n_blocks": 12,
+  "precision": "fp32",
+  "params": {
+   "soma_AB": 1990656,
+   "soma_bias": 62208,
+   "soma_total": 2052864,
+   "decoder": 14558730,
+   "backbone_total": 154265856
+  },
+  "lr_mult": 0.5,
+  "lr": 0.0001415,
+  "weight_decay_start": 0.0001,
+  "weight_decay_end": 0.0001,
+  "weight_decay_schedule": "constant",
+  "grad_checkpoint": true
+ },
+ "soma_drift_final": {
+  "mean": 0.039268371959527336,
+  "max": 0.06435050815343857,
+  "argmax": "blocks.11.mlp.fc1"
+ },
+ "synth_set": null,
+ "wall_minutes": 337.8181053638458,
+ "train_it_per_s": 0.514066988005788,
+ "best_step": 10000,
+ "best_defect_miou_ema": 0.3517551212739659,
+ "final_val_ema": {
+  "acc": 0.92301470602154,
+  "miou": 0.45774759195586495,
+  "defect_miou": 0.3517551212739659,
+  "iou": [
+   0.9329762565390153,
+   0.830458692827907,
+   0.3835012702755521,
+   0.6772360025900581,
+   0.15494095574227754,
+   0.2588699604565975,
+   0.4103772387443992,
+   0.5245430244967008,
+   0.08411284427539553,
+   0.32045967361074673
+  ],
+  "defect_classes": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ]
+ }
+}

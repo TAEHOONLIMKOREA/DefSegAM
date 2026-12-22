@@ -1,0 +1,210 @@
+# DefSeg-AM sj_V2 — 기준선의 손실을 바꾼 것 (클래스 불균형 — README.md). 학습은 sj_V2 의 껍데기 (sj_V1 의 학습 스크립트), 채점은 sj_V1 의 것.
+#
+# 사용 예:
+#
+#   cd DefSeg_AM/experiments/segmentation/sj_V2_imbalance/docker        # .env (UID_GID) 는 만들어 두었다
+#
+#   # 얼린 백본 (기준선과 손실만 다르다), 기존 GT + HBNU 를 섞어 fold 0. 사람 GT 만 학습한다. 실행 하나에 약 2시간 (GPU 4대)
+#   (클래스 가중치의 상한은 기본이 기준선의 10 이다 — 2026-12-19 의 재현율 측정 뒤로 낮추지 않는다. README.md)
+#   SJ_V2_PHASE=cv SJ_V2_LOSS=ce+tversky docker compose up -d --build                          # CE + Tversky (FP 0.3 · FN 0.7 — 재현율 쪽)
+#   SJ_V2_PHASE=cv SJ_V2_LOSS=ce+lovasz docker compose up -d --build                           # CE + Lovász-Softmax
+#   SJ_V2_PHASE=cv SJ_V2_LOSS=ce SJ_V2_WEIGHT_CLIP=3 docker compose up -d --build              # 가중치 상한 10 → 3 (덜 칠한다)
+#   SJ_V2_PHASE=cv SJ_V2_LOSS=ohem SJ_V2_WEIGHT_CLIP=none docker compose up -d --build         # 가중치 없이 OHEM
+#   docker compose logs -f
+#
+#   # SoMA 와 함께 (sj_V1 의 백본 적응 + 이 손실)
+#   SJ_V2_PHASE=cv SJ_V2_LOSS=ce+tversky SJ_V2_SOMA=1 docker compose up -d --build              # fp32 (약 5시간 반). SJ_V2_PRECISION=bf16 이면 약 2시간
+#
+#   # 표만 다시 (GPU 불필요)
+#   SJ_V2_PHASE=compare docker compose up --build
+#
+#   # 스모크 (1 GPU, 224², 6 step) — 프로젝트 이름을 달리 준다
+#   SJ_V2_PHASE=cv SJ_V2_LOSS=ce+lovasz NPROC=1 NVIDIA_VISIBLE_DEVICES=3 SJ_V2_VARIANT=smoke SJ_V2_EXTRA=--quick \
+#     docker compose -p defseg-sj-v2-smoke up --build --exit-code-from defseg-am-sj-v2
+#
+# 프로젝트 이름을 따로 준다 (다른 실험의 compose 와 섞이지 않게). `--remove-orphans` 는 붙이지 않는다.
+name: defseg-sj-v2
+services:
+  defseg-am-sj-v2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: defseg-am-sj-v2:gpu
+    runtime: nvidia
+    user: "${UID_GID:-1000:1000}"
+    restart: "no"
+    network_mode: bridge
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-0,1,2,3}
+      - PYTHONPATH=/workspace
+      - HOME=/tmp
+      - MPLCONFIGDIR=/tmp/mplconfig
+      - HDF5_USE_FILE_LOCKING=FALSE
+      - OMP_NUM_THREADS=${OMP_NUM_THREADS:-8}
+      # 실행 제어
+      - SJ_V2_PHASE=${SJ_V2_PHASE:-}                 # cv | eval | compare
+      - SJ_V2_LOSS=${SJ_V2_LOSS:-ce}                 # ce | ce+lovasz | ce+tversky | ohem | ohem+lovasz
+      - SJ_V2_WEIGHT_CLIP=${SJ_V2_WEIGHT_CLIP:-10}   # 클래스 가중치의 상한 (기본 = 기준선의 10). none = 가중치 없음
+      - SJ_V2_TVERSKY_FN=${SJ_V2_TVERSKY_FN:-0.7}    # ce+tversky: 놓친 화소 (FN) 의 무게 — 잘못 칠한 화소 (FP) 는 1 − 이 값
+      - SJ_V2_DATA=${SJ_V2_DATA:-joint}              # joint = 기존 GT + HBNU (fold f0 … f4) | legacy = 기존 GT 만 (v6 의 fold 이름)
+      - SJ_V2_FOLD=${SJ_V2_FOLD:-}                   # 비우면 joint → f0, legacy → inlayer
+      - SJ_V2_SEEDS=${SJ_V2_SEEDS:-42}
+      - SJ_V2_SOMA=${SJ_V2_SOMA:-0}                  # 0 = 얼린 백본 (기본 — 기준선과 손실만 다르다) | 1 = sj_V1 의 SoMA 를 함께
+      - SJ_V2_PRECISION=${SJ_V2_PRECISION:-fp32}     # SoMA 를 걸 때의 백본 정밀도: fp32 | bf16
+      - SJ_V2_VARIANT=${SJ_V2_VARIANT:-}             # run 이름의 꼬리표. 비우면 <J|L>-<frozen|soma[-bf16]>-<w상한|nw>[-ohem][-lov]
+      - SJ_V2_FORCE=${SJ_V2_FORCE:-0}
+      - SJ_V2_EXTRA=${SJ_V2_EXTRA:-}                 # 학습 스크립트에 더 줄 인자 (예: --lovasz-weight 0.5, --quick)
+      - NPROC=${NPROC:-4}
+    volumes:
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
+      - ../../../../venv:/workspace/DefSeg_AM/venv:ro
+      - ../../../../Data/ORNL:/workspace/DefSeg_AM/Data/ORNL:ro
+      - ../../../../Data/HBNU:/workspace/DefSeg_AM/Data/HBNU:ro
+      - ../../../..:/workspace/DefSeg_AM:rw
+      - ${HOME}/.cache/torch:/tmp/.cache/torch:rw
+    shm_size: "8gb"
+    working_dir: /workspace
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        VENV_PY=/workspace/DefSeg_AM/venv/bin/python
+        if [ ! -x "$$VENV_PY" ]; then
+          echo "[sj2] FATAL: $$VENV_PY 없음 — host venv 마운트 확인" >&2; exit 1
+        fi
+        OUT=/workspace/DefSeg_AM
+        if ! touch "$$OUT/.sj_v2_write_test" 2>/dev/null; then
+          echo "[sj2] FATAL: $$OUT 쓰기 실패 — UID/권한 확인 (docker/.env 의 UID_GID)" >&2; exit 1
+        fi
+        rm -f "$$OUT/.sj_v2_write_test"
+
+        usage() {
+          echo "[sj2] SJ_V2_PHASE 를 지정할 것:"
+          echo "       cv       fold 학습 → 본 적 없는 레이어 (fold 0 의 HBNU 43 · 기존 GT 22) 채점 → 비교 표.  약 2시간 (GPU 4대)"
+          echo "                SJ_V2_LOSS=ce | ce+lovasz | ce+tversky | ohem | ohem+lovasz   SJ_V2_WEIGHT_CLIP=<상한, 기본 10 = 기준선> | none   SJ_V2_TVERSKY_FN=<기본 0.7>"
+          echo "                SJ_V2_SOMA=1 SJ_V2_PRECISION=bf16 → sj_V1 의 SoMA 를 함께"
+          echo "       eval     채점 · 표만 다시 (GPU 1대, 2분)"
+          echo "       compare  표만 다시 (GPU 불필요) → experiments/segmentation/sj_V2_imbalance/figures/compare/"
+        }
+        if [ -z "$${SJ_V2_PHASE}" ]; then
+          usage >&2; exit 1
+        fi
+
+        BACKBONE=dinov2_vitb14_reg
+        DATA=$${SJ_V2_DATA}
+        case "$$DATA" in
+          joint)  FOLD=$${SJ_V2_FOLD:-f0};      DTAG=J ;;
+          legacy) FOLD=$${SJ_V2_FOLD:-inlayer}; DTAG=L ;;
+          *) echo "[sj2] FATAL: SJ_V2_DATA 는 joint | legacy 다: $$DATA" >&2; exit 1 ;;
+        esac
+        LOSS=$${SJ_V2_LOSS}
+        case "$$LOSS" in ce|ce+lovasz|ce+tversky|ohem|ohem+lovasz) ;; *) echo "[sj2] FATAL: SJ_V2_LOSS 는 ce | ce+lovasz | ce+tversky | ohem | ohem+lovasz 다: $$LOSS" >&2; exit 1 ;; esac
+        case "$${SJ_V2_PRECISION}" in fp32|bf16) ;; *) echo "[sj2] FATAL: SJ_V2_PRECISION 은 fp32 | bf16 다" >&2; exit 1 ;; esac
+        if [ "$${SJ_V2_WEIGHT_CLIP}" = none ]; then
+          LOSS_ARGS="--loss $$LOSS --no-class-weight"; LTAG=nw
+        else
+          LOSS_ARGS="--loss $$LOSS --weight-clip $${SJ_V2_WEIGHT_CLIP}"; LTAG="w$${SJ_V2_WEIGHT_CLIP}"
+        fi
+        case "$$LOSS" in ohem*) LTAG="$$LTAG-ohem" ;; esac
+        case "$$LOSS" in *+lovasz) LTAG="$$LTAG-lov" ;; esac
+        case "$$LOSS" in *+tversky)
+          TV_FP=$$($$VENV_PY -c "print(f'{1 - float(\"$${SJ_V2_TVERSKY_FN}\"):g}')")
+          LOSS_ARGS="$$LOSS_ARGS --tversky-fn $${SJ_V2_TVERSKY_FN} --tversky-fp $$TV_FP"; LTAG="$$LTAG-tv$${SJ_V2_TVERSKY_FN}" ;;
+        esac
+        if [ "$${SJ_V2_SOMA}" = 1 ]; then
+          SOMA_ARGS="--soma --backbone-precision $${SJ_V2_PRECISION}"
+          BTAG=soma; [ "$${SJ_V2_PRECISION}" = bf16 ] && BTAG=soma-bf16
+        else
+          SOMA_ARGS=""; BTAG=frozen
+        fi
+        VARIANT=$${SJ_V2_VARIANT:-$$DTAG-$$BTAG-$$LTAG}
+
+        QUICK=0
+        case " $${SJ_V2_EXTRA} " in *" --quick "*) QUICK=1 ;; esac
+        if [ "$$QUICK" = 1 ]; then
+          IMG=224; EVAL_SMOKE="--max-layers 2"
+        else
+          IMG=1036; EVAL_SMOKE=""
+        fi
+        run_name() { echo "vitb14_reg_dpt_dual_sz$${IMG}_10cls_sjV2-$${VARIANT}-s$$1"; }
+
+        $$VENV_PY -c "import torch,sys; print(f'[sj2] python={sys.version.split()[0]} torch={torch.__version__} cuda={torch.cuda.is_available()} devs={torch.cuda.device_count()}')"
+        echo "[sj2] phase=$${SJ_V2_PHASE} nproc=$${NPROC} data=$$DATA fold=$$FOLD variant=$$VARIANT loss=$$LOSS weight_clip=$${SJ_V2_WEIGHT_CLIP} soma=$${SJ_V2_SOMA} precision=$${SJ_V2_PRECISION} seeds='$${SJ_V2_SEEDS}' extra='$${SJ_V2_EXTRA}'"
+
+        need_gt() {
+          for d in Data/ORNL/DSCNN_Dataset_pbf-2026.11 Data/HBNU/HBNU_Dataset_pbf-2026.11; do
+            if [ ! -f "$$OUT/$$d/index.csv" ] || [ ! -f "$$OUT/$$d/classes.json" ]; then
+              echo "[sj2] FATAL: $$OUT/$$d 없음 — 사람 GT 데이터셋 (채점은 두 데이터에서 다 한다)" >&2; exit 1
+            fi
+          done
+        }
+        prefetch_backbone() {
+          echo "[sj2] prefetching backbone $$BACKBONE …"
+          $$VENV_PY -c "
+        from DefSeg_AM.common.models.model import DefSegModel
+        m = DefSegModel(backbone_name='$$BACKBONE', n_classes=10)
+        print('[sj2] backbone prefetch OK')
+        "
+        }
+        ddp() {
+          $$VENV_PY -u -m torch.distributed.run --nproc_per_node=$${NPROC} --standalone "$$@"
+        }
+        run_train() {   # $$1 = seed
+          if [ "$${NPROC}" != 4 ] && [ "$$QUICK" = 0 ]; then
+            echo "[sj2] 주의: NPROC=$${NPROC} — effective batch 가 4 × $${NPROC} 이다 (기준선은 16 = 4 GPU × 4). 기준선과 견줄 수 없다."
+          fi
+          ddp -m DefSeg_AM.experiments.segmentation.sj_V2_imbalance.training.train \
+            --backbone $$BACKBONE --batch-size 4 --num-workers 4 \
+            --data $$DATA --fold $$FOLD --seed $$1 --variant $$VARIANT $$LOSS_ARGS $$SOMA_ARGS $${SJ_V2_EXTRA}
+        }
+        run_eval() {    # $$1 = seed.  채점은 sj_V1 의 것 (SoMA 가 든 ckpt 도 읽는다)
+          RUN=$$(run_name $$1)
+          if [ ! -f "$$OUT/checkpoints/$$RUN/cv/$$FOLD/last.pt" ]; then
+            echo "[sj2] skip eval: $$RUN 의 $$FOLD ckpt 없음"; return 0
+          fi
+          echo "[sj2] === 채점: $$RUN / $$FOLD → fold 0 의 HBNU · 기존 GT 검증 몫 (원본 해상도 + $${IMG}²) ==="
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.sj_V1_soma.inference.evaluate \
+            --run-name $$RUN --fold $$FOLD --img-size $$IMG $$EVAL_SMOKE
+          # 재현율 보고서 — τ 를 옮긴 정밀도 · 재현율 · F2 · 객체 재현율 · 헛짚은 객체 (학습이 아니다, 2 – 3분)
+          echo "[sj2] === 재현율 보고서: $$RUN / $$FOLD ==="
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.sj_V2_imbalance.inference.recall_report \
+            --run-name $$RUN --fold $$FOLD --img-size $$IMG --taus -1.5 -1 -0.5 0 0.25 0.5 0.75 1 $$EVAL_SMOKE \
+            || echo "[sj2] 주의: 재현율 보고서를 만들지 못했다"
+        }
+        run_compare() {
+          $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.sj_V2_imbalance.scripts.compare_runs --img-size $$IMG || echo "[sj2] 주의: 비교 표를 만들지 못했다"
+        }
+
+        case "$${SJ_V2_PHASE}" in
+          cv)
+            need_gt; prefetch_backbone
+            for seed in $${SJ_V2_SEEDS}; do
+              RUN=$$(run_name $$seed)
+              if [ -f "$$OUT/checkpoints/$$RUN/cv/$$FOLD/last.pt" ] && [ "$${SJ_V2_FORCE}" != 1 ]; then
+                echo "[sj2] === 건너뜀: $$RUN / $$FOLD — 이미 끝난 실행이다 (다시 돌리려면 SJ_V2_FORCE=1) ==="
+              else
+                echo "[sj2] === 학습: $$RUN / $$FOLD ==="
+                run_train $$seed
+              fi
+              run_eval $$seed
+            done
+            run_compare
+            ;;
+          eval)
+            need_gt
+            for seed in $${SJ_V2_SEEDS}; do run_eval $$seed; done
+            run_compare
+            ;;
+          compare)
+            run_compare
+            ;;
+          *)
+            echo "[sj2] FATAL: unknown SJ_V2_PHASE=$${SJ_V2_PHASE}" >&2
+            usage >&2
+            exit 1
+            ;;
+        esac
+        echo "[sj2] phase=$${SJ_V2_PHASE} done."
+    # GPU 는 `runtime: nvidia` + NVIDIA_VISIBLE_DEVICES 로만 고른다 (`deploy.resources` 블록을 넣으면 그 지정이 먹지 않는다).

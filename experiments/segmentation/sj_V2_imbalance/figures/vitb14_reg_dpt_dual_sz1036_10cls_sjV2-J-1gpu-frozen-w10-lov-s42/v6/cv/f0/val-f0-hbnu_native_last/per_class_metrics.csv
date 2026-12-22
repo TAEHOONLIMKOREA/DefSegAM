@@ -1,0 +1,11 @@
+class,name,support_px,IoU,precision,recall,top_confused_with,confused_frac
+0,Powder,107207507,0.9491,0.9837,0.9642,4:Recoater Streaking,0.0303
+1,Printed,6881558,0.8432,0.8928,0.9382,6:Super Elevation,0.0204
+2,Incomplete Spreading,1879175,0.4436,0.4862,0.8350,3:Powder Slumping,0.0770
+3,Powder Slumping,2875052,0.4106,0.8638,0.4390,2:Incomplete Spreading,0.5256
+4,Recoater Streaking,1884857,0.1503,0.1910,0.4137,0:Powder,0.5315
+5,Recoater Hopping,411568,0.0008,0.1203,0.0008,0:Powder,0.7964
+6,Super Elevation,236552,0.3759,0.4285,0.7540,1:Printed,0.2008
+7,Spatter,177081,0.2086,0.2499,0.5580,0:Powder,0.3064
+8,Over Melting,396972,0.0488,0.5271,0.0511,1:Printed,0.7657
+9,Debris,39,0.0000,0.0000,0.0000,3:Powder Slumping,0.8205
