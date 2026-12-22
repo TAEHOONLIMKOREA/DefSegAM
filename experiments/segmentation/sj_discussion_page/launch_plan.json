@@ -1,0 +1,92 @@
+{
+ "started": "2026-12-19 04:52 KST",
+ "protocol": "실행 하나 = GPU 한 대 × 4 장 × 10,000 step (동시 방식 — 정식 조건은 GPU 4대 × 4 장). 기존 GT 103 + HBNU 156 장을 학습하고 (사람 GT 만), 본 적 없는 HBNU 43 장 · 기존 GT 22 장에서 채점한다. 얼린 백본의 실행은 하나에 약 2시간 (같은 GPU 에서 차례로), SoMA 의 실행은 약 5시간 40분.",
+ "chosen_loss": "CE + Tversky (FP 0.3 · FN 0.7)",
+ "runner_up": "CE + Lovász (1 : 1)",
+ "runs": [
+  {
+   "variant": "J-1gpu-frozen-w10",
+   "seed": 42,
+   "gpu": 2,
+   "order": 1,
+   "role": "control",
+   "factorial": true,
+   "label": "대조군 — 얼린 백본 · 가중 CE (기준선의 손실)",
+   "short": "얼림 · 가중 CE",
+   "backbone": "얼림",
+   "loss": "가중 CE (가중치 상한 10) — 기준선의 손실"
+  },
+  {
+   "variant": "J-1gpu-frozen-w10-tv0.7",
+   "seed": 42,
+   "gpu": 1,
+   "order": 1,
+   "role": "loss",
+   "factorial": true,
+   "label": "얼린 백본 · CE + Tversky (밤에 고른 손실)",
+   "short": "얼림 · CE + Tversky",
+   "backbone": "얼림",
+   "loss": "CE + Tversky (FP 0.3 · FN 0.7)"
+  },
+  {
+   "variant": "J-1gpu-soma-w10",
+   "seed": 42,
+   "gpu": 0,
+   "order": 1,
+   "role": "soma",
+   "factorial": true,
+   "label": "SoMA · 가중 CE",
+   "short": "SoMA · 가중 CE",
+   "backbone": "SoMA (block 3–11 · rank 16 · fp32 · AWD 없음)",
+   "loss": "가중 CE (가중치 상한 10) — 기준선의 손실"
+  },
+  {
+   "variant": "J-1gpu-soma-w10-tv0.7",
+   "seed": 42,
+   "gpu": 3,
+   "order": 1,
+   "role": "soma+loss",
+   "factorial": true,
+   "label": "SoMA · CE + Tversky",
+   "short": "SoMA · CE + Tversky",
+   "backbone": "SoMA (block 3–11 · rank 16 · fp32 · AWD 없음)",
+   "loss": "CE + Tversky (FP 0.3 · FN 0.7)"
+  },
+  {
+   "variant": "J-1gpu-frozen-w10-lov",
+   "seed": 42,
+   "gpu": 1,
+   "order": 2,
+   "role": "loss2",
+   "factorial": false,
+   "label": "얼린 백본 · CE + Lovász (둘째 후보)",
+   "short": "얼림 · CE + Lovász",
+   "backbone": "얼림",
+   "loss": "CE + Lovász (1 : 1)"
+  },
+  {
+   "variant": "J-1gpu-frozen-w10",
+   "seed": 43,
+   "gpu": 2,
+   "order": 2,
+   "role": "control_s43",
+   "factorial": false,
+   "label": "대조군을 seed 43 으로 (흔들림의 크기)",
+   "short": "얼림 · 가중 CE · s43",
+   "backbone": "얼림",
+   "loss": "가중 CE (가중치 상한 10) — 기준선의 손실"
+  },
+  {
+   "variant": "J-1gpu-frozen-w10-tv0.7",
+   "seed": 43,
+   "gpu": 1,
+   "order": 3,
+   "role": "loss_s43",
+   "factorial": false,
+   "label": "얼린 백본 · CE + Tversky 를 seed 43 으로",
+   "short": "얼림 · CE + Tversky · s43",
+   "backbone": "얼림",
+   "loss": "CE + Tversky (FP 0.3 · FN 0.7)"
+  }
+ ]
+}

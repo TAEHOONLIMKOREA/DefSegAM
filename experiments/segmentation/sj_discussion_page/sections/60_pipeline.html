@@ -1,0 +1,23 @@
+<!-- title: 현재 파이프라인 — 어떤 DINO 를 쓰고, 얼려서 쓰는가 -->
+<p class="lead">백본은 DINOv2 ViT-B/14 (register 토큰 4 개, <code>dinov2_vitb14_reg</code>, 12 block · 8,600만 파라미터) 이고, 완전히 얼려서 쓴다. 학습되는 것은 decoder 1,456만 파라미터뿐이다.</p>
+<p>가중치의 <code>requires_grad</code> 가 꺼져 있고 특징 추출 전체가 <code>torch.no_grad()</code> 안에서 돈다. ckpt 에도 decoder 만 저장된다.</p>
+<p>구조: 사진 두 장 (용융 직후 · 도포 직후) → 같은 백본을 두 번 → block 2 · 5 · 8 · 11 의 특징 → 단계마다 concat(f0, f1, f1−f0) → 1×1 conv → DPT decoder → 10 클래스 (정상 2 + 결함 8).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>항목</th><th>지금 값 (v6 – v9 공통)</th></tr></thead>
+<tbody>
+<tr><td>입력</td><td>레이어 전체를 1036² 로 줄여서 (74 × 74 patch, 토큰 5,481 개)</td></tr>
+<tr><td>배치 · 길이</td><td>GPU 4대 × 4 장 = 16 장, 10,000 step, 실행 하나에 약 2시간</td></tr>
+<tr><td>optimizer</td><td>AdamW, lr 2.83e-4 (warmup 300 + cosine), weight decay 1e-4, grad clip 1.0</td></tr>
+<tr><td>EMA</td><td>0.999 (가중치의 이동 평균 사본 — 채점은 이 사본으로 한다)</td></tr>
+<tr><td>손실</td><td>가중 cross-entropy 하나</td></tr>
+</tbody></table></div>
+<h3>기준선 — 결함 mIoU (원본 해상도, 본 적 없는 레이어)</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>학습 데이터</th><th>검증</th><th class="num">mIoU</th><th class="num">IS</th><th class="num">PS</th><th class="num">RS</th><th class="num">RH</th><th class="num">SE</th><th class="num">SP</th><th class="num">OM</th><th class="num">DB</th></tr></thead>
+<tbody>
+<tr class="hl"><td>J: 기존 GT + HBNU (fold 0)</td><td>HBNU 43 장</td><td class="num">0.218</td><td class="num">0.497</td><td class="num">0.439</td><td class="num">0.156</td><td class="num">0.008</td><td class="num">0.379</td><td class="num">0.227</td><td class="num">0.034</td><td class="num">0.000</td></tr>
+<tr class="hl"><td>J: 기존 GT + HBNU (fold 0)</td><td>기존 GT 22 장</td><td class="num">0.471</td><td class="num">0.338</td><td class="num">0.942</td><td class="num">0.305</td><td class="num">0.298</td><td class="num">0.616</td><td class="num">0.525</td><td class="num">0.366</td><td class="num">0.374</td></tr>
+<tr><td>v6: 기존 GT 만 (inlayer)</td><td>기존 GT 22 장</td><td class="num">0.467</td><td class="num">0.227</td><td class="num">0.964</td><td class="num">0.261</td><td class="num">0.354</td><td class="num">0.730</td><td class="num">0.566</td><td class="num">0.170</td><td class="num">0.463</td></tr>
+<tr><td>v6: 기존 GT 만 (inlayer)</td><td>HBNU 43 장</td><td class="num">0.101</td><td colspan="8"></td></tr>
+</tbody></table></div>
+<p class="note">seed 하나 · fold 하나의 값이다. v7 에서 잰 seed 의 흔들림은 결함 mIoU 에서 σ 0.004 – 0.015 였고, v9 는 0.02 를 넘는 차이만 효과로 읽었다. 클래스 하나의 IoU 는 seed 에 따라 ±0.05 까지 흔들린다. HBNU 검증의 DB 는 정답이 39 화소뿐이라 그 칸은 의미가 없다. sj 실험의 데이터 (학습 259 장 = 기존 GT 103 + HBNU 156, 검증 65 장) 는 J 의 fold 0 과 목록이 같다 — 맞춰서 확인했다.</p>

@@ -1,0 +1,47 @@
+<!-- title: 정한 것 · 정해 주실 것 -->
+<p class="lead">누가 무엇을 정했는지를 한곳에 모았다. 내가 정한 값은 전부 "확인 전" 이다 — 바꾸라고 하시면 바꾼다.</p>
+<h3>말씀하신 대로 한 것</h3>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>결정</th><th>언제</th></tr></thead>
+<tbody>
+<tr><td>U1</td><td>이 대화의 구현은 <code>sj_V1</code> 부터 차례로 이름 붙인다</td><td>12-19</td></tr>
+<tr><td>U2</td><td>학습 데이터는 기존 실험과 같게 — 기존 GT + HBNU (기준선 J 와 같은 fold 0)</td><td>12-19</td></tr>
+<tr><td>U3</td><td>SoMA 의 백본 계산은 fp32</td><td>12-19</td></tr>
+<tr><td>U4</td><td>SoMA: AWD 를 쓰지 않는다 · block 3 – 11 의 attention · MLP 층 · rank 16</td><td>12-19</td></tr>
+<tr><td>U5</td><td>불균형 쪽은 "과하게 칠하는 것이 도움이 될 수 있다 · 재현율이 중요한 분야" 를 살펴서 구현하고 값을 정한다</td><td>12-19</td></tr>
+<tr><td>U6</td><td>논의 페이지는 아티팩트가 아니라 포트를 열어 만든다</td><td>12-19</td></tr>
+<tr><td>U7</td><td>실행은 Claude 가 띄우되 허락을 받고 띄운다. 오늘 밤만은 "결론이 나오면 가장 유망한 손실을 정해 얼린 백본 · SoMA 에 걸어 동시에 올리라" 고 맡기셨다</td><td>12-19</td></tr>
+<tr><td>U8</td><td>SoMA + 가중 CE 를 정식 조건 (GPU 4대 × 4 장 · fold 0 · 10,000 step) 으로 한 번 돌린다 — "응 SoMA + 가중 CE 정식 조건으로 띄워줘". 이 실행 하나에 대한 허락이다</td><td>12-19 13:50</td></tr>
+<tr><td>U9</td><td><b>SoMA 는 접는다.</b> 다음 실험 <code>sj_V3</code> 의 후보를 조사해 제안한다 — "SoMA는 접고 sj_V3 후보 조사해서 제안해줘". 코드 (<code>sj_V1_soma</code>) 와 가중치는 지우지 않고 둔다</td><td>12-19 밤</td></tr>
+</tbody></table></div>
+<h3>내가 정한 것 <span class="chip claude">Claude · 확인 전</span></h3>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>정한 것</th><th>까닭</th><th>바꾸려면</th></tr></thead>
+<tbody>
+<tr><td>C1</td><td>밤에 고른 손실 = 가중 CE + Tversky (헛짚음 0.3 · 놓침 0.7, 1 : 1). 둘째 후보 = CE + Lovász. <b>결과를 보고 물린다 — 둘 다 가중 CE 를 넘지 못했다 (CE + Tversky 는 두 seed 에서 HBNU 는 같고 기존 GT 는 −0.026 · −0.042). 가중 CE 를 그대로 쓰기를 권한다</b></td><td>위 "손실" · "결과" 의 2 번</td><td><code>--loss</code> · <code>--tversky-fn</code> · <code>--tversky-fp</code> · <code>--tversky-weight</code></td></tr>
+<tr><td>C2</td><td>클래스 가중치의 상한은 10 그대로 (처음 제안한 3 은 접었다)</td><td>덜 칠하면 재현율을 잃는다</td><td><code>--weight-clip</code></td></tr>
+<tr><td>C3</td><td>오늘 밤의 구성: GPU 한 대 × 4 장 × 10,000 step 의 실행 일곱 (2 × 2 + 둘째 후보 + seed 43 둘)</td><td>동시에 올리려면 실행 하나가 GPU 한 대여야 한다. seed 43 은 차이가 흔들림보다 큰지 보려고 더했다</td><td>—</td></tr>
+<tr><td>C4</td><td>SoMA 가중치의 weight decay 1e-4 (decoder 와 같다) · 학습률은 decoder 의 0.5 배 · 일정 · EMA 는 기준선 그대로. <b>정식 조건의 실행도 이 값으로 돌았다</b></td><td>AWD 를 뺀 자리의 값은 말씀이 없어서 decoder 의 값을 썼다. 0.5 배는 논문의 비율</td><td><code>--soma-wd</code> · <code>--soma-lr-mult</code></td></tr>
+<tr><td>C5</td><td>재현율 보고서의 값: 경계를 봐주는 폭 3 화소 · 헛짚은 객체로 세는 최소 크기 20 화소 · τ 는 −1.5 … +1</td><td>문헌이 2 – 5 화소를 쓴다. 20 화소는 점 잡음을 빼려고</td><td><code>recall_report.py</code> 의 <code>--tol-px</code> · <code>--taus</code></td></tr>
+<tr><td>C6</td><td>판정의 문턱 ±0.02 (결함 mIoU)</td><td>v9 의 비교가 쓴 값을 가져왔다</td><td><code>build_page.py</code> 의 <code>THRESHOLD</code></td></tr>
+<tr><td>C7</td><td>오늘 밤의 실행을 compose 가 아니라 호스트의 venv 로 띄웠다</td><td>GPU 마다 다른 실행을 차례로 잇는 일을 스크립트 하나로 하려고. 같은 학습이 compose 로도 돈다</td><td><code>sj_V2_imbalance/docker</code></td></tr>
+<tr><td>C8</td><td>폴더 이름 <code>sj_V1_soma</code> · <code>sj_V2_imbalance</code> · <code>sj_discussion_page</code>, 포트 55320</td><td>이름만 보고 무엇인지 알 수 있게</td><td>—</td></tr>
+<tr><td>C9</td><td>sj_V3 의 제안 단계에서 정한 것: 폴더 이름 <code>sj_V3_unseen_process</code> · 점검의 설정 (넣는 방법 여섯 · 탐침은 마지막 층 하나에 linear / mlp · 20 epoch · seed 둘) · 지표의 정의 ("IS · PS 합침" · "아무 결함 IoU" 와 τ 를 훑은 최고값 · RS 의 줄 단위 지표 — 띠 = RS 화소가 너비의 2% 이상인 행의 묶음 · 허용 6 행). <b>선형 탐침 (얼린 특징 위의 분류기를 몇 분 학습) 과 학습 속도 재기는 정식 실행이 아니라 짧은 측정으로 보고 허락을 따로 받지 않고 돌렸다</b></td><td>후보를 고르기 전에 근거를 재려고. 탐침은 GPU 한 대로 10분이고 decoder 를 학습하지 않는다</td><td>"sj_V3 제안" 절 · <code>sj_V3_unseen_process/README.md</code></td></tr>
+</tbody></table></div>
+<h3>정해 주실 것 <span class="chip open">답을 기다림</span></h3>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>물음</th><th>내 의견</th></tr></thead>
+<tbody>
+<tr><td>O1</td><td><b>SoMA + 가중 CE 를 정식 조건으로 한 번 돌릴까</b> — <b>답: 돌린다 (U8). 12-19 13:54 – 19:36 에 돌았다</b> (학습 340.7분 · 사람 GT 만 학습). <b>결과: 기준선 J 와 같다</b> — HBNU 0.218 → 0.222, 기존 GT 0.471 → 0.458 (둘 다 문턱 ±0.02 안). run <code>…_sjV1-J-soma-s42</code></td><td>닫힌 물음이다 — "정식 조건" 절. 이어지는 물음은 O7</td></tr>
+<tr><td>O2</td><td>주 지표를 무엇으로 둘까 — 지금까지처럼 결함 mIoU 하나인가, 묶음으로 읽는가. <b>새로 알게 된 것</b>: HBNU 의 결함 mIoU 는 seed 만 바꿔도 0.027 이 움직인다 (문턱 0.02 보다 크다) — 여덟 클래스 가운데 다섯이 검증 레이어 한 장에 좌우된다 ("sj_V3 제안" 의 3 번)</td><td>결함 mIoU 를 주 지표로 두되 <b>묶음으로 읽기를 권한다</b>: ① 결함 mIoU ② IS · PS 합침 ③ 아무 결함 IoU 의 τ 를 훑은 최고값 + τ = 0 의 정밀도 · 재현율 ④ RS 의 줄 단위 재현율 · 정밀도. ① 이 문턱을 넘고 ② · ③ 이 같은 방향일 때 "올랐다" 로 읽는다. 재현율이 내려간 것은 전처럼 부작용으로 적는다</td></tr>
+<tr><td>O3</td><td>SoMA 의 weight decay (1e-4) · 학습률 배수 (0.5) 를 그대로 둘까 — <b>없어진 물음이다 (SoMA 를 접었다 — U9)</b></td><td>닫힌 물음</td></tr>
+<tr><td>O4</td><td>CLAUDE.md · <code>experiments/README.md</code> 에 sj 실험을 적을까</td><td>다른 대화가 그 파일을 고치는 중이라 손대지 않았다. 적으라고 하시면 그쪽이 끝난 뒤에 적는다</td></tr>
+<tr><td>O5</td><td>처음 만든 아티팩트 페이지 (옛 내용 — AWD 를 쓴다고 적혀 있다) 를 지울까</td><td>이 페이지가 대신하므로 지워도 된다</td></tr>
+<tr><td>O7</td><td><b>SoMA 를 여기서 접을까</b> — <b>답: 접는다 (U9, 12-19 밤)</b>. 정식 조건에서 기준선 J 와 같았다 (HBNU 0.218 → 0.222 · 기존 GT 0.471 → 0.458). 나중에 τ 를 훑어 다시 세어도 같은 방향이다 (아무 결함 IoU 의 최고값: HBNU 0.594 → 0.542 · 기존 GT 0.796 → 0.806)</td><td>닫힌 물음이다. 이어지는 것은 O8 – O12 (sj_V3)</td></tr>
+<tr><td>O6</td><td>HBNU 의 IS / PS 라벨을 확인할까 — 같은 공정의 거의 같은 사진이 한 장은 IS, 한 장은 PS 로 칠해져 있다 (PR-2-1111 의 1992 · 2015 층. 그런 공정이 68 가운데 5 개). 모델의 HBNU 점수가 이 두 클래스의 뒤바뀜에 끌려다닌다 ("결과" 의 3 번). 기존 GT 쪽도 같은 물음이 있다 — SoMA 가 가장 많이 오른 <code>v2021_LPBF</code> 의 PS 는 2026-11-17 의 판정표 (Claude 가 레이어마다 정했다 — 사람의 확인 전) 로 IS 주석에서 옮긴 것이다 <b>12-19 밤에 둘이 더 보였다</b>: RS 를 가는 줄로 칠한 레이어와 굵은 띠로 칠한 레이어가 섞여 있고 (정답 띠의 높이가 레이어마다 9 – 34 화소), 부품 가장자리의 결함을 OM · SE · SP 가운데 무엇이라 부르는지가 공정마다 다르다 ("sj_V3 제안" 의 1 번 · 그림 둘)</td><td>데이터 쪽 (다른 대화 · 칠한 분) 에서 한 번 볼 만하다. 그때까지 HBNU 의 비교에는 "IS · PS 를 합쳐 센 결함 mIoU" 를 함께 적는다. 목록: <code>sj_V2_imbalance/figures/code/overnight_check_2026-12-19/hbnu_is_ps_labels.md</code></td></tr>
+<tr><td>O8</td><td><b>sj_V3 로 무엇을 돌릴까</b> — 후보는 "sj_V3 제안" 의 5 번. 모델 쪽: <b>B 더 큰 얼린 백본 (ViT-L/14)</b> — 정식 1 회. 측정: <b>D 공정당 라벨 한두 장을 봤을 때의 점수</b> — 정식 1 회 (2.1시간). 뒤로 미룬 것: C 배율 증강</td><td><b>B 를 sj_V3 로, 이어서 D</b> 를 권한다 (둘을 이어 돌리면 하룻밤). 모델 쪽에서 0.05 넘게 오를 후보는 보이지 않는다는 것을 알고 가는 실험이다 — B 가 문턱을 넘지 못하면 모델 쪽은 여기서 닫고 데이터 · 쓰는 방식 쪽으로 간다. 코드는 아직 없다 (고르시면 쓴다 — 학습 껍데기 하나와 스모크). 실행은 그때 다시 허락을 받는다</td></tr>
+<tr><td>O9</td><td>ViT-L 의 가중치를 어느 것으로 할까 — <code>dinov2_vitl14</code> (register 없음 · 이 서버의 캐시에 이미 있다) 인가 <code>dinov2_vitl14_reg</code> (register 4 개 — 지금의 ViT-B 와 같은 계열 · 1.2 GB 를 공개 주소에서 받아야 한다) 인가</td><td>캐시에 있는 <code>dinov2_vitl14</code> 로 먼저. 탐침에서 register 가 있고 없고는 차이가 없었다 (ViT-B 에서 잰 것)</td></tr>
+<tr><td>O10</td><td>기준선 J 를 fold 1 – 4 에서도 돌려 HBNU 199 장 전부로 잴까 (정식 4 회 · 8.4시간 — v9 의 계획에 있던 것이고 아직 돌지 않았다)</td><td>지금은 권하지 않는다. 묶음 지표로 먼저 읽고, 후보가 문턱 근처에서 갈릴 때 돌린다</td></tr>
+<tr><td>O11</td><td>데이터 쪽에 물을 것 — ① 공정마다 라벨 없는 층의 사진을 내보낼 수 있는가 (후보 E 의 자료 · 지금 저장소의 HBNU 는 라벨한 199 장뿐이다) ② O6 의 라벨 기준 셋</td><td>물어볼 만하다 — 본 적 없는 공정의 점수에는 모델보다 이쪽의 천장이 높다. 내가 다른 대화에 직접 전할 수는 없다 — 전해 주시거나, 정리한 쪽지가 필요하면 쓴다</td></tr>
+<tr><td>O12</td><td>폴더 이름 <code>sj_V3_unseen_process</code> 를 그대로 둘까 (후보가 정해지면 그 이름 — 예: <code>sj_V3_vitl</code> — 으로 바꿀 수 있다)</td><td>B 로 정해지면 <code>sj_V3_vitl</code> 처럼 무엇을 바꿨는지가 보이는 이름이 낫다</td></tr>
+</tbody></table></div>

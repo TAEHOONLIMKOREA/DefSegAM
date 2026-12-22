@@ -1,0 +1,58 @@
+<!-- title: SoMA — 조사와 sj_V1 의 설정 -->
+<p class="lead">SoMA 는 사전학습 가중치를 SVD 해서 가장 작은 특이값 16 개의 성분만 학습하는 방법이다. 큰 특이값의 성분 (사전학습이 담은 일반 지식) 은 얼려 두고, 거의 쓰이지 않던 작은 성분만 새 과제에 맞게 움직인다.</p>
+<div class="callout"><b>정식 조건의 결과 (12-19 19:45)</b> — 아래 설정 그대로 기준선 J 와 같은 조건 (GPU 4대 × 4 장 · fold 0 · seed 42) 으로 한 번 돌렸다. <b>J 와 같다</b>: 결함 mIoU HBNU 43 장 0.218 → 0.222, 기존 GT 22 장 0.471 → 0.458 (둘 다 문턱 ±0.02 안). 백본은 평균 3.3% · 가장 큰 층 4.8% 움직였고, 학습은 5.7시간 (J 2.1시간) · GPU 한 대에 24.6 GB. <b>SoMA 는 접었다 (12-19 밤, 말씀하신 대로 — 코드와 가중치는 둔다)</b> — "정식 조건" 절. 다음 후보는 "sj_V3 제안" 절.</div>
+<div class="callout"><b>밤사이 결과 (12-19 아침 — 동시 방식. 위의 정식 조건에서 확인되지 않았다)</b> — 아래 설정 그대로 두 번 돌렸다 (가중 CE · CE + Tversky, GPU 한 대 × 4 장, seed 42). <b>기존 GT 22 장의 결함 mIoU 가 0.42 – 0.43 → 0.48 – 0.49 로 올랐고 (IS · PS 를 합쳐 세면 +0.02 – +0.07), 본 적 없는 HBNU 공정 43 장에서는 그대로다</b> (0.18 – 0.21 → 0.18). 백본의 가중치는 평균 3.9 – 4.3% · 가장 큰 층 6.4 – 7.2% 움직였다 (마지막 block 의 MLP). 학습은 5시간 38분 (얼린 백본의 2.7 배) · GPU 한 대에 약 23 GB. 자세한 것은 위 "결과" 의 1 번.</div>
+<p>Yun 외, CVPR 2025 Highlight (arXiv 2412.04077), 공식 코드 ysj9909/SoMA. 논문과 공식 코드를 둘 다 읽고 옮겼다.</p>
+<h3>정해진 설정</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>항목</th><th>논문 · 공식 설정</th><th>sj_V1</th><th>누가 정했나</th></tr></thead>
+<tbody>
+<tr><td>어느 block</td><td>ViT-L: 0 – 7 을 얼리고 그 뒤에</td><td>ViT-B: <b>block 3 – 11</b> (0 – 2 는 얼림)</td><td><span class="chip user">사용자 12-19</span></td></tr>
+<tr><td>어느 층 · rank</td><td>attention 의 q · k · v · proj, MLP 의 fc1 · fc2 · rank 16 · bias 도 학습</td><td><b>같다 — attention · MLP 층, rank 16</b></td><td><span class="chip user">사용자 12-19</span></td></tr>
+<tr><td>weight decay 줄여 가기 (AWD)</td><td>0.05 에서 cosine 으로 0 가까이</td><td><b>쓰지 않는다</b> — 한 값으로 둔다</td><td><span class="chip user">사용자 12-19</span></td></tr>
+<tr><td>백본의 계산 정밀도</td><td>—</td><td><b>fp32</b> (메모리 때문에 gradient checkpointing 을 켠다)</td><td><span class="chip user">사용자 12-19</span></td></tr>
+<tr><td>SoMA 가중치의 weight decay 값</td><td>(AWD 의 시작값 0.05)</td><td>1e-4 — decoder 와 같은 값</td><td><span class="chip claude">Claude · 확인 전</span></td></tr>
+<tr><td>SoMA 가중치의 학습률</td><td>head 의 0.5 배</td><td>decoder (2.83e-4) 의 0.5 배 = 1.4e-4</td><td><span class="chip claude">Claude · 확인 전</span></td></tr>
+<tr><td>일정 · 길이 · EMA · 증강</td><td>poly, 40,000 iter, 배치 4, 512 crop</td><td>기준선 그대로 (cosine, 10,000 step, 1036² 전체, EMA 0.999)</td><td><span class="chip claude">Claude · 확인 전</span></td></tr>
+<tr><td>q · k · v</td><td>따로인 Linear 셋</td><td>torch.hub 의 묶인 qkv 를 세 조각으로 보고 조각마다 SVD (수식은 같다)</td><td>구현</td></tr>
+<tr><td>head</td><td>Mask2Former</td><td>DPT decoder 그대로</td><td></td></tr>
+</tbody></table></div>
+<p>AWD 를 뺀 자리에 무슨 값을 둘지는 말씀이 없으셔서 decoder 와 같은 1e-4 로 두었다. 논문의 요소별 표에서 AWD 의 몫은 +0.6 (67.7 → 68.3) 으로 셋 가운데 가장 작다. 다른 값으로 돌리려면 <code>--soma-wd</code> 하나다.</p>
+<h3>방법의 세 요소와 논문의 결과</h3>
+<ul>
+<li><b>Minor 성분만 학습.</b> 층의 가중치 W = UΣVᵀ 에서 가장 작은 r = 16 개로 B = U·√Σ, A = √Σ·Vᵀ 를 만들고, 나머지 W_res = W − B·A 는 얼린다. 처음 출력이 사전학습 모델과 같고, 학습이 끝나면 B·A 를 W 에 합칠 수 있어 추론 비용이 늘지 않는다.</li>
+<li><b>앞쪽 block 은 얼린다.</b> decoder 에 가장 높은 해상도로 들어가는 특징을 내는 block 까지 얼리고 그 뒤에만 건다.</li>
+<li><b>weight decay 를 줄여 간다 (AWD).</b> — 우리는 쓰지 않는다.</li>
+</ul>
+<div class="tablewrap"><table>
+<thead><tr><th>DINOv2-L, GTAV → Cityscapes · BDD · Mapillary 평균</th><th class="num">mIoU</th></tr></thead>
+<tbody>
+<tr><td>전체 미세조정 (3억 파라미터)</td><td class="num">64.39</td></tr>
+<tr><td>Rein</td><td class="num">66.09</td></tr>
+<tr><td>PiSSA (큰 성분을 학습, rank 16)</td><td class="num">66.50</td></tr>
+<tr><td>LoRA</td><td class="num">66.89</td></tr>
+<tr class="hl"><td>SoMA (490만 파라미터)</td><td class="num">68.27</td></tr>
+</tbody></table></div>
+<p>요소별 (같은 표): 전체 미세조정 64.4 → 앞쪽 block 얼림 65.0 → minor 성분 67.7 → AWD 68.3. rank 는 16 이 가장 좋았다 (4: 66.9 · 8: 67.7 · 32: 67.8 · 64: 67.6). DINOv2-B 에서는 전체 미세조정 58.65 → SoMA 63.84. 얼린 백본과 견준 값은 검출 표의 49.7 → 54.3 하나다.</p>
+<h3>구현하고 잰 것</h3>
+<ul>
+<li>처음 출력이 사전학습 모델과 같다 (네 단계 특징의 차이 최대 1e-4, 예측 일치 99.97%). ckpt 저장 → 읽기의 차이 0.</li>
+<li>더 학습하는 가중치는 205만 개 (A · B 199만 + bias 6만. decoder 는 1,456만). ckpt 71 MB.</li>
+<li>만지는 성분은 아주 작다. block 3 의 q 에서 특이값이 최대 2.54 · 중앙값 0.44 인데 학습하는 16 개는 0.0002 – 0.009 이고, 에너지로는 전체의 100만분의 1 이다.</li>
+<li>1036² 에서는 메모리가 문제라 fp32 는 gradient checkpointing (역전파 때 block 을 한 번 더 계산하는 대신 중간 값을 쌓아 두지 않는다 — 결과는 같다) 이 있어야 돈다.</li>
+</ul>
+<div class="tablewrap"><table>
+<thead><tr><th>설정 (GPU 한 대에 4 장, 1036²)</th><th class="num">메모리</th><th class="num">step 시간</th><th>10,000 step</th></tr></thead>
+<tbody>
+<tr class="base"><td>기준선 (얼린 백본)</td><td class="num">21.8 GB</td><td class="num">0.66 s</td><td>약 2시간</td></tr>
+<tr><td>SoMA, fp32</td><td class="num">32 GB 초과</td><td class="num">—</td><td>돌지 않는다</td></tr>
+<tr class="hl"><td>SoMA, fp32 + gradient checkpointing (고른 것)</td><td class="num">23.1 GB</td><td class="num">1.93 s</td><td>약 5시간 반</td></tr>
+<tr><td>SoMA, 백본만 bf16 + gradient checkpointing</td><td class="num">23.3 GB</td><td class="num">0.61 s</td><td>약 2시간</td></tr>
+</tbody></table></div>
+<p>300 step 짧은 시험 (같은 seed) 에서 얼린 백본 · SoMA fp32 · SoMA bf16 의 검증 점수는 0.213 · 0.212 · 0.213 으로 같았다 — 그 길이에서는 SoMA 의 효과가 보이지 않는다. 답은 10,000 step 의 실행이 한다.</p>
+<h3>기대와 위험</h3>
+<ul>
+<li>논문의 비교 상대는 주로 전체 미세조정이고, 우리 기준선은 얼린 백본이다.</li>
+<li>데이터가 훨씬 적다 (논문 2.5만 장, 우리 259 장). 본 적 없는 공정에서 오히려 내릴 수 있어서, 본 적 없는 레이어의 점수로만 판정하고 백본이 얼마나 움직였는지 (‖ΔW‖/‖W‖) 를 기록한다.</li>
+<li>기대하는 쪽: 분말 베드 사진은 DINOv2 가 배운 자연 사진과 먼 도메인이다. 기준선의 큰 오류 (IS 와 PS 를 바꿔 읽기, 분말 위의 줄무늬) 는 손실보다 특징 쪽의 문제로 보인다.</li>
+</ul>

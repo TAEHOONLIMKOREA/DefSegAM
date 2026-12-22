@@ -1,0 +1,47 @@
+<!-- title: 손실 — 무엇을 골랐고 왜 -->
+<div class="callout warn"><b>밤사이 결과 (12-19 아침) — 이 선택은 결과가 받쳐 주지 않았다.</b> 10,000 step 을 다 돌리니 CE + Tversky 도 CE + Lovász 도 기준선의 가중 CE 를 넘지 못했다 (차이가 seed 를 바꾼 것만큼이고, 둘 다 덜 칠해서 재현율이 내렸다). 지금 권하는 것은 <b>가중 CE 를 그대로 쓰는 것</b>이다 — 위 "결과" 의 2 번. 아래는 밤에 그렇게 고른 근거의 기록이다.</div>
+<p class="lead">밤에 고른 것은 <b>기준선의 가중 CE 를 그대로 두고 Tversky 손실 (헛짚은 화소 0.3 · 놓친 화소 0.7) 을 1 : 1 로 더한 것</b>이다. 둘째 후보는 CE + Lovász 다. 클래스 가중치를 낮추는 쪽 (상한 3) 은 접었다. <span class="chip user">고르는 일은 사용자가 맡김</span> <span class="chip claude">고른 값은 Claude · 확인 전</span></p>
+<h3>쓰는 말</h3>
+<ul>
+<li><b>CE (cross-entropy)</b> — 화소마다 정답 클래스의 확률이 낮을수록 벌점을 주는 기본 손실. <b>가중 CE</b> 는 드문 클래스의 화소에 벌점을 더 크게 준다 (기준선: 결함 일곱 클래스가 9 – 10 배).</li>
+<li><b>겹침 기반 손실</b> — 화소 하나하나가 아니라 클래스마다 "예측 영역과 정답 영역이 얼마나 겹치나" 를 직접 벌점으로 삼는다. 클래스의 화소가 많든 적든 클래스 하나가 한 표라서 불균형에 덜 휘둘린다. Dice · Tversky · Lovász 가 이 갈래다.</li>
+<li><b>Tversky</b> — 겹침 = 맞은 화소 / (맞은 화소 + a × 헛짚은 화소 + b × 놓친 화소). a = b = 0.5 면 Dice 다. b 를 키우면 놓치는 것을 더 크게 벌한다 (재현율 쪽).</li>
+<li><b>Lovász-Softmax</b> — 채점 지표인 IoU 자체를 미분할 수 있게 바꾼 손실. 헛짚은 것과 놓친 것을 같은 무게로 본다.</li>
+<li><b>OHEM</b> — 손실이 큰 (어려운) 화소만 골라 학습하는 방법.</li>
+</ul>
+<h3>후보와 판단</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>후보</th><th>왜 후보였나</th><th>설정</th><th>판단</th></tr></thead>
+<tbody>
+<tr class="base"><td>가중 CE, 가중치 상한 10</td><td>기준선의 손실. 대조군</td><td>√((1−f)/f), 상한 10</td><td>대조군으로 함께 돌린다</td></tr>
+<tr><td><b>CE + Tversky</b> <span class="chip run">고른 것</span></td><td>불균형에 강한 겹침 기반 손실이면서, 놓친 화소를 더 크게 벌해 재현율을 지킨다 — 결함을 놓치는 쪽이 더 비싼 분야라는 지적에 바로 맞는 손잡이다</td><td>헛짚음 0.3 · 놓침 0.7, CE 와 1 : 1, 지수 γ = 1</td><td>얼린 백본 · SoMA 에 각각 걸어 돌린다 (얼린 백본은 seed 둘)</td></tr>
+<tr><td>CE + Lovász <span class="chip">둘째 후보</span></td><td>채점 지표 (IoU) 를 직접 낮춘다. 분할 대회 · 문헌에서 CE 와 함께 가장 널리 쓰인다</td><td>CE 와 1 : 1</td><td>얼린 백본에 한 번 돌린다</td></tr>
+<tr><td>가중 CE, 가중치 상한 3</td><td>기준선이 희소 클래스를 정답의 두 배쯤 칠해서, 덜 칠하게 하면 mIoU 가 오른다고 봤다 (처음 제안)</td><td>상한만 3</td><td><b>접었다.</b> 기준선에서 재 보니 덜 칠하면 재현율을 잃고, 1,000 step 시험에서도 그랬다 (아래)</td></tr>
+<tr><td>OHEM</td><td>가중치 없이 어려운 화소에 집중한다</td><td>문턱 0.7 · 장당 10만 화소</td><td>구현만 했다. 사람이 칠한 경계가 모호한 데이터라 "어려운 화소" 가 라벨의 잡음일 수 있어 뒤로 미뤘다</td></tr>
+</tbody></table></div>
+<h3>Tversky 를 고른 까닭</h3>
+<ol>
+<li><b>분야의 요구와 맞는다.</b> 결함 검사 문헌은 결함 단위의 재현율을 앞세운다 (아래 "문헌"). Tversky 는 놓친 화소와 헛짚은 화소의 벌점을 따로 정할 수 있는 손실이고, 0.3 · 0.7 이 재현율 쪽으로 가장 널리 쓰이는 값이다 (Salehi 외 2017). 놓침의 무게를 0.7 보다 키우면 겹침 점수가 내려간다는 보고가 있어 그 값에서 멈췄다.</li>
+<li><b>짧은 시험에서 가장 고르게 나왔다.</b> 1,000 step 시험 (아래) 에서 학습 중 검증 점수가 넷 가운데 가장 높았고 (0.260 — 기준선 손실 0.249), 같은 재현율에서 정밀도가 기준선 손실과 같거나 조금 높았다. Lovász 는 두 데이터 모두 같은 재현율에서 정밀도가 낮았다.</li>
+<li><b>기준선의 재균형을 건드리지 않는다.</b> 가중 CE · 표본 고르기 · Copy-Paste 는 그대로 두고 항 하나만 더한다. 대조군과의 차이가 그 항 하나라서 결과를 읽기 쉽다.</li>
+</ol>
+<div class="callout warn">
+<b>솔직하게 적어 둘 것</b>
+<ul>
+<li>1,000 step 은 실행 하나의 1/10 이고 seed 하나다. 넷의 차이는 전부 0.01 안팎이라, 이 시험은 "어느 것이 낫다" 의 증거가 아니라 방향을 본 것이다. 고른 근거의 절반은 문헌과 분야의 성격이다.</li>
+<li>짧은 시험에서 Tversky 를 더한 모델은 τ = 0 에서 기준선 손실보다 <b>조금 덜</b> 칠했다 (재현율 −0.02 – −0.04, 정밀도 +0.02 – +0.04). 가중 CE 가 이미 재현율 쪽으로 많이 기울어 있어서 (희소 클래스 9 – 10 배), 0.3 · 0.7 의 Tversky 가 그보다는 덜 기운 항으로 들어간 것으로 읽는다. 그래서 τ = 0 한 점이 아니라 τ 를 옮긴 곡선으로 견준다.</li>
+<li>손실이 고칠 수 있는 것은 정밀도 · 재현율의 균형과 작은 객체다. HBNU 의 큰 오류 (IS 와 PS 를 바꿔 읽기, 본 적 없는 공정) 는 손실로 풀리기 어렵다고 본다.</li>
+</ul>
+</div>
+<h3>정한 값</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>값</th><th>지금</th><th>근거</th><th>누가</th></tr></thead>
+<tbody>
+<tr><td>클래스 가중치의 상한</td><td>10 (기준선 그대로)</td><td>낮추면 재현율을 잃는다 (기준선 측정 · 1,000 step 시험)</td><td><span class="chip claude">Claude · 확인 전</span></td></tr>
+<tr><td>Tversky 의 헛짚음 · 놓침 무게</td><td>0.3 · 0.7</td><td>Salehi 2017 의 권고값. 다른 문헌도 놓침 0.6 – 0.7 (Abraham 2019 · Unified Focal 2022)</td><td><span class="chip claude">Claude · 확인 전</span></td></tr>
+<tr><td>CE : Tversky</td><td>1 : 1</td><td>출발값. 훑지 않았다</td><td><span class="chip claude">Claude · 확인 전</span></td></tr>
+<tr><td>Tversky 의 지수 γ</td><td>1 (Focal Tversky 아님)</td><td>더하는 것을 하나로 줄이려고</td><td><span class="chip claude">Claude · 확인 전</span></td></tr>
+<tr><td>CE : Lovász</td><td>1 : 1</td><td>출발값. 훑지 않았다</td><td><span class="chip claude">Claude · 확인 전</span></td></tr>
+<tr><td>겹침을 세는 범위</td><td>배치의 유효 화소 전체에서 클래스마다, 그 배치에 정답이 있는 클래스만 평균</td><td>Lovász 논문 · mmseg 의 기본</td><td>구현</td></tr>
+</tbody></table></div>
+<p class="note">훑지 않은 값들 (놓침의 무게 0.6 / 0.8, CE 와의 비율, γ) 은 오늘 밤의 결과에서 Tversky 가 대조군보다 나을 때 다음에 훑을 것들이다. 나오지 않으면 훑지 않는다.</p>

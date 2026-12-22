@@ -1,0 +1,36 @@
+<!-- title: 구현 상태와 점검 -->
+<p class="lead">기존 코드 (<code>common/</code> · v6 – v9) 는 한 줄도 고치지 않았다. 새 코드는 세 폴더에 있다.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>폴더</th><th>무엇</th><th>상태</th></tr></thead>
+<tbody>
+<tr><td><code>experiments/segmentation/sj_V1_soma/</code></td><td>SoMA 를 건 백본 · 학습 · 채점 · 비교 표. v7 의 학습 코드를 복사해 고쳤다</td><td>구현 · 스모크 · 짧은 시험 · 밤사이 실행 둘 (동시 방식) · <b>정식 조건의 실행 하나 (12-19) — 기준선 J 와 같았다</b></td></tr>
+<tr><td><code>experiments/segmentation/sj_V2_imbalance/</code></td><td>손실 (CE + Lovász · CE + Tversky · OHEM · 가중치 상한) 과 재현율 보고서. sj_V1 의 학습을 부르는 얇은 껍데기라 SoMA 와 함께 켤 수 있다</td><td>구현 · 스모크 · 1,000 step 시험 · 밤사이 실행 다섯 (동시 방식) — 가중 CE 를 넘은 손실이 없다</td></tr>
+<tr><td><code>experiments/segmentation/sj_discussion_page/</code></td><td>이 페이지 (만드는 스크립트 · 글 · 서버를 띄우는 스크립트)</td><td>포트 55320</td></tr>
+</tbody></table></div>
+<h3>확인한 것</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>확인</th><th>결과</th></tr></thead>
+<tbody>
+<tr><td>SoMA 를 건 모델의 처음 출력 = 사전학습 모델</td><td>특징의 차이 최대 1e-4, 예측 일치 99.97%</td></tr>
+<tr><td>백본을 얼린 채 부르면 기준선의 학습과 같은가</td><td>6 step 의 loss 가 넷째 자리까지 같다</td></tr>
+<tr><td>손실을 CE · 가중치 상한 10 으로 주면 기준선과 같은가</td><td>6 step 의 loss 가 넷째 자리까지 같다</td></tr>
+<tr><td>Lovász · Tversky · OHEM 의 자체 점검</td><td>딱 잘라 예측하면 Lovász = 평균 (1 − IoU), Tversky = 1 − TP / (TP + 0.3 FP + 0.7 FN). 완벽한 예측은 0, 미레이블 화소에는 gradient 가 없다. 놓친 쪽이 더 크게 벌 받는다 (덜 칠함 0.412 &gt; 더 칠함 0.130)</td></tr>
+<tr><td>AWD 를 뺀 SoMA</td><td>weight decay 가 처음부터 끝까지 1e-4 로 찍힌다 (스모크의 로그)</td></tr>
+<tr><td>재현율 보고서가 기존 채점과 맞는가</td><td>τ = 0 의 결함 mIoU 가 기준선의 값 그대로다 (0.218 · 0.471)</td></tr>
+<tr><td>학습 → 채점 → 재현율 보고서 → 비교 표를 잇는 스크립트</td><td>스모크 통과 (얼린 백본 + Tversky, SoMA + Lovász)</td></tr>
+<tr><td>정식 조건 (GPU 4대 · fp32) 의 SoMA 가 끝까지 도는가</td><td>6 step 스모크 통과 (12-19 13:52 — 4 rank 의 처음 값이 같다 · 학습 → 채점 → 표), 이어서 풀런이 340.7분에 끝났다</td></tr>
+<tr><td>compose (컨테이너) 로 같은 것 — CE + Tversky</td><td>스모크 통과 (12-19 09:17, GPU 2 · 224² · 6 step — 학습 → 채점 → 재현율 보고서 → 표)</td></tr>
+<tr><td>손실 계산 시간 (1036² · 4 장, step 660 ms 가운데)</td><td>CE 1 ms · CE + Lovász 26 ms · OHEM 17 ms — 학습 시간은 사실상 그대로다</td></tr>
+<tr><td>데이터가 기존 실험과 같은가</td><td>학습 259 장 · 검증 65 장의 목록이 v9 의 J fold 0 과 같다. 기존 GT 쪽은 v6 의 inlayer 와 같다</td></tr>
+</tbody></table></div>
+<h3>다시 돌리는 법</h3>
+<pre><code># 동시 방식 — GPU 한 대에 실행을 차례로 (학습 → 채점 → 재현율 보고서 → 비교 표 → 이 페이지)
+bash experiments/segmentation/sj_V2_imbalance/scripts/run_chain_1gpu.sh &lt;GPU&gt; "&lt;꼬리표&gt;|&lt;학습 인자&gt;" …
+
+# 정식 방식 — GPU 4대, compose
+cd experiments/segmentation/sj_V1_soma/docker      &amp;&amp; SJ_V1_PHASE=cv SJ_V1_DATA=joint SJ_V1_FOLD=f0 docker compose up -d --build
+cd experiments/segmentation/sj_V2_imbalance/docker &amp;&amp; SJ_V2_PHASE=cv SJ_V2_LOSS=ce+tversky docker compose up -d --build
+
+# 이 페이지를 다시 만든다 (GPU 를 쓰지 않는다)
+venv/bin/python experiments/segmentation/sj_discussion_page/build_page.py</code></pre>
+<p class="note">모든 실행은 사람 GT 만 학습한다 (기존 GT 103 장 + HBNU 156 장). 생성 데이터와 DSCNN 예측은 쓰지 않는다.</p>
