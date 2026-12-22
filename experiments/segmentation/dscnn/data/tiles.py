@@ -162,6 +162,20 @@ def make_stacks(
     return out
 
 
+def pack_batches(tile: np.ndarray, combo: np.ndarray, tile_t: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    """섞어 둔 (타일, 증강) 의 나열을 차례로 배치에 담는다 — BATCH_MAX_TILES 장이 되거나 화소 수가 BATCH_PIXEL_BUDGET 을 넘기 직전에 끊는다."""
+    px = (tile_t[tile] ** 2).tolist()
+    batches, s, n = [], 0, len(tile)
+    while s < n:
+        e, acc = s, 0
+        while e < n and e - s < cfg.BATCH_MAX_TILES and (e == s or acc + px[e] <= cfg.BATCH_PIXEL_BUDGET):
+            acc += px[e]
+            e += 1
+        batches.append((tile[s:e], combo[s:e]))
+        s = e
+    return batches
+
+
 class TileBank:
     """학습 타일의 목록 — 주석이 MIN_LABELED_FRAC 이상인 타일만.
 
@@ -213,21 +227,37 @@ class TileBank:
         tile = np.repeat(np.arange(len(self)), n_combo)
         combo = np.tile(np.arange(n_combo), len(self))
         order = rng.permutation(len(tile))
-        tile, combo = tile[order], combo[order]
-        px = (self.tile_t[tile] ** 2).tolist()
-        batches, s, n = [], 0, len(tile)
-        while s < n:
-            e, acc = s, 0
-            while e < n and e - s < cfg.BATCH_MAX_TILES and (e == s or acc + px[e] <= cfg.BATCH_PIXEL_BUDGET):
-                acc += px[e]
-                e += 1
-            batches.append((tile[s:e], combo[s:e]))
-            s = e
-        return batches
+        return pack_batches(tile[order], combo[order], self.tile_t)
 
     def steps_per_epoch(self) -> int:
         """한 epoch 의 step 수 (섞는 순서에 따라 조금 달라지므로 정해 둔 순서로 한 번 담아 본 값)."""
         return len(self.epoch_batches(np.random.default_rng(0)))
+
+
+class MixedTileBank:
+    """사람 GT 의 타일 + 생성 데이터의 타일. 타일 번호 n_real 부터가 생성 데이터다.
+
+    한 바퀴 = 사람 GT 타일 × 증강 9 가지를 한 번씩 (TileBank 와 같다) + 생성 타일을 고르게 뽑아 (겹쳐 뽑을 수 있다) 전체의 `share` 가 되게 섞은 것.
+    클래스 가중치 · 한 epoch 의 step 수는 사람 GT 의 TileBank 로만 낸다 — 여기에는 없다.
+    """
+
+    def __init__(self, real: TileBank, gen: TileBank, share: float):
+        if not (0.0 < share < 1.0):
+            raise ValueError(f"생성 데이터의 몫이 0–1 사이가 아니다: {share}")
+        self.n_real, self.n_gen, self.share = len(real), len(gen), float(share)
+        self.layers = list(real.layers) + list(gen.layers)
+        gi = gen.items.copy()
+        gi[:, 0] += len(real.layers)
+        self.items = np.concatenate([real.items, gi])
+        self.tile_t = np.concatenate([real.tile_t, gen.tile_t])
+
+    def epoch_batches(self, rng: np.random.Generator) -> list[tuple[np.ndarray, np.ndarray]]:
+        n_combo = len(cfg.NOISE_VARS) * len(cfg.SHIFT_FRACS)
+        n_pick = int(round(self.n_real * n_combo * self.share / (1.0 - self.share)))
+        tile = np.concatenate([np.repeat(np.arange(self.n_real), n_combo), self.n_real + rng.integers(self.n_gen, size=n_pick)])
+        combo = np.concatenate([np.tile(np.arange(n_combo), self.n_real), rng.integers(n_combo, size=n_pick)])
+        order = rng.permutation(len(tile))
+        return pack_batches(tile[order], combo[order], self.tile_t)
 
 
 def combo_to_aug(combo: np.ndarray) -> tuple[torch.Tensor, torch.Tensor]:

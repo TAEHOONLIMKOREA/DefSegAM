@@ -5,6 +5,7 @@
   3. 타일 격자가 사진을 빠짐없이 덮는가 (가장자리에 붙인 타일 포함)
   4. stack B 의 가운데가 원본 타일과 같은가, stack C 가 타일을 128² 로 줄인 것과 같은가, stack D 의 범위가 [−1, 1] 인가
   5. 증강: 밝기 이동은 A · B · C 에, 잡음은 A · C 에만 들어가는가
+  5-1. 생성 데이터를 섞은 타일 목록: 몫이 맞는가, 사람 GT 타일은 전처럼 한 번씩 도는가, 번호가 맞는 레이어를 가리키는가
   6. 레이어 추론이 모든 화소를 채우는가, EMA 사본이 BatchNorm 통계를 함께 갖는가
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ import torch.nn.functional as F
 
 from .. import config_dscnn as cfg
 from ..data.tiles import (
-    TileBank, combo_to_aug, make_layer, make_stacks, median_frequency_weights, tile_grid,
+    MixedTileBank, TileBank, combo_to_aug, make_layer, make_stacks, median_frequency_weights, tile_grid,
 )
 from ..inference.predict import predict_layer
 from ..models.dscnn import DSCNN, N_FEATURES, count_parameters
@@ -115,6 +116,21 @@ def main():
     check(torch.allclose(sd, want_sd, rtol=0.05, atol=1e-3), f"C 의 잡음 σ = {[round(float(v), 2) for v in want_sd.unique()]} 단계")
     da = (aug["a"] - base["a"]) - (sh * 255.0)[:, None, None, None]
     check(torch.allclose(da.flatten(1).std(1), want_sd, rtol=0.15, atol=1e-3), "A 에도 같은 잡음이 들어간다")
+
+    print("[5-1] 생성 데이터를 섞은 타일 목록")
+    real_bank = TileBank([L, make_layer(i0, i1, ann, key="t/9", group="g2", t=t, mean=100.0, device=dev)])
+    gen_layers = [make_layer(i0, i1, np.ones((h, w), dtype=np.int8), key=f"s/{i}", group="synth", t=64, mean=50.0, device=dev) for i in range(3)]
+    mix = MixedTileBank(real_bank, TileBank(gen_layers), 0.3)
+    mb = mix.epoch_batches(np.random.default_rng(1))
+    tid_all, cb_all = np.concatenate([x for x, _ in mb]), np.concatenate([x for _, x in mb])
+    is_gen = tid_all >= mix.n_real
+    check(abs(is_gen.mean() - 0.3) < 0.01, f"뽑은 타일의 {100 * is_gen.mean():.1f}% 가 생성 데이터다 (준 몫 30%)")
+    check(sorted(zip(tid_all[~is_gen].tolist(), cb_all[~is_gen].tolist())) == [(i, c) for i in range(mix.n_real) for c in range(9)],
+          "사람 GT 는 (타일 × 증강 9 가지) 를 한 번씩 돈다")
+    check(all(mix.layers[int(li)].t == int(tt) and (mix.layers[int(li)].group == "synth") == (k_ >= mix.n_real)
+              for k_, (li, tt) in enumerate(zip(mix.items[:, 0], mix.tile_t))), "타일 번호가 맞는 레이어 · 타일 크기를 가리킨다")
+    g_ids = tid_all[is_gen][:4]
+    check(bool((make_stacks(mix.layers, mix.items[g_ids])["label"] == 1).all()), "생성 타일에서 생성 레이어의 라벨이 나온다")
 
     print("[6] 레이어 추론 · 타일 목록 · EMA")
     m = DSCNN(n_classes=10).eval()

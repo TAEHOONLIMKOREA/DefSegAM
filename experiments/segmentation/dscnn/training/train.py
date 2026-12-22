@@ -1,4 +1,4 @@
-"""DSCNN 재구현을 사람 GT 만으로 학습한다 — v6 과 같은 데이터셋 · 같은 fold (GPU 1대).
+"""DSCNN 재구현을 사람 GT 로 학습한다 — v6 과 같은 데이터셋 · 같은 fold (GPU 1대).
 
 학습 방식은 논문 (Scime et al. 2020, 3.7 절) 을 따른다:
   - 원본 해상도 타일 (소스마다 크기가 다르다 — config_dscnn.TILE_SIZE), 주석이 10% 이상인 타일만
@@ -8,13 +8,16 @@
   - 초기값 CONV N(0, 0.05²) · FC N(0, 0.004²) · bias 0.1
 논문에 없어 정한 것 (config_dscnn 의 "정함"): 여러 소스를 한 모델로 (한 배치에 여러 소스의 타일을 섞는다), 2022 판 소스의 타일 크기.
 
+생성 데이터 (`--synth-set`, 2026-12-15): 주면 생성 레이어의 타일을 섞는다 — 뽑는 타일의 `--synth-share` (기본 0.3) 가 생성 데이터다 (v7 과 같은 뜻의 몫).
+  step 수 · 클래스 가중치 · 채점 클래스는 사람 GT 로만 정한다 (생성 데이터가 없는 실행과 같다). 주지 않으면 전과 같은 학습이다 (같은 seed → 같은 loss).
+
 DSCNN 예측 (ORNL HDF5 의 segmentation_results) 은 읽지 않는다. Stage 1 · 사전 학습 가중치도 없다 (무작위 초기값).
 
 검증 (fold 지정 시): --eval-every step 마다 떼어 둔 레이어 전체를 원본 해상도로 추론해 채점한다 (학습용 가중치 · EMA 둘 다).
 
 산출물:
     checkpoints/<run>/cv/<fold>/{best.pt, last.pt, last_raw.pt}      (<run> = dscnn_native_10cls_gt-s<seed>)
-    figures/<run>/cv/<fold>/{run.json, curve.csv, result.json}
+    experiments/segmentation/dscnn/figures/<run>/cv/<fold>/{run.json, curve.csv, result.json}
 
 사용 (CWD = DefSeg_AM 의 부모 폴더. compose 로는 DSCNN_PHASE=cv):
     python -m DefSeg_AM.experiments.segmentation.dscnn.training.train --fold inlayer
@@ -33,6 +36,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
+from PIL import Image
 
 from .....common.models.losses import sqrt_inv_class_weight
 from .....common.utils.log import setup_logger
@@ -40,12 +44,14 @@ from ...v6_diva import config_v6 as v6cfg
 from ...v6_diva.data.data_gt_v6 import enumerate_samples_v6, load_sample_native, quick_subset, split_by_fold
 from ...v6_diva.inference.evaluate import label_pix
 from ...v6_diva.inference.metrics import confusion_from_pred, summarize
+from ...v7_aug.config_v7 import resolve_synth_root
+from ...v7_aug.data.synth_domain import load_synth_samples, synth_set_info
 
 from .. import config_dscnn as cfg
 from ..data.tiles import (
-    Layer, TileBank, combo_to_aug, make_layer, make_stacks, median_frequency_weights,
+    Layer, MixedTileBank, TileBank, combo_to_aug, make_layer, make_stacks, median_frequency_weights,
 )
-from ..inference.predict import predict_layer
+from ..inference.predict import photo_mean, predict_layer
 from ..models.dscnn import DSCNN, count_parameters
 
 AB = v6cfg.CLASS_ABBRS_V6
@@ -67,6 +73,11 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--seed", type=int, default=cfg.RANDOM_SEED)
     ap.add_argument("--run-name", type=str, default=None)
     ap.add_argument("--tag", type=str, default="", help="run 이름에 붙는 꼬리표")
+    ap.add_argument("--synth-set", type=str, default=None,
+                    help="섞을 생성 데이터 — 폴더 경로 또는 cache/genaug/sets/ 아래의 이름 (v7 의 --synth-set 과 같다). 생략하면 사람 GT 만")
+    ap.add_argument("--synth-share", type=float, default=cfg.SYNTH_SHARE, help="뽑는 타일 가운데 생성 데이터의 몫")
+    ap.add_argument("--allow-leak", action="store_true",
+                    help="세트의 생성 모델이 이 fold 의 검증 레이어를 봤어도 멈추지 않는다 — 빠른 확인용. 점수가 올라도 증거가 아니다")
     ap.add_argument("--log-every", type=int, default=200)
     ap.add_argument("--quick", action="store_true", help="스모크: 소스당 3 레이어, 30 step")
     return ap.parse_args()
@@ -123,6 +134,32 @@ def source_means(samples, native, train_idx) -> dict[str, float]:
     return {g: (acc_train[g][0] / acc_train[g][1] if g in acc_train else v[0] / v[1]) for g, v in acc_all.items()}
 
 
+def load_generated(args, real_keys: set[str], device: torch.device, log) -> tuple[list[Layer], dict]:
+    """생성 세트 → (GPU 에 올린 Layer 들, 기록). 사진을 HBNU 사진 틀로 되돌려 키우고, ū 는 세트 전체의 사진 평균 하나다 (같은 장비의 모습이라서)."""
+    root = resolve_synth_root(args.synth_set)
+    synth = load_synth_samples(root, real_keys)
+    info = synth_set_info(root, len(synth))
+    vf = info.get("valid_folds")
+    info["leaky_fold"] = args.fold is not None and vf is not None and args.fold not in vf
+    if info["leaky_fold"] and not args.allow_leak:
+        raise SystemExit(f"FATAL: 생성 세트 {info['name']} 는 fold '{args.fold}' 에 쓸 수 없다 — 이 세트를 그린 생성 모델이 그 fold 의 검증 레이어를 봤다 (쓸 수 있는 fold: {vf})")
+    if info["leaky_fold"]:
+        log.warning(f"누출을 알고 돌린다 (--allow-leak): {info['name']} 를 그린 생성 모델이 fold '{args.fold}' 의 검증 레이어를 봤다 — 점수가 기준선보다 높아도 증거가 아니다")
+    if args.quick:
+        synth = synth[:4]
+    native = [load_sample_native(s) for s in synth]
+    mean = photo_mean([x for n in native for x in n[:2]])
+    wh = cfg.SYNTH_FRAME_WH
+    t = cfg.tile_size_new_source(wh)
+    out = []
+    for s, (i0, i1, ann) in zip(synth, native):
+        i0, i1 = (np.asarray(Image.fromarray(x).resize(wh, Image.BILINEAR)) for x in (i0, i1))
+        ann = np.asarray(Image.fromarray((ann + 1).astype(np.uint8)).resize(wh, Image.NEAREST)).astype(np.int16) - 1       # −1 (미레이블) 을 0 으로 옮겨 키운 뒤 되돌린다
+        out.append(make_layer(i0, i1, ann, key=s.key, group=s.group, t=t, mean=mean, device=device))
+    info.update(share=float(args.synth_share), n_used=len(out), tile_size=t, mean=mean, frame_wh=list(wh))
+    return out, info
+
+
 def _nan_to_none(x) -> float | None:
     x = float(x)
     return None if x != x else x
@@ -164,13 +201,14 @@ def main():
     fig_dir = cfg.run_fig_dir(run_name, args.fold)
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     fig_dir.mkdir(parents=True, exist_ok=True)
-    log.info(f"=== DSCNN 재구현 학습 ({v6cfg.SCHEMA_VERSION} 10-class, 사람 GT 전용) ===  run={run_name}  fold={args.fold or '(전수 학습)'}")
+    log.info(f"=== DSCNN 재구현 학습 ({v6cfg.SCHEMA_VERSION} 10-class, {'사람 GT + 생성 데이터' if args.synth_set else '사람 GT 전용'}) ===  run={run_name}  fold={args.fold or '(전수 학습)'}")
     log.info(f"args: {vars(args)}")
 
     # ----- 데이터: v6 과 같은 데이터셋 · 같은 분할 -----
     data_root = v6cfg.LEGACY_PBF_ROOT
     samples = enumerate_samples_v6(data_root)
     n_dataset = len(samples)
+    real_keys = {s.key for s in samples}
     if args.quick:
         samples = quick_subset(samples, fold_spec, per_group=3)
     pix_ref = label_pix(samples, v6cfg.IMG_SIZE)          # v6 과 같은 기준 (1036²) — fold 와 "결함 mIoU 에 넣는 클래스" 를 v6 과 똑같이 정한다
@@ -200,6 +238,13 @@ def main():
     else:
         weights_np = sqrt_inv_class_weight(class_px, clip=v6cfg.CLASS_WEIGHT_CLIP).numpy()
     class_weights = torch.from_numpy(weights_np).to(device)
+    # 생성 데이터 — 학습 타일에만 섞는다. 클래스 가중치 (위) · step 수 (아래) 는 사람 GT 의 타일로만 정한다
+    feed, gen_info = bank, None
+    if args.synth_set:
+        gen_layers, gen_info = load_generated(args, real_keys, device, log)
+        gen_bank = TileBank(gen_layers)
+        feed = MixedTileBank(bank, gen_bank, args.synth_share)
+        gen_info.update(n_tiles=len(gen_bank), class_px_tiles=[int(v) for v in gen_bank.class_px()])
     log.info(f"  읽기 {time.time() - t0:.0f}s  GPU 메모리 {torch.cuda.memory_allocated() / 2**30:.1f} GB" if device.type == "cuda" else f"  읽기 {time.time() - t0:.0f}s")
 
     # ----- 모델 -----
@@ -226,7 +271,9 @@ def main():
         "schema": v6cfg.SCHEMA_VERSION, "n_classes": NC, "in_channels": cfg.IN_CHANNELS, "fc_relu": bool(args.fc_relu),
         "class_names": list(v6cfg.CLASS_NAMES_V6), "class_keys": list(v6cfg.CLASS_KEYS_V6),
         "tile_size": tile_size, "source_mean": source_mean,
-        "label_source": "Peregrine human annotations converted to pbf-2026.11 (no DSCNN predictions, no pretraining)",
+        "label_source": "Peregrine human annotations converted to pbf-2026.11 (no DSCNN predictions, no pretraining)"
+                        + (" + generated layers (label map → photo)" if gen_info else ""),
+        "synth": gen_info,
         "dataset": {"root": str(data_root), "n_layers": n_dataset},
         "fold": args.fold, "fold_spec": list(fold_spec) if fold_spec is not None else None, "seed": args.seed,
         "n_train": len(train_idx), "n_val": len(val_idx),
@@ -246,6 +293,9 @@ def main():
     for g in groups:
         st = tile_stats[g]
         log.info(f"  {v6cfg.SOURCE_SHORT.get(g, g):5s} T={st['tile_size']:4d}  ū={st['mean']:6.1f}  레이어 {st['train_layers']:2d}  타일 {st['train_tiles']:5d}")
+    if gen_info:
+        log.info(f"생성 데이터: {gen_info['root']}  {gen_info['n_used']} 장 → 타일 {gen_info['n_tiles']} (T={gen_info['tile_size']}, ū={gen_info['mean']:.1f}, 틀 {gen_info['frame_wh']})  ·  뽑는 몫 {gen_info['share']}")
+        log.info(f"클래스 화소 (생성 타일): {gen_info['class_px_tiles']}  (클래스 가중치에는 들어가지 않는다)")
     log.info(f"클래스 화소 (학습 타일, 원본 해상도): {[int(v) for v in class_px]}")
     log.info(f"클래스 가중치 ({'중앙값 빈도' if args.class_weight == 'median' else '√역빈도, 상한 10 — 논문 방식 아님'}): {[round(float(v), 3) for v in weights_np]}")
     if has_val:
@@ -270,6 +320,12 @@ def main():
             fields += [f"{tag}_acc", f"{tag}_miou", f"{tag}_defect_miou"] + [f"{tag}_iou_{c}" for c in range(NC)]
     with curve_path.open("w", newline="") as fh:
         csv.writer(fh).writerow(fields)
+    # 생성 데이터를 섞은 실행만: 검증 사이 구간마다 사람 GT 쪽 · 생성 쪽의 loss 와 타일 수 · 화소 수
+    domain_path = fig_dir / "domain_curve.csv"
+    dom = torch.zeros(2, 3, dtype=torch.float64, device=device)          # [사람 GT, 생성] × [가중 CE 의 합, 화소, 타일]
+    if gen_info:
+        with domain_path.open("w", newline="") as fh:
+            csv.writer(fh).writerow(["step", "loss_real", "loss_gen", "tiles_real", "tiles_gen", "px_real", "px_gen"])
 
     def save_ckpt(path: Path, module: torch.nn.Module, kind: str, step: int, val: dict | None) -> None:
         torch.save({
@@ -285,19 +341,21 @@ def main():
     model.train()
     done = False
     while not done:
-        for tile_ids, combo in bank.epoch_batches(rng):
+        for tile_ids, combo in feed.epoch_batches(rng):
             # 한 배치에 여러 소스가 섞여 있다. regional · global 은 입력 크기가 늘 같아 한꺼번에 돌리고 (BatchNorm 이 섞인 배치를 본다),
             # localization · 분류는 타일 크기가 같은 것끼리 돈다.
-            ts = bank.tile_t[tile_ids]
-            parts = []
+            ts = feed.tile_t[tile_ids]
+            parts, gen_masks = [], []
             for t in np.unique(ts):
                 m = ts == t
                 noise_var, shift = combo_to_aug(combo[m])
-                parts.append(make_stacks(train_layers, bank.items[tile_ids[m]], noise_var=noise_var, shift=shift, generator=gen))
+                parts.append(make_stacks(feed.layers, feed.items[tile_ids[m]], noise_var=noise_var, shift=shift, generator=gen))
+                if gen_info:
+                    gen_masks.append(torch.from_numpy(tile_ids[m] >= feed.n_real).to(device))
             reg = model.regional(torch.cat([p["c"] for p in parts]))
             glo = model.glob(torch.cat([p["a"] for p in parts]))
             num, den, o = 0.0, 0, 0
-            for p in parts:
+            for k, p in enumerate(parts):
                 n_p = p["b"].shape[0]
                 logits = model.head(p["b"], p["d"], reg[o: o + n_p], glo[o: o + n_p])
                 o += n_p
@@ -306,6 +364,12 @@ def main():
                 ce = F.cross_entropy(logits, label, ignore_index=cfg.IGNORE_INDEX, reduction="none")
                 num = num + (ce * class_weights[label.clamp(min=0)] * labeled).sum()
                 den = den + labeled.sum()
+                if gen_info:
+                    with torch.no_grad():
+                        ls = (ce * class_weights[label.clamp(min=0)] * labeled).sum(dim=(1, 2)).double()
+                        pn = labeled.sum(dim=(1, 2)).double()
+                        for d, sel_m in enumerate((~gen_masks[k], gen_masks[k])):
+                            dom[d] += torch.stack([(ls * sel_m).sum(), (pn * sel_m).sum(), sel_m.sum().double()])
             loss = num / den.clamp(min=1)
             if not torch.isfinite(loss):
                 raise RuntimeError(f"loss 가 유한하지 않다 (step {step + 1}): {loss.item()}")
@@ -350,6 +414,13 @@ def main():
                 with curve_path.open("a", newline="") as fh:
                     csv.writer(fh).writerow(row)
                 seg_loss, seg_n = 0.0, 0
+                if gen_info:
+                    (lr_, pr_, nr_), (lg_, pg_, ng_) = dom.tolist()
+                    log.info(f"  타일 사람 GT {int(nr_)} · 생성 {int(ng_)} ({100 * ng_ / max(nr_ + ng_, 1):.1f}%, 화소로는 {100 * pg_ / max(pr_ + pg_, 1):.1f}%)  "
+                             f"loss 사람 GT {lr_ / max(pr_, 1):.4f} · 생성 {lg_ / max(pg_, 1):.4f}")
+                    with domain_path.open("a", newline="") as fh:
+                        csv.writer(fh).writerow([step, f"{lr_ / max(pr_, 1):.6f}", f"{lg_ / max(pg_, 1):.6f}", int(nr_), int(ng_), int(pr_), int(pg_)])
+                    dom.zero_()
             if step >= total_steps:
                 done = True
                 break

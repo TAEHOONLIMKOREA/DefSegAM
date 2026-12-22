@@ -1,4 +1,5 @@
-# DSCNN 재구현 — 사람 GT 만으로 학습해 DefSeg-AM (v4 – v7) 과 같은 검증 레이어에서 견준다 (GPU 1대).
+# DSCNN 재구현 — 사람 GT 로 학습해 DefSeg-AM (v4 – v7) 과 같은 검증 레이어에서 견준다 (GPU 1대).
+# 기본은 사람 GT 만 학습한다. DSCNN_SYNTH_SET 을 주면 생성 데이터를 섞는다.
 #
 # 사용 예:
 #
@@ -8,6 +9,12 @@
 #   # inlayer fold 학습 → 채점 (원본 해상도 + 1036²). 학습 길이는 README 참조
 #   DSCNN_PHASE=cv docker compose up -d --build
 #   docker compose logs -f
+#
+#   # 생성 데이터 500 장을 섞은 학습 → 채점 (기존 GT 22 장 + HBNU 43 장). v7 의 gen500leak 과 같은 자료 · 같은 몫 (0.3).
+#   # 견줄 기준선은 같은 클래스 가중치의 사람 GT 전용 실행 (DSCNN_TAG=sqrtw). --allow-leak = 이 세트의 사진 모델이 검증 레이어를 봤다 — 점수가 올라도 증거가 아니다
+#   DSCNN_PHASE=cv DSCNN_TAG=sqrtw-gen500leak \
+#     DSCNN_SYNTH_SET=Data/Generated/Generated_Dataset_slicing500_no_spatter_pbf-2026.11 \
+#     DSCNN_EXTRA="--class-weight sqrt_inv --allow-leak" NVIDIA_VISIBLE_DEVICES=3 docker compose up -d --build
 #
 #   # 정답 · DSCNN 재구현 · v4 · v5 · v6 · v7 을 나란히 (그림 + 표)
 #   DSCNN_PHASE=compare docker compose up --build
@@ -41,6 +48,7 @@ services:
       - DSCNN_FOLDS=${DSCNN_FOLDS:-inlayer}          # v6 과 같은 fold 이름. 여럿이면 공백으로 띄운다
       - DSCNN_SEED=${DSCNN_SEED:-42}
       - DSCNN_TAG=${DSCNN_TAG:-}                     # run 이름에 붙는 꼬리표 (설정을 바꾼 실행을 가를 때)
+      - DSCNN_SYNTH_SET=${DSCNN_SYNTH_SET:-}         # 섞을 생성 데이터 — repo 안의 폴더 경로 (DSCNN_TAG 도 함께 준다). 비우면 사람 GT 만
       - DSCNN_EXTRA=${DSCNN_EXTRA:-}
     volumes:
       - /etc/passwd:/etc/passwd:ro
@@ -49,7 +57,7 @@ services:
       - ../../../../venv:/workspace/DefSeg_AM/venv:ro
       # repo 안의 Data/ORNL (변환한 Peregrine 데이터셋) - read-only. rw 인 repo 마운트 위에 덮는다
       - ../../../../Data/ORNL:/workspace/DefSeg_AM/Data/ORNL:ro
-      # repo 안의 Data/HBNU (HBNU 사람 GT) - read-only. 이 compose 의 실행은 읽지 않는다 — rw 인 repo 마운트로 쓰이지 않게 덮어 둔다
+      # repo 안의 Data/HBNU (HBNU 사람 GT) - read-only. 채점 (inlayer 의 ckpt 를 HBNU 검증 43 장에서) 만 읽는다 — 학습은 읽지 않는다
       - ../../../../Data/HBNU:/workspace/DefSeg_AM/Data/HBNU:ro
       # 형제 프로젝트 3DP_VPPM 의 ORNL_Data (ornl_compare 가 읽는 Co-Registered 원본 HDF5) - 언제나 read-only
       - ../../../../../3DP_VPPM/ORNL_Data:/workspace/3DP_VPPM/ORNL_Data:ro
@@ -78,7 +86,8 @@ services:
         usage() {
           echo "[dscnn] DSCNN_PHASE 를 지정할 것:"
           echo "       selftest   자체 점검 (데이터 · GPU 없이 몇 초)"
-          echo "       cv         검증 fold 학습 (DSCNN_FOLDS, 기본 inlayer) → 채점 (원본 해상도 + 1036²)"
+          echo "       cv         검증 fold 학습 (DSCNN_FOLDS, 기본 inlayer) → 채점 (원본 해상도 + 1036². inlayer 는 HBNU 검증 43 장에서도)"
+          echo "                  DSCNN_SYNTH_SET=<생성 데이터의 폴더> 와 DSCNN_TAG 를 함께 주면 생성 데이터를 섞어 학습한다"
           echo "       train      125 레이어 전수 학습 (검증 없음)"
           echo "       eval       검증 fold 의 채점만 다시 (예: DSCNN_EXTRA='--which best --save-figs 22')"
           echo "       compare    사람 GT 의 검증 레이어에서 정답 · DSCNN 재구현 · v4 · v5 · v6 · v7 을 나란히 (그림 + 표)"
@@ -89,7 +98,7 @@ services:
         fi
 
         $$VENV_PY -c "import torch,sys; print(f'[dscnn] python={sys.version.split()[0]} torch={torch.__version__} cuda={torch.cuda.is_available()} devs={torch.cuda.device_count()}')"
-        echo "[dscnn] phase=$${DSCNN_PHASE} folds='$${DSCNN_FOLDS}' seed=$${DSCNN_SEED} tag='$${DSCNN_TAG}' extra='$${DSCNN_EXTRA}'"
+        echo "[dscnn] phase=$${DSCNN_PHASE} folds='$${DSCNN_FOLDS}' seed=$${DSCNN_SEED} tag='$${DSCNN_TAG}' synth='$${DSCNN_SYNTH_SET}' extra='$${DSCNN_EXTRA}'"
 
         DATASET=/workspace/DefSeg_AM/Data/ORNL/DSCNN_Dataset_pbf-2026.11
         need_gt() {
@@ -113,6 +122,25 @@ services:
         if [ -n "$$TAG" ]; then TAG_ARG="--tag $$TAG"; fi
         if [ -n "$$TAG" ]; then RUN=dscnn_native_10cls_gt-$$TAG-s$${DSCNN_SEED}; else RUN=dscnn_native_10cls_gt-s$${DSCNN_SEED}; fi
 
+        # ── 생성 데이터: 폴더를 확인하고, 사람 GT 만의 실행을 덮어쓰지 않게 꼬리표를 요구한다 ──
+        SYNTH_ARGS=""
+        TRAIN_DATA="사람 GT 만 — 생성 데이터 · DSCNN 예측 없음"
+        if [ -n "$${DSCNN_SYNTH_SET}" ]; then
+          if [ ! -f "$$OUT/$${DSCNN_SYNTH_SET}/index.csv" ]; then
+            echo "[dscnn] FATAL: 생성 데이터 $$OUT/$${DSCNN_SYNTH_SET} 에 index.csv 가 없다 (repo 안의 폴더 경로를 준다)" >&2; exit 1
+          fi
+          if [ -z "$${DSCNN_TAG}" ]; then
+            echo "[dscnn] FATAL: DSCNN_SYNTH_SET 을 주면 DSCNN_TAG 도 준다 — 꼬리표가 없으면 사람 GT 만의 실행과 이름이 같다" >&2; exit 1
+          fi
+          SYNTH_ARGS="--synth-set $$OUT/$${DSCNN_SYNTH_SET}"
+          TRAIN_DATA="사람 GT + 생성 데이터 $${DSCNN_SYNTH_SET} — DSCNN 예측 없음"
+        fi
+        guard_overwrite() {   # $$1 = run 안의 폴더 (cv/<fold> 또는 full). 이미 학습한 모델을 덮어쓰지 않는다 (--quick 은 예외)
+          if [ "$$QUICK" = 0 ] && [ -f "$$OUT/checkpoints/$$RUN/$$1/last.pt" ]; then
+            echo "[dscnn] FATAL: $$RUN/$$1 의 모델이 이미 있다 — 다른 DSCNN_TAG 나 DSCNN_SEED 를 준다" >&2; exit 1
+          fi
+        }
+
         run_eval_folds() {   # $$@ = evaluate 에 넘길 추가 인자
           for f in $${DSCNN_FOLDS}; do
             if [ ! -f "$$OUT/checkpoints/$$RUN/cv/$$f/last.pt" ]; then
@@ -120,6 +148,10 @@ services:
             fi
             echo "[dscnn] === 채점: $$f (원본 해상도 + 1036²) ==="
             $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.dscnn.inference.evaluate --fold $$f --seed $${DSCNN_SEED} $$TAG_ARG $$EVAL_SMOKE "$$@"
+            if [ "$$f" = inlayer ]; then
+              echo "[dscnn] === 채점: $$f 의 모델을 HBNU 검증 43 레이어에서 ==="
+              $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.dscnn.inference.evaluate --fold $$f --seed $${DSCNN_SEED} $$TAG_ARG $$EVAL_SMOKE --data hbnu "$$@"
+            fi
           done
         }
 
@@ -130,14 +162,16 @@ services:
           cv)
             need_gt
             for f in $${DSCNN_FOLDS}; do
-              echo "[dscnn] === 검증 fold 학습: $$f (사람 GT 만, 생성 데이터 · DSCNN 예측 없음) ==="
-              $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.dscnn.training.train --fold $$f --seed $${DSCNN_SEED} $$TAG_ARG $${DSCNN_EXTRA}
+              guard_overwrite "cv/$$f"
+              echo "[dscnn] === 검증 fold 학습: $$f ($$TRAIN_DATA) ==="
+              $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.dscnn.training.train --fold $$f --seed $${DSCNN_SEED} $$TAG_ARG $$SYNTH_ARGS $${DSCNN_EXTRA}
             done
             run_eval_folds
             ;;
           train)
             need_gt
-            $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.dscnn.training.train --seed $${DSCNN_SEED} $$TAG_ARG $${DSCNN_EXTRA}
+            guard_overwrite full
+            $$VENV_PY -u -m DefSeg_AM.experiments.segmentation.dscnn.training.train --seed $${DSCNN_SEED} $$TAG_ARG $$SYNTH_ARGS $${DSCNN_EXTRA}
             ;;
           eval)
             need_gt
