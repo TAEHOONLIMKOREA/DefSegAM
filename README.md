@@ -86,7 +86,8 @@ DefSeg_AM/
 │   └── README.md / PLAN_v2.md
 │
 ├── docs/          # 아키텍처 그림 + MODEL_ARCHITECTURE.md
-├── cache/  checkpoints/  figures/  logs/   # (gitignore) v1·v2 공유 출력 (run-name 으로 구분)
+├── cache/  checkpoints/  logs/   # 공유 출력 (run-name 으로 구분. cache · checkpoints 는 gitignore)
+│                                 # 그림 · 결과 표는 각 실험 폴더의 figures/ 안에 쌓인다 (2026-12-11 — 예: experiments/segmentation/v2_8cls/figures/<run>/)
 ├── paper/         # DSCNN 원 논문 + 클래스 정의
 ├── requirements.txt
 └── venv/          # (gitignore) 호스트·컨테이너 공용

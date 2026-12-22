@@ -3,7 +3,7 @@
 > 작성일 2026-11-17. 원고 (`paper/DefectSegAM_Ko/`) 에 옮겨 쓸 **근거 · 수치 · 문헌**을 모은 문서다. 본문 문장이 아니다.
 > 표시: **[측정]** 이 repo 에서 잰 값 (출처는 부록 A) · **[문헌]** 논문에서 확인한 내용 (부록 B) · **[추정]** 재지 않은 판단.
 > **여기의 실험은 모두 학습 없이 한 사전 점검이다.** 합성 데이터로 분할 모델을 학습시킨 결과는 아직 없다.
-> 그 실험의 계획은 [docs/PLAN_RULESYNTH.md](PLAN_RULESYNTH.md) (규칙 합성) 와 [experiments/generators/gen_photo/PLAN_GENAUG.md](../experiments/generators/gen_photo/PLAN_GENAUG.md) (생성 모델) 에 있다.
+> 그 실험의 계획은 [docs/PLAN_RULESYNTH.md](PLAN_RULESYNTH.md) (규칙 합성) 와 [experiments/generators/gen_photo/only_ornl_gt/PLAN_GENAUG.md](../experiments/generators/gen_photo/only_ornl_gt/PLAN_GENAUG.md) (생성 모델) 에 있다.
 
 **한눈에**
 
@@ -126,7 +126,7 @@ DSCNN 원 논문 [26] 이 쓴 증강은 Gaussian 잡음 (동적 범위의 0.01% 
 
 | 통로 | 들어오는 것 | 문헌의 예 | 이 데이터에서 |
 |---|---|---|---|
-| 큰 사전학습 모델 | 사진 일반의 질감 · 조명 | FreeMask [5], DA-Fusion [18], AnomalyDiffusion [16], DefectFill [17] | 분말 베드 사진과의 거리가 멀다. 쓸 수 있는지는 확인이 필요하다 ([PLAN_GENAUG.md](../experiments/generators/gen_photo/PLAN_GENAUG.md) §3.7) |
+| 큰 사전학습 모델 | 사진 일반의 질감 · 조명 | FreeMask [5], DA-Fusion [18], AnomalyDiffusion [16], DefectFill [17] | 분말 베드 사진과의 거리가 멀다. 쓸 수 있는지는 확인이 필요하다 ([PLAN_GENAUG.md](../experiments/generators/gen_photo/only_ornl_gt/PLAN_GENAUG.md) §3.7) |
 | 주석 없는 사진 | 그 장비 · 그 공정의 정상 모습과 부품 형상 | DatasetGAN [6] (StyleGAN 을 주석 없는 대량의 사진으로 학습), DACS [11], CyCADA [8b] | ORNL 5개 빌드 15,825 레이어 (§6) |
 | 사람이 주는 규칙 | 결함의 정의 — 무엇이 어디에 어떻게 보이는가 | CutPaste [12], DRAEM [13], NSA [14] | SE 의 정의 (§4) |
 
@@ -162,8 +162,8 @@ SE 와 Swelling 은 둘 다 "부품이 분말 위로 올라와 있다" 이고 �
 | Spatter | 부품 사이의 넓고 흐린 영역 | 안 된다 |
 | Over · Under Melting | visible/0 에서 부품 표면의 질감. UM 의 주석은 GP 에서 분말 위의 가는 사선 세 줄 | 안 된다 |
 
-그림: [real_SE_Sw_IS.png](../figures/synth_prototype/real_SE_Sw_IS.png), [real_RS_RH_DB.png](../figures/synth_prototype/real_RS_RH_DB.png),
-[real_SP_OM_UM.png](../figures/synth_prototype/real_SP_OM_UM.png), [real_RS_zoom.png](../figures/synth_prototype/real_RS_zoom.png)
+그림: [real_SE_Sw_IS.png](../experiments/generators/figures/synth_prototype/real_SE_Sw_IS.png), [real_RS_RH_DB.png](../experiments/generators/figures/synth_prototype/real_RS_RH_DB.png),
+[real_SP_OM_UM.png](../experiments/generators/figures/synth_prototype/real_SP_OM_UM.png), [real_RS_zoom.png](../experiments/generators/figures/synth_prototype/real_RS_zoom.png)
 (열: visible/0 · visible/1 · 정답 윤곽).
 
 ### 4.3 합성 규칙 (시제품)
@@ -221,9 +221,9 @@ Swelling 은 부품 가장자리 1–3 화소의 테에 반경 0.008–0.05 S �
   Binder Jet 의 클래스 목록에는 SE 가 없다.
 - Swelling 은 SE 와의 경계가 규칙과 주석 사이에서 어긋난다 (합성의 30% 가 SE 로 예측됨). 두 클래스를 합치는 체계 (v6 의 `pbf-2026.11`) 에서는 문제가 되지 않는다.
 
-그림: [fig_se_sources.png](../figures/synth_prototype/fig_se_sources.png) (실제 SE 와 합성 SE),
-[fig_new_sources.png](../figures/synth_prototype/fig_new_sources.png) (SE 주석이 없는 소스),
-[fig_swelling.png](../figures/synth_prototype/fig_swelling.png), [fig_loso.png](../figures/synth_prototype/fig_loso.png) (L21 을 본 적 없는 모델).
+그림: [fig_se_sources.png](../experiments/generators/figures/synth_prototype/fig_se_sources.png) (실제 SE 와 합성 SE),
+[fig_new_sources.png](../experiments/generators/figures/synth_prototype/fig_new_sources.png) (SE 주석이 없는 소스),
+[fig_swelling.png](../experiments/generators/figures/synth_prototype/fig_swelling.png), [fig_loso.png](../experiments/generators/figures/synth_prototype/fig_loso.png) (L21 을 본 적 없는 모델).
 열: visible/0 · visible/1 원본 · visible/1 합성 · 정답 (빨강 = 결함, 노랑 = 미레이블) · 모델의 예측.
 
 ---
@@ -282,7 +282,7 @@ DSCNN 의 예측은 정답이 아니므로 0.945 도 성능이 아니라 일치�
 - **사람 GT 로만 학습한 모델 (v5 · v6) 에는 ORNL 사진을 원본 밝기로 넣어야 한다.** 늘린 밝기에서는 분말 영역의 넓은 부분을 Printed 로 낸다.
 - v1–v4 는 이 차이를 겪지 않았다. Stage 1 을 늘린 밝기의 ORNL 사진으로 학습했기 때문이다 (Stage 2 의 사람 GT 는 늘리지 않은 사진이었다).
 - v5 의 Build 1 참고 평가 (`confusion` · `infer`) 는 지금 늘린 밝기를 쓴다. 그 수치와 그림을 v5 의 성능으로 읽으면 안 되고, 원본 밝기로 다시 내야 한다 (아래 표).
-- 원본 밝기에서 CAD 마스크와 모델의 Printed 예측이 0.82 로 겹친다는 것은 CAD 와 사진의 정합이 맞다는 뜻이기도 하다 ([fig_ornl_raw_blob.png](../figures/synth_prototype/fig_ornl_raw_blob.png) 의 초록 윤곽).
+- 원본 밝기에서 CAD 마스크와 모델의 Printed 예측이 0.82 로 겹친다는 것은 CAD 와 사진의 정합이 맞다는 뜻이기도 하다 ([fig_ornl_raw_blob.png](../experiments/generators/figures/synth_prototype/fig_ornl_raw_blob.png) 의 초록 윤곽).
 
 ### 6.3 ORNL 사진 위의 합성 SE — 원본 밝기
 
@@ -312,8 +312,8 @@ DSCNN 의 예측은 정답이 아니므로 0.945 도 성능이 아니라 일치�
 - L21 을 본 적 없는 모델은 29–31% 다. 주석 없는 사진에 합성한 SE 가 이 모델에게는 대부분 새롭다.
 - 늘린 밝기의 캐시에서는 인식률이 더 낮았다 (`inlayer` 32.7% · 45.5%, `loso_L21` 2.5% · 7.8%). 입력이 학습 때와 달라서다 (§6.2).
 
-그림: [fig_ornl_raw_blob.png](../figures/synth_prototype/fig_ornl_raw_blob.png), [fig_ornl_raw_band.png](../figures/synth_prototype/fig_ornl_raw_band.png),
-[fig_ornl_stretched_blob.png](../figures/synth_prototype/fig_ornl_stretched_blob.png) (늘린 밝기 — 견주어 보기용).
+그림: [fig_ornl_raw_blob.png](../experiments/generators/figures/synth_prototype/fig_ornl_raw_blob.png), [fig_ornl_raw_band.png](../experiments/generators/figures/synth_prototype/fig_ornl_raw_band.png),
+[fig_ornl_stretched_blob.png](../experiments/generators/figures/synth_prototype/fig_ornl_stretched_blob.png) (늘린 밝기 — 견주어 보기용).
 왼쪽 세 칸은 전체 프레임 (visible/0, CAD 윤곽, visible/1 위의 예측), 오른쪽 네 칸은 합성 구역의 확대다.
 
 ---
@@ -387,16 +387,16 @@ DSCNN 의 예측은 정답이 아니므로 0.945 도 성능이 아니라 일치�
 ## 부록 A. 수치가 나온 곳
 
 모든 스크립트는 `scripts/synth_prototype/` 에 있고 repo 의 부모 폴더에서 `python -m DefSeg_AM.scripts.synth_prototype.<이름>` 으로 실행한다 (`check_b1_brightness` 말고는 GPU 를 쓰지 않는다).
-그림과 수치 기록은 `figures/synth_prototype/`, 중간 배열은 `cache/synth_prototype/` (git 이 무시하는 폴더) 에 있다.
+그림과 수치 기록은 `experiments/generators/figures/synth_prototype/`, 중간 배열은 `cache/synth_prototype/` (git 이 무시하는 폴더) 에 있다.
 
 | 절 | 스크립트 | 결과 파일 |
 |---|---|---|
-| §1 | — | `figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/cv/` 의 `summary.md`, fold 별 `eval_native_last/{per_class_metrics.csv, confusion_matrix.csv}`. 놓친 비율 · 짚은 비율과 클래스별 예시 수는 [PLAN_v6.md](../experiments/segmentation/v6_diva/PLAN_v6.md) §1.1 · [PLAN_v5.md](../experiments/segmentation/v5_gtonly/PLAN_v5.md) §2 에 정리된 값 |
+| §1 | — | `experiments/segmentation/v5_gtonly/figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/cv/` 의 `summary.md`, fold 별 `eval_native_last/{per_class_metrics.csv, confusion_matrix.csv}`. 놓친 비율 · 짚은 비율과 클래스별 예시 수는 [PLAN_v6.md](../experiments/segmentation/v6_diva/PLAN_v6.md) §1.1 · [PLAN_v5.md](../experiments/segmentation/v5_gtonly/PLAN_v5.md) §2 에 정리된 값 |
 | §4.2 | `look_real` | `real_*.png` |
 | §4.3 | `synth_rules` (규칙), 속도는 2026-11-17 에 따로 잰 값 | — |
 | §5 | `eval_on_gt` → `fig_on_gt` | `records_eval_gt.json`, `fig_{se_sources, new_sources, swelling, loso}.png` |
 | §6.2 · §6.3 | `preflight_ornl` (인자 `raw` = 원본 밝기, 없으면 캐시) → `fig_ornl` | `records_ornl_raw.json`, `records_ornl_stretched.json`, `fig_ornl_*.png`. 밝기 통계와 밝은 · 어두운 부품의 구분은 2026-11-17 에 같은 배열에서 따로 계산 |
-| §6.2 의 Build 1 표 | `check_b1_brightness` (GPU 1대) | 표준 출력. `confusion` phase 의 값은 `figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/full/build1_vs_dscnn/per_class_metrics.csv` |
+| §6.2 의 Build 1 표 | `check_b1_brightness` (GPU 1대) | 표준 출력. `confusion` phase 의 값은 `experiments/segmentation/v5_gtonly/figures/vitb14_reg_dpt_dual_sz1036_11cls_v5/v5/full/build1_vs_dscnn/per_class_metrics.csv` |
 | §7.1 | `covered_rule` (인자: 문턱 · 창 · 여유) | 표준 출력 |
 | §7.2 | `normal_powder_rule` | 표준 출력 |
 
