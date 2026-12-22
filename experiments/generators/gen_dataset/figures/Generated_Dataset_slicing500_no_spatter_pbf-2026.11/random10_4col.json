@@ -1,0 +1,85 @@
+{
+ "seed": 20261215,
+ "layers": [
+  {
+   "id": "0000039",
+   "set": "downskin4",
+   "layer": 152,
+   "switches_on": "RS SE",
+   "flags": "",
+   "display_gain": 1.42
+  },
+  {
+   "id": "0000051",
+   "set": "downskin4",
+   "layer": 200,
+   "switches_on": "RS SE",
+   "flags": "",
+   "display_gain": 1.58
+  },
+  {
+   "id": "0000168",
+   "set": "BH",
+   "layer": 339,
+   "switches_on": "RS",
+   "flags": "",
+   "display_gain": 1.07
+  },
+  {
+   "id": "0000172",
+   "set": "BH",
+   "layer": 355,
+   "switches_on": "RS",
+   "flags": "",
+   "display_gain": 1.2
+  },
+  {
+   "id": "0000192",
+   "set": "BH",
+   "layer": 428,
+   "switches_on": "IS SE OM",
+   "flags": "",
+   "display_gain": 1.0
+  },
+  {
+   "id": "0000252",
+   "set": "BH",
+   "layer": 667,
+   "switches_on": "RS SE OM",
+   "flags": "",
+   "display_gain": 1.0
+  },
+  {
+   "id": "0000254",
+   "set": "BH",
+   "layer": 675,
+   "switches_on": "RS SE OM",
+   "flags": "",
+   "display_gain": 1.19
+  },
+  {
+   "id": "0000336",
+   "set": "BH",
+   "layer": 1009,
+   "switches_on": "RS SE OM",
+   "flags": "",
+   "display_gain": 1.15
+  },
+  {
+   "id": "0000383",
+   "set": "veltzparts",
+   "layer": 17,
+   "switches_on": "RS SE OM",
+   "flags": "",
+   "display_gain": 1.02
+  },
+  {
+   "id": "0000423",
+   "set": "veltzparts",
+   "layer": 652,
+   "switches_on": "IS SE",
+   "flags": "on_but_absent:SE",
+   "display_gain": 1.04
+  }
+ ]
+}
