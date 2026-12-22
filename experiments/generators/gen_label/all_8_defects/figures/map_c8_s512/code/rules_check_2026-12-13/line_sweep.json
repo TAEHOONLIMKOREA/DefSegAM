@@ -1,0 +1,260 @@
+{
+ "real_held": {
+  "pieces_median": 6.0,
+  "len_median": 319.0,
+  "long_lines_mean": 3.324324324324324
+ },
+ "real_all_gt": {
+  "pieces_median": 6.0,
+  "len_median": 447.0,
+  "long_lines_mean": 3.097826086956522
+ },
+ "made_no_rules": {
+  "pieces_median": 37.0,
+  "len_median": 147.0,
+  "long_lines_mean": 2.6396396396396398,
+  "amount_ratio": 1.3465843216136557
+ },
+ "sweep": [
+  {
+   "gap": 24,
+   "min_len": 16,
+   "pieces_median": 25.0,
+   "len_median": 172.0,
+   "long_lines_mean": 2.936936936936937,
+   "amount_ratio": 1.4058008213552362,
+   "gt_erased": 0.0027813331797990177,
+   "gt_added": 0.018043234672772607,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 475.0,
+    "long_lines_mean": 3.1032608695652173
+   }
+  },
+  {
+   "gap": 24,
+   "min_len": 32,
+   "pieces_median": 20.5,
+   "len_median": 181.5,
+   "long_lines_mean": 2.810810810810811,
+   "amount_ratio": 1.370313525821006,
+   "gt_erased": 0.00752797941459137,
+   "gt_added": 0.017697782462542794,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 477.0,
+    "long_lines_mean": 3.097826086956522
+   }
+  },
+  {
+   "gap": 24,
+   "min_len": 48,
+   "pieces_median": 16.0,
+   "len_median": 191.5,
+   "long_lines_mean": 2.6036036036036037,
+   "amount_ratio": 1.3173130648563327,
+   "gt_erased": 0.014785797485285064,
+   "gt_added": 0.0172227856734768,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 481.5,
+    "long_lines_mean": 3.0815217391304346
+   }
+  },
+  {
+   "gap": 24,
+   "min_len": 64,
+   "pieces_median": 13.0,
+   "len_median": 194.5,
+   "long_lines_mean": 2.4234234234234235,
+   "amount_ratio": 1.2447198591962452,
+   "gt_erased": 0.021576369297270484,
+   "gt_added": 0.016777683787219153,
+   "gt_after": {
+    "pieces_median": 4.0,
+    "len_median": 484.0,
+    "long_lines_mean": 3.0543478260869565
+   }
+  },
+  {
+   "gap": 48,
+   "min_len": 16,
+   "pieces_median": 24.0,
+   "len_median": 183.5,
+   "long_lines_mean": 3.2162162162162162,
+   "amount_ratio": 1.5039234379583455,
+   "gt_erased": 0.0025133862731464055,
+   "gt_added": 0.03740184506911259,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 506.0,
+    "long_lines_mean": 3.141304347826087
+   }
+  },
+  {
+   "gap": 48,
+   "min_len": 32,
+   "pieces_median": 20.0,
+   "len_median": 190.0,
+   "long_lines_mean": 3.126126126126126,
+   "amount_ratio": 1.4722251323527358,
+   "gt_erased": 0.006683171605599869,
+   "gt_added": 0.03684934297646939,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.1467391304347827
+   }
+  },
+  {
+   "gap": 48,
+   "min_len": 48,
+   "pieces_median": 16.0,
+   "len_median": 205.0,
+   "long_lines_mean": 2.90990990990991,
+   "amount_ratio": 1.4232895416893656,
+   "gt_erased": 0.013021998219592455,
+   "gt_added": 0.036216013924381396,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.135869565217391
+   }
+  },
+  {
+   "gap": 48,
+   "min_len": 64,
+   "pieces_median": 13.0,
+   "len_median": 211.5,
+   "long_lines_mean": 2.6666666666666665,
+   "amount_ratio": 1.3588959197642096,
+   "gt_erased": 0.018550340801892017,
+   "gt_added": 0.03521176663374537,
+   "gt_after": {
+    "pieces_median": 4.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.119565217391304
+   }
+  },
+  {
+   "gap": 96,
+   "min_len": 16,
+   "pieces_median": 22.5,
+   "len_median": 206.0,
+   "long_lines_mean": 3.6936936936936937,
+   "amount_ratio": 1.7090160499518083,
+   "gt_erased": 0.0021491113463335564,
+   "gt_added": 0.07593305313320725,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.217391304347826
+   }
+  },
+  {
+   "gap": 96,
+   "min_len": 32,
+   "pieces_median": 19.0,
+   "len_median": 214.0,
+   "long_lines_mean": 3.5765765765765765,
+   "amount_ratio": 1.6805654499993015,
+   "gt_erased": 0.005683353189453964,
+   "gt_added": 0.07491662643772339,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.2119565217391304
+   }
+  },
+  {
+   "gap": 96,
+   "min_len": 48,
+   "pieces_median": 16.0,
+   "len_median": 221.0,
+   "long_lines_mean": 3.4324324324324325,
+   "amount_ratio": 1.6348496277361046,
+   "gt_erased": 0.011244912330429468,
+   "gt_added": 0.0741006063129177,
+   "gt_after": {
+    "pieces_median": 4.5,
+    "len_median": 512.0,
+    "long_lines_mean": 3.2010869565217392
+   }
+  },
+  {
+   "gap": 96,
+   "min_len": 64,
+   "pieces_median": 13.0,
+   "len_median": 226.5,
+   "long_lines_mean": 3.2612612612612613,
+   "amount_ratio": 1.5704437832627918,
+   "gt_erased": 0.015666036290197572,
+   "gt_added": 0.07281069661766855,
+   "gt_after": {
+    "pieces_median": 4.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.1902173913043477
+   }
+  },
+  {
+   "gap": 160,
+   "min_len": 16,
+   "pieces_median": 22.0,
+   "len_median": 219.0,
+   "long_lines_mean": 4.1891891891891895,
+   "amount_ratio": 1.9959857659696323,
+   "gt_erased": 0.001942061463920174,
+   "gt_added": 0.12776527850977232,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.3152173913043477
+   }
+  },
+  {
+   "gap": 160,
+   "min_len": 32,
+   "pieces_median": 19.0,
+   "len_median": 224.0,
+   "long_lines_mean": 4.099099099099099,
+   "amount_ratio": 1.9685618600623,
+   "gt_erased": 0.004945945586848014,
+   "gt_added": 0.12606016183107388,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.2934782608695654
+   }
+  },
+  {
+   "gap": 160,
+   "min_len": 48,
+   "pieces_median": 17.0,
+   "len_median": 228.0,
+   "long_lines_mean": 3.972972972972973,
+   "amount_ratio": 1.9239355906633702,
+   "gt_erased": 0.00935267570452321,
+   "gt_added": 0.12470049736260524,
+   "gt_after": {
+    "pieces_median": 5.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.2717391304347827
+   }
+  },
+  {
+   "gap": 160,
+   "min_len": 64,
+   "pieces_median": 14.0,
+   "len_median": 241.0,
+   "long_lines_mean": 3.855855855855856,
+   "amount_ratio": 1.8620545754235986,
+   "gt_erased": 0.014057247631659366,
+   "gt_added": 0.12248827455478739,
+   "gt_after": {
+    "pieces_median": 4.0,
+    "len_median": 512.0,
+    "long_lines_mean": 3.25
+   }
+  }
+ ]
+}
