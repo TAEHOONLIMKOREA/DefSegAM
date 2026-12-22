@@ -1,0 +1,116 @@
+[
+ {
+  "slice_layer": 22,
+  "defect": "IS",
+  "noshape": {
+   "px": 429608,
+   "v0": {
+    "defect_median": 59.0,
+    "powder_median": 57.0,
+    "diff": 2.0,
+    "defect_std": 5.076220070450928,
+    "powder_std": 2.817236513976421
+   },
+   "v1": {
+    "defect_median": 59.0,
+    "powder_median": 57.0,
+    "diff": 2.0,
+    "defect_std": 4.651492971391782,
+    "powder_std": 3.004639908530402
+   }
+  },
+  "shape": {
+   "px": 429522,
+   "v0": {
+    "defect_median": 64.0,
+    "powder_median": 59.0,
+    "diff": 5.0,
+    "defect_std": 9.405872194675894,
+    "powder_std": 2.1685748999778833
+   },
+   "v1": {
+    "defect_median": 64.0,
+    "powder_median": 59.0,
+    "diff": 5.0,
+    "defect_std": 6.140408073479988,
+    "powder_std": 2.035242619852615
+   }
+  }
+ },
+ {
+  "slice_layer": 216,
+  "defect": "IS",
+  "noshape": {
+   "px": 429387,
+   "v0": {
+    "defect_median": 52.0,
+    "powder_median": 49.0,
+    "diff": 3.0,
+    "defect_std": 3.717191675859522,
+    "powder_std": 2.5307865477490545
+   },
+   "v1": {
+    "defect_median": 51.0,
+    "powder_median": 49.0,
+    "diff": 2.0,
+    "defect_std": 2.5617638418615645,
+    "powder_std": 2.1714277999466765
+   }
+  },
+  "shape": {
+   "px": 429842,
+   "v0": {
+    "defect_median": 61.0,
+    "powder_median": 51.0,
+    "diff": 10.0,
+    "defect_std": 16.803801536956595,
+    "powder_std": 5.496650296799367
+   },
+   "v1": {
+    "defect_median": 60.0,
+    "powder_median": 51.0,
+    "diff": 9.0,
+    "defect_std": 13.848382278545031,
+    "powder_std": 5.3963953907210644
+   }
+  }
+ },
+ {
+  "slice_layer": 288,
+  "defect": "PS",
+  "noshape": {
+   "px": 214995,
+   "v0": {
+    "defect_median": 46.0,
+    "powder_median": 50.0,
+    "diff": -4.0,
+    "defect_std": 7.901527407080281,
+    "powder_std": 3.2824443563717725
+   },
+   "v1": {
+    "defect_median": 46.0,
+    "powder_median": 50.0,
+    "diff": -4.0,
+    "defect_std": 7.87907802060485,
+    "powder_std": 3.47282054394652
+   }
+  },
+  "shape": {
+   "px": 215094,
+   "v0": {
+    "defect_median": 45.0,
+    "powder_median": 51.0,
+    "diff": -6.0,
+    "defect_std": 7.866211207773678,
+    "powder_std": 3.5771490659483294
+   },
+   "v1": {
+    "defect_median": 44.0,
+    "powder_median": 51.0,
+    "diff": -7.0,
+    "defect_std": 7.866105267432244,
+    "powder_std": 3.740554077448454
+   }
+  }
+ }
+]

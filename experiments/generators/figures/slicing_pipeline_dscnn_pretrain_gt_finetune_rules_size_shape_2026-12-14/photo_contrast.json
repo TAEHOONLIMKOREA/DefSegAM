@@ -1,0 +1,577 @@
+[
+ {
+  "slice_layer": 3,
+  "defect": "RS",
+  "prev_model": {
+   "px": 43805,
+   "base": "powder",
+   "v0": {
+    "defect_median": 52.0,
+    "base_median": 52.0,
+    "diff": 0.0
+   },
+   "v1": {
+    "defect_median": 51.0,
+    "base_median": 52.0,
+    "diff": -1.0
+   }
+  },
+  "this_model": {
+   "px": 31376,
+   "base": "powder",
+   "v0": {
+    "defect_median": 52.0,
+    "base_median": 51.0,
+    "diff": 1.0
+   },
+   "v1": {
+    "defect_median": 51.0,
+    "base_median": 51.0,
+    "diff": 0.0
+   }
+  }
+ },
+ {
+  "slice_layer": 3,
+  "defect": "SE",
+  "prev_model": {
+   "px": 5773,
+   "base": "printed",
+   "v0": {
+    "defect_median": 151.0,
+    "base_median": 125.0,
+    "diff": 26.0
+   },
+   "v1": {
+    "defect_median": 86.0,
+    "base_median": 51.0,
+    "diff": 35.0
+   }
+  },
+  "this_model": {
+   "px": 5228,
+   "base": "printed",
+   "v0": {
+    "defect_median": 160.0,
+    "base_median": 124.0,
+    "diff": 36.0
+   },
+   "v1": {
+    "defect_median": 88.0,
+    "base_median": 51.0,
+    "diff": 37.0
+   }
+  }
+ },
+ {
+  "slice_layer": 3,
+  "defect": "SP",
+  "prev_model": {
+   "px": 2276,
+   "base": "powder",
+   "v0": {
+    "defect_median": 42.0,
+    "base_median": 52.0,
+    "diff": -10.0
+   },
+   "v1": {
+    "defect_median": 48.0,
+    "base_median": 52.0,
+    "diff": -4.0
+   }
+  },
+  "this_model": {
+   "px": 318,
+   "base": "powder",
+   "v0": {
+    "defect_median": 37.0,
+    "base_median": 51.0,
+    "diff": -14.0
+   },
+   "v1": {
+    "defect_median": 46.0,
+    "base_median": 51.0,
+    "diff": -5.0
+   }
+  }
+ },
+ {
+  "slice_layer": 3,
+  "defect": "OM",
+  "prev_model": {
+   "px": 4075,
+   "base": "printed",
+   "v0": {
+    "defect_median": 76.0,
+    "base_median": 125.0,
+    "diff": -49.0
+   },
+   "v1": {
+    "defect_median": 52.0,
+    "base_median": 51.0,
+    "diff": 1.0
+   }
+  },
+  "this_model": {
+   "px": 5628,
+   "base": "printed",
+   "v0": {
+    "defect_median": 77.0,
+    "base_median": 124.0,
+    "diff": -47.0
+   },
+   "v1": {
+    "defect_median": 52.0,
+    "base_median": 51.0,
+    "diff": 1.0
+   }
+  }
+ },
+ {
+  "slice_layer": 22,
+  "defect": "IS",
+  "prev_model": {
+   "px": 429522,
+   "base": "powder",
+   "v0": {
+    "defect_median": 64.0,
+    "base_median": 59.0,
+    "diff": 5.0
+   },
+   "v1": {
+    "defect_median": 64.0,
+    "base_median": 59.0,
+    "diff": 5.0
+   }
+  },
+  "this_model": {
+   "px": 0
+  }
+ },
+ {
+  "slice_layer": 22,
+  "defect": "RS",
+  "prev_model": {
+   "px": 19382,
+   "base": "powder",
+   "v0": {
+    "defect_median": 59.0,
+    "base_median": 59.0,
+    "diff": 0.0
+   },
+   "v1": {
+    "defect_median": 59.0,
+    "base_median": 59.0,
+    "diff": 0.0
+   }
+  },
+  "this_model": {
+   "px": 25930,
+   "base": "powder",
+   "v0": {
+    "defect_median": 52.0,
+    "base_median": 51.0,
+    "diff": 1.0
+   },
+   "v1": {
+    "defect_median": 51.0,
+    "base_median": 51.0,
+    "diff": 0.0
+   }
+  }
+ },
+ {
+  "slice_layer": 22,
+  "defect": "SE",
+  "prev_model": {
+   "px": 2155,
+   "base": "printed",
+   "v0": {
+    "defect_median": 150.0,
+    "base_median": 123.0,
+    "diff": 27.0
+   },
+   "v1": {
+    "defect_median": 93.0,
+    "base_median": 58.0,
+    "diff": 35.0
+   }
+  },
+  "this_model": {
+   "px": 1103,
+   "base": "printed",
+   "v0": {
+    "defect_median": 146.0,
+    "base_median": 121.0,
+    "diff": 25.0
+   },
+   "v1": {
+    "defect_median": 84.5,
+    "base_median": 49.0,
+    "diff": 35.5
+   }
+  }
+ },
+ {
+  "slice_layer": 22,
+  "defect": "SP",
+  "prev_model": {
+   "px": 3038,
+   "base": "powder",
+   "v0": {
+    "defect_median": 48.0,
+    "base_median": 59.0,
+    "diff": -11.0
+   },
+   "v1": {
+    "defect_median": 55.0,
+    "base_median": 59.0,
+    "diff": -4.0
+   }
+  },
+  "this_model": {
+   "px": 440,
+   "base": "powder",
+   "v0": {
+    "defect_median": 42.0,
+    "base_median": 51.0,
+    "diff": -9.0
+   },
+   "v1": {
+    "defect_median": 48.0,
+    "base_median": 51.0,
+    "diff": -3.0
+   }
+  }
+ },
+ {
+  "slice_layer": 22,
+  "defect": "OM",
+  "prev_model": {
+   "px": 16786,
+   "base": "printed",
+   "v0": {
+    "defect_median": 79.0,
+    "base_median": 123.0,
+    "diff": -44.0
+   },
+   "v1": {
+    "defect_median": 58.0,
+    "base_median": 58.0,
+    "diff": 0.0
+   }
+  },
+  "this_model": {
+   "px": 18571,
+   "base": "printed",
+   "v0": {
+    "defect_median": 77.0,
+    "base_median": 121.0,
+    "diff": -44.0
+   },
+   "v1": {
+    "defect_median": 50.0,
+    "base_median": 49.0,
+    "diff": 1.0
+   }
+  }
+ },
+ {
+  "slice_layer": 114,
+  "defect": "RS",
+  "prev_model": {
+   "px": 34854,
+   "base": "powder",
+   "v0": {
+    "defect_median": 52.0,
+    "base_median": 51.0,
+    "diff": 1.0
+   },
+   "v1": {
+    "defect_median": 52.0,
+    "base_median": 51.0,
+    "diff": 1.0
+   }
+  },
+  "this_model": {
+   "px": 13310,
+   "base": "powder",
+   "v0": {
+    "defect_median": 51.0,
+    "base_median": 51.0,
+    "diff": 0.0
+   },
+   "v1": {
+    "defect_median": 51.0,
+    "base_median": 50.0,
+    "diff": 1.0
+   }
+  }
+ },
+ {
+  "slice_layer": 114,
+  "defect": "SE",
+  "prev_model": {
+   "px": 4004,
+   "base": "printed",
+   "v0": {
+    "defect_median": 106.0,
+    "base_median": 129.0,
+    "diff": -23.0
+   },
+   "v1": {
+    "defect_median": 77.0,
+    "base_median": 50.0,
+    "diff": 27.0
+   }
+  },
+  "this_model": {
+   "px": 4337,
+   "base": "printed",
+   "v0": {
+    "defect_median": 103.0,
+    "base_median": 124.0,
+    "diff": -21.0
+   },
+   "v1": {
+    "defect_median": 81.0,
+    "base_median": 49.0,
+    "diff": 32.0
+   }
+  }
+ },
+ {
+  "slice_layer": 114,
+  "defect": "OM",
+  "prev_model": {
+   "px": 3301,
+   "base": "printed",
+   "v0": {
+    "defect_median": 66.0,
+    "base_median": 129.0,
+    "diff": -63.0
+   },
+   "v1": {
+    "defect_median": 49.0,
+    "base_median": 50.0,
+    "diff": -1.0
+   }
+  },
+  "this_model": {
+   "px": 16054,
+   "base": "printed",
+   "v0": {
+    "defect_median": 73.0,
+    "base_median": 124.0,
+    "diff": -51.0
+   },
+   "v1": {
+    "defect_median": 50.0,
+    "base_median": 49.0,
+    "diff": 1.0
+   }
+  }
+ },
+ {
+  "slice_layer": 216,
+  "defect": "IS",
+  "prev_model": {
+   "px": 429842,
+   "base": "powder",
+   "v0": {
+    "defect_median": 61.0,
+    "base_median": 51.0,
+    "diff": 10.0
+   },
+   "v1": {
+    "defect_median": 60.0,
+    "base_median": 51.0,
+    "diff": 9.0
+   }
+  },
+  "this_model": {
+   "px": 429514,
+   "base": "powder",
+   "v0": {
+    "defect_median": 56.0,
+    "base_median": 56.0,
+    "diff": 0.0
+   },
+   "v1": {
+    "defect_median": 55.0,
+    "base_median": 55.0,
+    "diff": 0.0
+   }
+  }
+ },
+ {
+  "slice_layer": 216,
+  "defect": "RS",
+  "prev_model": {
+   "px": 20475,
+   "base": "powder",
+   "v0": {
+    "defect_median": 56.0,
+    "base_median": 51.0,
+    "diff": 5.0
+   },
+   "v1": {
+    "defect_median": 56.0,
+    "base_median": 51.0,
+    "diff": 5.0
+   }
+  },
+  "this_model": {
+   "px": 46676,
+   "base": "powder",
+   "v0": {
+    "defect_median": 55.0,
+    "base_median": 56.0,
+    "diff": -1.0
+   },
+   "v1": {
+    "defect_median": 54.0,
+    "base_median": 55.0,
+    "diff": -1.0
+   }
+  }
+ },
+ {
+  "slice_layer": 216,
+  "defect": "SE",
+  "prev_model": {
+   "px": 1824,
+   "base": "printed",
+   "v0": {
+    "defect_median": 151.0,
+    "base_median": 110.0,
+    "diff": 41.0
+   },
+   "v1": {
+    "defect_median": 86.0,
+    "base_median": 53.0,
+    "diff": 33.0
+   }
+  },
+  "this_model": {
+   "px": 1546,
+   "base": "printed",
+   "v0": {
+    "defect_median": 137.0,
+    "base_median": 124.0,
+    "diff": 13.0
+   },
+   "v1": {
+    "defect_median": 86.0,
+    "base_median": 55.0,
+    "diff": 31.0
+   }
+  }
+ },
+ {
+  "slice_layer": 216,
+  "defect": "SP",
+  "prev_model": {
+   "px": 8424,
+   "base": "powder",
+   "v0": {
+    "defect_median": 44.0,
+    "base_median": 51.0,
+    "diff": -7.0
+   },
+   "v1": {
+    "defect_median": 49.0,
+    "base_median": 51.0,
+    "diff": -2.0
+   }
+  },
+  "this_model": {
+   "px": 806,
+   "base": "powder",
+   "v0": {
+    "defect_median": 49.0,
+    "base_median": 56.0,
+    "diff": -7.0
+   },
+   "v1": {
+    "defect_median": 55.0,
+    "base_median": 55.0,
+    "diff": 0.0
+   }
+  }
+ },
+ {
+  "slice_layer": 288,
+  "defect": "PS",
+  "prev_model": {
+   "px": 215094,
+   "base": "powder",
+   "v0": {
+    "defect_median": 45.0,
+    "base_median": 51.0,
+    "diff": -6.0
+   },
+   "v1": {
+    "defect_median": 44.0,
+    "base_median": 51.0,
+    "diff": -7.0
+   }
+  },
+  "this_model": {
+   "px": 215107,
+   "base": "powder",
+   "v0": {
+    "defect_median": 46.0,
+    "base_median": 50.0,
+    "diff": -4.0
+   },
+   "v1": {
+    "defect_median": 45.0,
+    "base_median": 50.0,
+    "diff": -5.0
+   }
+  }
+ },
+ {
+  "slice_layer": 288,
+  "defect": "SP",
+  "prev_model": {
+   "px": 17857,
+   "base": "powder",
+   "v0": {
+    "defect_median": 45.0,
+    "base_median": 51.0,
+    "diff": -6.0
+   },
+   "v1": {
+    "defect_median": 48.0,
+    "base_median": 51.0,
+    "diff": -3.0
+   }
+  },
+  "this_model": {
+   "px": 4447,
+   "base": "powder",
+   "v0": {
+    "defect_median": 44.0,
+    "base_median": 50.0,
+    "diff": -6.0
+   },
+   "v1": {
+    "defect_median": 49.0,
+    "base_median": 50.0,
+    "diff": -1.0
+   }
+  }
+ },
+ {
+  "slice_layer": 288,
+  "defect": "OM",
+  "prev_model": {
+   "px": 0
+  },
+  "this_model": {
+   "px": 0
+  }
+ }
+]

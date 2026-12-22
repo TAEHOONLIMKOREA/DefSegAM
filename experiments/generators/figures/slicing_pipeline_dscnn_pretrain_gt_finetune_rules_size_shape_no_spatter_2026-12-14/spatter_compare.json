@@ -1,0 +1,284 @@
+{
+ "what": "512² 의 맵에서 — with_sp = Spatter 를 켠 것 (앞의 폴더), switch_only = Spatter 의 스위치만 끈 것, no_sp = 스위치 + 채널 (사진을 그린 맵). 모두 규칙 전부",
+ "layers": [
+  {
+   "slice_layer": 3,
+   "switches_on_before": [
+    "RS",
+    "SE",
+    "SP",
+    "OM"
+   ],
+   "switches_on": [
+    "RS",
+    "SE",
+    "OM"
+   ],
+   "cells_512": {
+    "with_sp": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 7618,
+     "RH": 0,
+     "SE": 1291,
+     "SP": 138,
+     "OM": 1374,
+     "DB": 0
+    },
+    "switch_only": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 6567,
+     "RH": 0,
+     "SE": 996,
+     "SP": 1,
+     "OM": 3176,
+     "DB": 0
+    },
+    "no_sp": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 6573,
+     "RH": 0,
+     "SE": 992,
+     "SP": 0,
+     "OM": 3150,
+     "DB": 0
+    }
+   },
+   "other_defects_iou_vs_with_sp": {
+    "IS": null,
+    "PS": null,
+    "RS": 0.7997463538363982,
+    "RH": null,
+    "SE": 0.3678849610545237,
+    "OM": 0.3980222496909765,
+    "DB": null
+   },
+   "switch_only_equals_blocked_outside_sp": false
+  },
+  {
+   "slice_layer": 22,
+   "switches_on_before": [
+    "IS",
+    "RS",
+    "SE",
+    "SP",
+    "OM"
+   ],
+   "switches_on": [
+    "IS",
+    "RS",
+    "SE",
+    "OM"
+   ],
+   "cells_512": {
+    "with_sp": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 6317,
+     "RH": 0,
+     "SE": 278,
+     "SP": 148,
+     "OM": 4561,
+     "DB": 0
+    },
+    "switch_only": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 4125,
+     "RH": 0,
+     "SE": 153,
+     "SP": 0,
+     "OM": 5294,
+     "DB": 4
+    },
+    "no_sp": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 4123,
+     "RH": 0,
+     "SE": 154,
+     "SP": 0,
+     "OM": 5271,
+     "DB": 14
+    }
+   },
+   "other_defects_iou_vs_with_sp": {
+    "IS": null,
+    "PS": null,
+    "RS": 0.6181029138251705,
+    "RH": null,
+    "SE": 0.23782234957020057,
+    "OM": 0.7967836257309941,
+    "DB": 0.0
+   },
+   "switch_only_equals_blocked_outside_sp": false
+  },
+  {
+   "slice_layer": 114,
+   "switches_on_before": [
+    "RS",
+    "SE",
+    "OM"
+   ],
+   "switches_on": [
+    "RS",
+    "SE",
+    "OM"
+   ],
+   "cells_512": {
+    "with_sp": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 3219,
+     "RH": 0,
+     "SE": 1116,
+     "SP": 0,
+     "OM": 3908,
+     "DB": 0
+    },
+    "switch_only": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 3219,
+     "RH": 0,
+     "SE": 1116,
+     "SP": 0,
+     "OM": 3908,
+     "DB": 0
+    },
+    "no_sp": {
+     "IS": 0,
+     "PS": 0,
+     "RS": 3198,
+     "RH": 0,
+     "SE": 1105,
+     "SP": 0,
+     "OM": 3908,
+     "DB": 0
+    }
+   },
+   "other_defects_iou_vs_with_sp": {
+    "IS": null,
+    "PS": null,
+    "RS": 0.9916201117318436,
+    "RH": null,
+    "SE": 0.9830357142857142,
+    "OM": 0.9893102570628659,
+    "DB": null
+   },
+   "switch_only_equals_blocked_outside_sp": false
+  },
+  {
+   "slice_layer": 216,
+   "switches_on_before": [
+    "IS",
+    "RS",
+    "SE",
+    "SP"
+   ],
+   "switches_on": [
+    "IS",
+    "RS",
+    "SE"
+   ],
+   "cells_512": {
+    "with_sp": {
+     "IS": 104858,
+     "PS": 0,
+     "RS": 11344,
+     "RH": 0,
+     "SE": 398,
+     "SP": 300,
+     "OM": 6,
+     "DB": 0
+    },
+    "switch_only": {
+     "IS": 104858,
+     "PS": 0,
+     "RS": 9260,
+     "RH": 0,
+     "SE": 101,
+     "SP": 0,
+     "OM": 0,
+     "DB": 0
+    },
+    "no_sp": {
+     "IS": 104858,
+     "PS": 0,
+     "RS": 9211,
+     "RH": 0,
+     "SE": 91,
+     "SP": 0,
+     "OM": 0,
+     "DB": 0
+    }
+   },
+   "other_defects_iou_vs_with_sp": {
+    "IS": 0.8322848955056965,
+    "PS": null,
+    "RS": 0.7255708529214238,
+    "RH": null,
+    "SE": 0.19559902200489,
+    "OM": 0.0,
+    "DB": null
+   },
+   "switch_only_equals_blocked_outside_sp": false
+  },
+  {
+   "slice_layer": 288,
+   "switches_on_before": [
+    "PS",
+    "SP",
+    "OM"
+   ],
+   "switches_on": [
+    "PS",
+    "OM"
+   ],
+   "cells_512": {
+    "with_sp": {
+     "IS": 0,
+     "PS": 52429,
+     "RS": 0,
+     "RH": 0,
+     "SE": 0,
+     "SP": 1118,
+     "OM": 2,
+     "DB": 0
+    },
+    "switch_only": {
+     "IS": 16,
+     "PS": 52429,
+     "RS": 0,
+     "RH": 0,
+     "SE": 0,
+     "SP": 0,
+     "OM": 1,
+     "DB": 0
+    },
+    "no_sp": {
+     "IS": 16,
+     "PS": 52429,
+     "RS": 0,
+     "RH": 0,
+     "SE": 0,
+     "SP": 0,
+     "OM": 1,
+     "DB": 0
+    }
+   },
+   "other_defects_iou_vs_with_sp": {
+    "IS": 0.0,
+    "PS": 0.6386110763845481,
+    "RS": null,
+    "RH": null,
+    "SE": null,
+    "OM": 0.0,
+    "DB": null
+   },
+   "switch_only_equals_blocked_outside_sp": false
+  }
+ ]
+}

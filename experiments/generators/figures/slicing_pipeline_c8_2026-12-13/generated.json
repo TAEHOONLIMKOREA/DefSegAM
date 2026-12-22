@@ -1,0 +1,274 @@
+{
+ "map_model": {
+  "run": "map_c8_s512",
+  "step": 30000,
+  "weights": "ema",
+  "guidance": 4.0,
+  "ddim_steps": 50,
+  "noise_seed": 42,
+  "switches": "HBNU 사람 GT 의 학습 레이어에서 무작위 (결함 없는 조합은 다시)"
+ },
+ "photo_model": {
+  "run": "fill_w256_cond_gtall",
+  "step": 100000,
+  "source": "hbnu_mc2",
+  "guidances": [
+   1.0,
+   2.0
+  ],
+  "seed": 2000,
+  "frame": false,
+  "seconds": {
+   "g1": 50.1,
+   "g2": 97.1
+  }
+ },
+ "pick_seed": 20261213,
+ "slice_dir": "Data/HBNU/Slicing_Img/20260702_downskin_4_mergedstl_slices_t0.04mm_px0.05mm",
+ "layers": [
+  {
+   "slice_layer": 3,
+   "z_mm": 0.1,
+   "switches_on": [
+    "RS",
+    "SE",
+    "SP",
+    "OM"
+   ],
+   "label_px_1036": {
+    "Pow": 939619,
+    "Prt": 81336,
+    "IS": 0,
+    "PS": 0,
+    "RS": 39049,
+    "RH": 0,
+    "SE": 5901,
+    "SP": 3336,
+    "OM": 4055,
+    "DB": 0
+   },
+   "bright_from": "PR-2-1363/0000115",
+   "bright_in": [
+    39.0,
+    39.0
+   ],
+   "photos": {
+    "g1": {
+     "v0": {
+      "powder_median": 53.0,
+      "printed_median": 83.0
+     },
+     "v1": {
+      "powder_median": 52.0,
+      "printed_median": 51.0
+     }
+    },
+    "g2": {
+     "v0": {
+      "powder_median": 52.0,
+      "printed_median": 121.0
+     },
+     "v1": {
+      "powder_median": 52.0,
+      "printed_median": 51.0
+     }
+    }
+   }
+  },
+  {
+   "slice_layer": 22,
+   "z_mm": 0.86,
+   "switches_on": [
+    "IS",
+    "RS",
+    "SE",
+    "SP",
+    "OM"
+   ],
+   "label_px_1036": {
+    "Pow": 945529,
+    "Prt": 73014,
+    "IS": 11133,
+    "PS": 0,
+    "RS": 19442,
+    "RH": 0,
+    "SE": 2324,
+    "SP": 3868,
+    "OM": 17986,
+    "DB": 0
+   },
+   "bright_from": "PR-2-1363/0000115",
+   "bright_in": [
+    39.0,
+    39.0
+   ],
+   "photos": {
+    "g1": {
+     "v0": {
+      "powder_median": 51.0,
+      "printed_median": 83.0
+     },
+     "v1": {
+      "powder_median": 50.0,
+      "printed_median": 49.0
+     }
+    },
+    "g2": {
+     "v0": {
+      "powder_median": 51.0,
+      "printed_median": 117.0
+     },
+     "v1": {
+      "powder_median": 51.0,
+      "printed_median": 49.0
+     }
+    }
+   }
+  },
+  {
+   "slice_layer": 114,
+   "z_mm": 4.54,
+   "switches_on": [
+    "RS",
+    "SE",
+    "OM"
+   ],
+   "label_px_1036": {
+    "Pow": 939476,
+    "Prt": 95275,
+    "IS": 0,
+    "PS": 0,
+    "RS": 31449,
+    "RH": 0,
+    "SE": 3957,
+    "SP": 0,
+    "OM": 3139,
+    "DB": 0
+   },
+   "bright_from": "PR-2-1363/0000115",
+   "bright_in": [
+    39.0,
+    39.0
+   ],
+   "photos": {
+    "g1": {
+     "v0": {
+      "powder_median": 52.0,
+      "printed_median": 85.0
+     },
+     "v1": {
+      "powder_median": 51.0,
+      "printed_median": 50.0
+     }
+    },
+    "g2": {
+     "v0": {
+      "powder_median": 51.0,
+      "printed_median": 128.0
+     },
+     "v1": {
+      "powder_median": 51.0,
+      "printed_median": 50.0
+     }
+    }
+   }
+  },
+  {
+   "slice_layer": 216,
+   "z_mm": 8.62,
+   "switches_on": [
+    "IS",
+    "RS",
+    "SE",
+    "SP"
+   ],
+   "label_px_1036": {
+    "Pow": 977362,
+    "Prt": 47627,
+    "IS": 18615,
+    "PS": 0,
+    "RS": 18784,
+    "RH": 0,
+    "SE": 1964,
+    "SP": 8944,
+    "OM": 0,
+    "DB": 0
+   },
+   "bright_from": "PR-2-1363/0000159",
+   "bright_in": [
+    38.0,
+    38.0
+   ],
+   "photos": {
+    "g1": {
+     "v0": {
+      "powder_median": 50.0,
+      "printed_median": 78.0
+     },
+     "v1": {
+      "powder_median": 49.0,
+      "printed_median": 49.0
+     }
+    },
+    "g2": {
+     "v0": {
+      "powder_median": 48.0,
+      "printed_median": 107.0
+     },
+     "v1": {
+      "powder_median": 48.0,
+      "printed_median": 48.0
+     }
+    }
+   }
+  },
+  {
+   "slice_layer": 288,
+   "z_mm": 11.5,
+   "switches_on": [
+    "PS",
+    "SP",
+    "OM"
+   ],
+   "label_px_1036": {
+    "Pow": 960954,
+    "Prt": 46010,
+    "IS": 0,
+    "PS": 48183,
+    "RS": 44,
+    "RH": 0,
+    "SE": 0,
+    "SP": 18105,
+    "OM": 0,
+    "DB": 0
+   },
+   "bright_from": "PR-2-1363/0000159",
+   "bright_in": [
+    38.0,
+    38.0
+   ],
+   "photos": {
+    "g1": {
+     "v0": {
+      "powder_median": 52.0,
+      "printed_median": 66.0
+     },
+     "v1": {
+      "powder_median": 51.0,
+      "printed_median": 52.0
+     }
+    },
+    "g2": {
+     "v0": {
+      "powder_median": 49.0,
+      "printed_median": 94.0
+     },
+     "v1": {
+      "powder_median": 49.0,
+      "printed_median": 50.0
+     }
+    }
+   }
+  }
+ ]
+}
