@@ -1,0 +1,169 @@
+{
+ "stage": "pretrain",
+ "run_name": "pretrain_dscnn_all_s512",
+ "init": null,
+ "holdout": "f0",
+ "builds": [
+  "B2",
+  "B3",
+  "B4",
+  "B5"
+ ],
+ "dscnn_classes": [
+  "RS",
+  "RH",
+  "SE",
+  "SP",
+  "OM",
+  "DB"
+ ],
+ "steps": 30000,
+ "batch_size": 8,
+ "lr": 0.0001,
+ "warmup": 500,
+ "ema_decay": 0.9999,
+ "size": 512,
+ "base_ch": 32,
+ "ch_mult": [
+  1,
+  2,
+  4,
+  4,
+  8,
+  8
+ ],
+ "n_res": 1,
+ "attn_res": [
+  32,
+  16
+ ],
+ "dropout": 0.1,
+ "amp": true,
+ "augment": true,
+ "seed": 42,
+ "log_every": 50,
+ "sample_every": 2500,
+ "save_every": 500,
+ "keep_every": 2500,
+ "sample_steps": 50,
+ "guidance": 2.0,
+ "resume": false,
+ "auto": true,
+ "quick": false,
+ "T": 1000,
+ "world_size": 2,
+ "effective_batch": 16,
+ "schema": "pbf-2026.11",
+ "gen_classes": [
+  "IS",
+  "PS",
+  "RS",
+  "RH",
+  "SE",
+  "SP",
+  "OM",
+  "DB"
+ ],
+ "part_classes": [
+  "Prt",
+  "SE",
+  "OM"
+ ],
+ "gap_rules": {
+  "RS": "v",
+  "RH": "h",
+  "IS": "both",
+  "PS": "both",
+  "SP": "both",
+  "DB": "both"
+ },
+ "cell_frac": 0.35,
+ "cond_drop": 0.15,
+ "defect_loss_weight": 0.0,
+ "aug": {
+  "flip_lr": 0.5,
+  "flip_ud": 0.5,
+  "shift": 0.1,
+  "scale": [
+   0.85,
+   1.15
+  ]
+ },
+ "train_data": "dscnn_pseudo_label",
+ "train_n": 13982,
+ "train_keys_sha1": "35e01b980855a5362d4e24ce2b7511581c1947d4",
+ "train_keys": null,
+ "git": "unknown",
+ "params": 20894185,
+ "data": {
+  "stage": "pretrain",
+  "data": "dscnn",
+  "train": {
+   "layers": 13982,
+   "builds": [
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+   ],
+   "classes": [
+    "RS",
+    "RH",
+    "SE",
+    "SP",
+    "OM",
+    "DB"
+   ],
+   "by_build": {
+    "B2": 3555,
+    "B3": 3293,
+    "B4": 3569,
+    "B5": 3565
+   },
+   "with": {
+    "IS": 0,
+    "PS": 0,
+    "RS": 12503,
+    "RH": 0,
+    "SE": 90,
+    "SP": 13979,
+    "OM": 844,
+    "DB": 2746
+   },
+   "cell_share_pct": {
+    "IS": 0.0,
+    "PS": 0.0,
+    "RS": 1.4841,
+    "RH": 0.0,
+    "SE": 0.0018,
+    "SP": 5.1495,
+    "OM": 0.0033,
+    "DB": 0.013
+   }
+  },
+  "held_for_sheet": 65
+ },
+ "model_cfg": {
+  "in_ch": 13,
+  "out_ch": 9,
+  "base": 32,
+  "mult": [
+   1,
+   2,
+   4,
+   4,
+   8,
+   8
+  ],
+  "n_res": 1,
+  "attn_res": [
+   32,
+   16
+  ],
+  "heads": 4,
+  "dropout": 0.1,
+  "size": 512,
+  "n_switch": 8
+ },
+ "started": "2026-12-13T21:22:17+09:00"
+}

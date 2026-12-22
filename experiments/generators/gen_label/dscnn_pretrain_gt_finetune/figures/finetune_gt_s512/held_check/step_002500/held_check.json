@@ -1,0 +1,184 @@
+{
+ "run": "finetune_gt_s512",
+ "ckpt": "DefSeg_AM/checkpoints/gen_label_dscnn_pretrain_gt_finetune/finetune_gt_s512/ema_step_002500.pt",
+ "step": 2500,
+ "stage": "finetune",
+ "init": {
+  "path": "/workspace/DefSeg_AM/checkpoints/gen_label_dscnn_pretrain_gt_finetune/pretrain_dscnn_all_s512/last.pt",
+  "run_name": "pretrain_dscnn_all_s512",
+  "stage": "pretrain",
+  "step": 30000,
+  "git": "unknown",
+  "weights": "train + EMA",
+  "data": {
+   "builds": [
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+   ],
+   "dscnn_classes": [
+    "RS",
+    "RH",
+    "SE",
+    "SP",
+    "OM",
+    "DB"
+   ],
+   "train_n": 13982,
+   "holdout": "f0"
+  }
+ },
+ "seed": 1234,
+ "steps": 50,
+ "held_layers": 65,
+ "real": {
+  "spatter": {
+   "layers_on": 35,
+   "layers_drawn": 35,
+   "share": 0.180816650390625,
+   "comps": 38.0,
+   "area_med": 4.0,
+   "big": 0.0,
+   "on_part": 0.009529803110671581,
+   "near_part": 0.6508771929824562,
+   "fill": 0.5545414627158272
+  }
+ },
+ "made": {
+  "g2_s1234": {
+   "spatter": {
+    "layers_on": 35,
+    "layers_drawn": 35,
+    "share": 0.3326416015625,
+    "comps": 100.0,
+    "area_med": 2.0,
+    "big": 0.32123411978221417,
+    "on_part": 0.05411764705882353,
+    "near_part": 0.43254817987152033,
+    "fill": 0.5834746487634421
+   },
+   "amount": {
+    "IS": {
+     "layers_on": 8,
+     "ratio": 0.0425097884381272,
+     "on_hit": 0.75,
+     "off_hit": 0.7543859649122807
+    },
+    "PS": {
+     "layers_on": 12,
+     "ratio": 0.10276074496928375,
+     "on_hit": 0.8333333333333334,
+     "off_hit": 0.8490566037735849
+    },
+    "RS": {
+     "layers_on": 37,
+     "ratio": 1.1598656916565395,
+     "on_hit": 1.0,
+     "off_hit": 1.0
+    },
+    "RH": {
+     "layers_on": 5,
+     "ratio": 0.2548059262887229,
+     "on_hit": 1.0,
+     "off_hit": 0.75
+    },
+    "SE": {
+     "layers_on": 29,
+     "ratio": 0.3958314636991833,
+     "on_hit": 1.0,
+     "off_hit": 0.7222222222222222
+    },
+    "SP": {
+     "layers_on": 35,
+     "ratio": 0.6133424716932309,
+     "on_hit": 1.0,
+     "off_hit": 0.8333333333333334
+    },
+    "OM": {
+     "layers_on": 21,
+     "ratio": 0.09328671707726915,
+     "on_hit": 0.9047619047619048,
+     "off_hit": 0.6818181818181818
+    },
+    "DB": {
+     "layers_on": 8,
+     "ratio": 2.528344995002142,
+     "on_hit": 1.0,
+     "off_hit": 0.6491228070175439
+    }
+   },
+   "nearest_train": {
+    "mean": 0.2612539231777191,
+    "max": 0.5652171969413757,
+    "copy_share": 0.0
+   }
+  }
+ },
+ "baseline": {
+  "g2_s1234": {
+   "spatter": {
+    "layers_on": 35,
+    "layers_drawn": 35,
+    "share": 0.3631591796875,
+    "comps": 67.0,
+    "area_med": 4.0,
+    "big": 0.3371824480369515,
+    "on_part": 0.07112375533428165,
+    "near_part": 0.5077821011673151,
+    "fill": 0.5835511123324603
+   },
+   "amount": {
+    "IS": {
+     "layers_on": 8,
+     "ratio": 0.16651860625801995,
+     "on_hit": 1.0,
+     "off_hit": 0.03508771929824561
+    },
+    "PS": {
+     "layers_on": 12,
+     "ratio": 0.4689248166748653,
+     "on_hit": 1.0,
+     "off_hit": 0.03773584905660377
+    },
+    "RS": {
+     "layers_on": 37,
+     "ratio": 0.9787903867912668,
+     "on_hit": 1.0,
+     "off_hit": 0.21428571428571427
+    },
+    "RH": {
+     "layers_on": 5,
+     "ratio": 0.7763288573255513,
+     "on_hit": 1.0,
+     "off_hit": 0.0
+    },
+    "SE": {
+     "layers_on": 29,
+     "ratio": 0.5399129498339765,
+     "on_hit": 1.0,
+     "off_hit": 0.3055555555555556
+    },
+    "SP": {
+     "layers_on": 35,
+     "ratio": 0.5974878835138859,
+     "on_hit": 1.0,
+     "off_hit": 0.13333333333333333
+    },
+    "OM": {
+     "layers_on": 21,
+     "ratio": 0.21145350570507088,
+     "on_hit": 0.9523809523809523,
+     "off_hit": 0.13636363636363635
+    },
+    "DB": {
+     "layers_on": 8,
+     "ratio": 0.5459088961873483,
+     "on_hit": 1.0,
+     "off_hit": 0.12280701754385964
+    }
+   }
+  }
+ },
+ "baseline_name": "map_c8_s512 (all_8_defects)"
+}

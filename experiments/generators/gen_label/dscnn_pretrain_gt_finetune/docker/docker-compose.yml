@@ -1,0 +1,195 @@
+# DefSeg-AM 결함 맵 생성 모델 — DSCNN 예측 (pseudo label) 을 먼저 학습하고 사람 GT 를 추가로 학습하는 두 단계 실험
+# (experiments/generators/gen_label/dscnn_pretrain_gt_finetune/PLAN_PRETRAIN_FINETUNE.md)
+#
+# `experiments/generators/gen_label/all_8_defects/` (결함 여덟 종류의 맵 — 한 풀에 섞어 한 번에 학습한다) 의 compose 를 복사해 단계를 나눈 것이다.
+# 폴더 · 산출물 · 프로젝트 이름 · 환경변수가 따로다. 두 단계 모두 라벨 맵만 학습한다 (사진 · 생성 데이터는 읽지 않는다):
+#   1 단계 (pretrain)  ORNL 빌드 B2 – B5 의 DSCNN 예측을 모든 층 (13,982 층) — 사람이 칠한 것이 아니다 (pseudo label)
+#   2 단계 (finetune)  사람 GT (기존 GT 99 + HBNU 155 = 254 장) — 1 단계의 가중치에서 이어받는다
+#
+# 사용 예 (.env 또는 인라인 환경변수):
+#
+#   cd DefSeg_AM/experiments/generators/gen_label/dscnn_pretrain_gt_finetune/docker
+#   echo "UID_GID=$(id -u):$(id -g)" > .env        # 최초 1회
+#
+#   # 0) 풀 둘 (사람 GT 14초 · DSCNN 예측 6분, CPU) — 학습 phase 가 없으면 알아서 만든다
+#   GEN_LABEL_PRETRAIN_PHASE=pool docker compose up --build
+#
+#   # 1) 두 단계를 이어서 (기본 GPU 2 · 3, 2대. 30,000 + 30,000 step). 끊기면 같은 명령을 다시 준다 — 끝난 단계는 건너뛰고 끊긴 단계는 이어 돈다
+#   GEN_LABEL_PRETRAIN_PHASE=all docker compose up -d --build
+#   docker compose logs -f
+#
+#   # 단계를 따로
+#   GEN_LABEL_PRETRAIN_PHASE=pretrain docker compose up -d --build
+#   GEN_LABEL_PRETRAIN_PHASE=finetune docker compose up -d --build
+#
+#   # 2) 견줄 실행 — 2 단계와 같은 자료 · 설정으로, 1 단계의 가중치 없이 처음부터 (30,000 step)
+#   GEN_LABEL_PRETRAIN_PHASE=scratch docker compose up -d --build
+#
+#   # 3) 표본 시트를 다시 (학습 뒤, GPU 1대)
+#   GEN_LABEL_PRETRAIN_PHASE=sample NVIDIA_VISIBLE_DEVICES=3 GEN_LABEL_PRETRAIN_EXTRA="--guidance 4" docker compose up --build
+#
+#   # 4) 뺀 레이어 점검 (학습 뒤, GPU 1대) — Spatter 의 모양 · 결함의 양을 진짜와 견준다
+#   GEN_LABEL_PRETRAIN_PHASE=check NVIDIA_VISIBLE_DEVICES=3 docker compose up --build
+#
+#   # 스모크 (1 GPU, 작은 모델, 128², 30 step 씩)
+#   GEN_LABEL_PRETRAIN_PHASE=all NPROC=1 NVIDIA_VISIBLE_DEVICES=3 GEN_LABEL_PRETRAIN_EXTRA=--quick \
+#     docker compose -p defseg-label-pretrain-smoke up --build --exit-code-from defseg-am-label-pretrain
+#
+# GPU 선택 (default 2,3 — GPU 0 · 1 에는 서빙 컨테이너가 있다):
+#   NVIDIA_VISIBLE_DEVICES=3 NPROC=1 docker compose up -d --build
+#
+# 프로젝트 이름을 따로 준다 — 다른 폴더의 compose 와 한 프로젝트로 묶이지 않게.
+name: defseg-label-pretrain
+services:
+  defseg-am-label-pretrain:
+    build:
+      context: .              # 이 폴더 — Dockerfile 은 아무것도 COPY 하지 않는다 (venv · 데이터 · 소스는 전부 bind mount)
+      dockerfile: Dockerfile
+    image: defseg-am-label-pretrain:gpu
+    runtime: nvidia
+    user: "${UID_GID:-1000:1000}"
+    restart: "no"
+    # 프로젝트 전용 네트워크를 만들지 않고 docker 기본 bridge 를 쓴다 (다른 compose 와 같은 까닭 — 호스트의 주소 풀이 찼다).
+    network_mode: bridge
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-2,3}
+      - PYTHONPATH=/workspace
+      - HOME=/tmp
+      - OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
+      # 실행 제어
+      - GEN_LABEL_PRETRAIN_PHASE=${GEN_LABEL_PRETRAIN_PHASE:-}       # pool|pretrain|finetune|all|scratch|sample|check
+      - GEN_LABEL_PRETRAIN_EXTRA=${GEN_LABEL_PRETRAIN_EXTRA:-}
+      - NPROC=${NPROC:-2}
+    volumes:
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
+      # host venv (DefSeg_AM/venv) - read-only
+      - ../../../../../venv:/workspace/DefSeg_AM/venv:ro
+      # repo 안의 Data/ORNL (기존 사람 GT 를 pbf-2026.11 로 옮긴 데이터셋) - read-only. rw 인 repo 마운트 위에 덮는다
+      - ../../../../../Data/ORNL:/workspace/DefSeg_AM/Data/ORNL:ro
+      # repo 안의 Data/HBNU (HBNU 사람 GT) - read-only
+      - ../../../../../Data/HBNU:/workspace/DefSeg_AM/Data/HBNU:ro
+      # 형제 프로젝트 3DP_VPPM 의 ORNL_Data (Co-Registered 원본 HDF5 — 1 단계가 학습하는 DSCNN 예측과 그 층의 CAD) - 언제나 read-only
+      - ../../../../../../3DP_VPPM/ORNL_Data:/workspace/3DP_VPPM/ORNL_Data:ro
+      # DefSeg_AM 소스 + 산출물 - rw
+      - ../../../../..:/workspace/DefSeg_AM:rw
+    shm_size: "8gb"
+    working_dir: /workspace
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        VENV_PY=/workspace/DefSeg_AM/venv/bin/python
+        if [ ! -x "$$VENV_PY" ]; then
+          echo "[label-pretrain] FATAL: $$VENV_PY 없음 — host venv 마운트 확인" >&2
+          exit 1
+        fi
+        OUT=/workspace/DefSeg_AM
+        if ! touch "$$OUT/.label_pretrain_write_test" 2>/dev/null; then
+          echo "[label-pretrain] FATAL: $$OUT 쓰기 실패 — UID/권한 확인 (docker/.env 의 UID_GID)" >&2; exit 1
+        fi
+        rm -f "$$OUT/.label_pretrain_write_test"
+
+        usage() {
+          echo "[label-pretrain] GEN_LABEL_PRETRAIN_PHASE 를 지정할 것:"
+          echo "       pool      풀 둘을 만든다 (CPU) — 사람 GT 의 라벨 맵 (14초) 과 ORNL 다섯 빌드의 DSCNN 예측 전 층 (6분, 4.6 GB). 있으면 건너뛴다. GEN_LABEL_PRETRAIN_EXTRA 예: --overwrite"
+          echo "       pretrain  1 단계 학습 (GPU NPROC 대) — DSCNN 예측 (pseudo label) 의 모든 층. 사람 GT 는 학습하지 않는다. 풀이 없으면 먼저 만든다."
+          echo "                 GEN_LABEL_PRETRAIN_EXTRA 예: --quick, --resume, '--builds B1 B2 B3 B4 B5 --run-name pretrain_dscnn_b1to5_s512' (B1 까지),"
+          echo "                 '--dscnn-classes RS RH SE OM DB --run-name pretrain_dscnn_nosp_s512' (DSCNN 의 Spatter 를 받지 않는다)"
+          echo "       finetune  2 단계 학습 (GPU NPROC 대) — 사람 GT. 출발 가중치 = 1 단계의 last.pt (끝난 것이어야 한다). DSCNN 예측은 학습하지 않는다."
+          echo "                 GEN_LABEL_PRETRAIN_EXTRA 예: --quick, --resume, '--steps 10000 --run-name finetune_gt_s512_10k',"
+          echo "                 '--init /workspace/DefSeg_AM/checkpoints/gen_label_dscnn_pretrain_gt_finetune/pretrain_dscnn_all_s512/ema_step_020000.pt --run-name finetune_gt_from20k_s512'"
+          echo "       all       pretrain → finetune 을 이어서. 끝난 단계는 건너뛰고 끊긴 단계는 이어 돈다 (같은 명령을 다시 주면 된다). GEN_LABEL_PRETRAIN_EXTRA 는 두 단계에 다 붙는다 (예: --quick)"
+          echo "       scratch   견줄 실행 — 2 단계와 같은 자료 · 설정으로 1 단계의 가중치 없이 처음부터 (run scratch_gt_s512). GEN_LABEL_PRETRAIN_EXTRA 예: --quick, --resume"
+          echo "       sample    학습된 모델로 표본 시트 (GPU 1대). 기본은 2 단계의 모델. GEN_LABEL_PRETRAIN_EXTRA 예: '--guidance 4', '--run-name pretrain_dscnn_all_s512', '--rules --guidance 4',"
+          echo "                 '--ckpt /workspace/DefSeg_AM/checkpoints/gen_label_dscnn_pretrain_gt_finetune/finetune_gt_s512/ema_step_005000.pt'"
+          echo "       check     뺀 레이어 점검 (GPU 1대, 1 – 2분) — 뺀 사람 GT 65 장의 배치로 맵을 만들어 Spatter 의 모양 · 결함의 양을 진짜와 견준다. 기본은 2 단계의 모델."
+          echo "                 GEN_LABEL_PRETRAIN_EXTRA 예: '--run-name scratch_gt_s512', '--run-name pretrain_dscnn_all_s512', '--ckpt …/ema_step_005000.pt'"
+          echo "       같은 이름의 실행 (last.pt) 이 이미 있으면 학습은 덮어쓰지 않고 멈춘다 — 이어 돌리려면 --resume, 새로 학습하려면 --run-name 을 달리 준다."
+        }
+        if [ -z "$${GEN_LABEL_PRETRAIN_PHASE}" ]; then
+          usage >&2; exit 1
+        fi
+
+        $$VENV_PY -c "import torch,sys; print(f'[label-pretrain] python={sys.version.split()[0]} torch={torch.__version__} cuda={torch.cuda.is_available()} devs={torch.cuda.device_count()}')"
+        echo "[label-pretrain] phase=$${GEN_LABEL_PRETRAIN_PHASE} nproc=$${NPROC} extra='$${GEN_LABEL_PRETRAIN_EXTRA}'"
+
+        PKG=DefSeg_AM.experiments.generators.gen_label.dscnn_pretrain_gt_finetune
+        LEGACY=/workspace/DefSeg_AM/Data/ORNL/DSCNN_Dataset_pbf-2026.11
+        HBNU=/workspace/DefSeg_AM/Data/HBNU/HBNU_Dataset_pbf-2026.11
+        HDF5="/workspace/3DP_VPPM/ORNL_Data/Co-Registered In-Situ and Ex-Situ Dataset/[baseline] (Peregrine v2023-11)"
+
+        # ── 사전조건 ──
+        need_gt() {
+          if [ ! -f "$$LEGACY/index.csv" ] || [ ! -f "$$LEGACY/classes.json" ]; then
+            echo "[label-pretrain] FATAL: $$LEGACY 없음 — 기존 사람 GT 를 pbf-2026.11 로 옮긴 데이터셋 (v6 의 convert phase 가 만든다)" >&2; exit 1
+          fi
+          if [ ! -f "$$HBNU/index.csv" ] || [ ! -f "$$HBNU/classes.json" ]; then
+            echo "[label-pretrain] FATAL: $$HBNU 없음 — HBNU 사람 GT. 호스트에서 python -m DefSeg_AM.experiments.segmentation.v9_staged.data.convert_diva 로 만든다" >&2; exit 1
+          fi
+        }
+        need_hdf5() {
+          n=$$(ls "$$HDF5"/*.hdf5 2>/dev/null | wc -l)
+          if [ "$$n" -lt 5 ]; then
+            echo "[label-pretrain] FATAL: $$HDF5 에 ORNL HDF5 가 $$n 개뿐이다 (5 개여야 한다) — 1 단계가 학습하는 DSCNN 예측을 여기서 읽는다" >&2; exit 1
+          fi
+        }
+        # 풀 — 없거나 설정 · 데이터셋 · HDF5 가 바뀌었으면 만든다 (있으면 건너뛴다)
+        gt_pool()    { $$VENV_PY -u -m $$PKG.data.gt_pool "$$@"; }
+        dscnn_pool() { $$VENV_PY -u -m $$PKG.data.dscnn_pool "$$@"; }
+
+        train() {
+          if [ "$${NPROC}" = 1 ]; then
+            $$VENV_PY -u -m $$PKG.training.train_map "$$@"
+          else
+            $$VENV_PY -u -m torch.distributed.run --nproc_per_node=$${NPROC} --standalone -m $$PKG.training.train_map "$$@"
+          fi
+        }
+
+        case "$${GEN_LABEL_PRETRAIN_PHASE}" in
+          pool)
+            need_gt; need_hdf5
+            gt_pool $${GEN_LABEL_PRETRAIN_EXTRA}
+            dscnn_pool $${GEN_LABEL_PRETRAIN_EXTRA}
+            ;;
+          pretrain)
+            need_gt; need_hdf5
+            gt_pool; dscnn_pool          # 사람 GT 의 풀도 읽는다 — 뺀 사람 GT 의 부품 배치를 표본 시트의 줄로 쓴다 (학습하지 않는다)
+            train --stage pretrain $${GEN_LABEL_PRETRAIN_EXTRA}
+            ;;
+          finetune)
+            need_gt
+            gt_pool
+            train --stage finetune $${GEN_LABEL_PRETRAIN_EXTRA}
+            ;;
+          all)
+            need_gt; need_hdf5
+            gt_pool; dscnn_pool
+            echo "[label-pretrain] ── 1 단계 (pretrain): DSCNN 예측 (pseudo label) 의 모든 층 ──"
+            train --stage pretrain --auto $${GEN_LABEL_PRETRAIN_EXTRA}
+            echo "[label-pretrain] ── 2 단계 (finetune): 사람 GT — 1 단계의 가중치에서 ──"
+            train --stage finetune --auto $${GEN_LABEL_PRETRAIN_EXTRA}
+            ;;
+          scratch)
+            need_gt
+            gt_pool
+            train --stage finetune --init none $${GEN_LABEL_PRETRAIN_EXTRA}
+            ;;
+          sample)
+            need_gt; need_hdf5
+            $$VENV_PY -u -m $$PKG.sampling.sheet $${GEN_LABEL_PRETRAIN_EXTRA}
+            ;;
+          check)
+            need_gt; need_hdf5
+            $$VENV_PY -u -m $$PKG.sampling.held_check $${GEN_LABEL_PRETRAIN_EXTRA}
+            ;;
+          *)
+            echo "[label-pretrain] FATAL: unknown GEN_LABEL_PRETRAIN_PHASE=$${GEN_LABEL_PRETRAIN_PHASE}" >&2
+            usage >&2
+            exit 1
+            ;;
+        esac
+        echo "[label-pretrain] phase=$${GEN_LABEL_PRETRAIN_PHASE} done."
+    # GPU 는 `runtime: nvidia` + NVIDIA_VISIBLE_DEVICES 로만 고른다.
+    # `deploy.resources.reservations.devices (count: all)` 블록은 넣지 않는다 — 넣으면 NVIDIA_VISIBLE_DEVICES 가 먹지 않는다.
